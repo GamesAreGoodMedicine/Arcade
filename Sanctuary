@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sanctuary — My Teen Mental Health</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            mtBlue: '#4f73a8',
+            mtSage: '#6db58e',
+            cream: '#faf6f0',
+            warmSand: '#f2eadf',
+            espresso: '#2f2a26',
+          },
+          boxShadow: {
+            cozy: '0 10px 30px -10px rgba(47, 42, 38, 0.14)',
+            soft: '0 4px 14px rgba(47, 42, 38, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #f4efe8;
+      color: #2f2a26;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Smooth Ambiance Transitions */
+    .room-transition {
+      transition: background 1s ease, filter 1s ease, border-color 1s ease, box-shadow 1s ease;
+    }
+
+    /* 2.5D Room Perspective & Surface Textures */
+    .wood-floor {
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(110, 74, 46, 0.07) 0px,
+          rgba(110, 74, 46, 0.07) 2px,
+          transparent 2px,
+          transparent 64px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 1px,
+          transparent 1px,
+          transparent 22px
+        );
+    }
+
+    .wall-texture {
+      background-image: radial-gradient(rgba(47, 42, 38, 0.03) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    /* Placed Decor Item Styling */
+    .placed-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      z-index: 20;
+    }
+    .placed-item:active {
+      cursor: grabbing;
+    }
+    .placed-item.dragging {
+      transform: translate(-50%, -56%) scale(1.08);
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.24));
+      z-index: 60 !important;
+      transition: none;
+    }
+    .placed-item.selected {
+      filter: drop-shadow(0 0 0 rgba(0,0,0,0)) drop-shadow(0 6px 14px rgba(79, 115, 168, 0.45));
+    }
+
+    /* Micro-Interaction Animations */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .micro-particle {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      pointer-events: none;
+      animation: floatUpFade 1.5s ease-out forwards;
+      z-index: 80;
+    }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      25% { transform: translate(-50%, -50%) rotate(-5deg); }
+      75% { transform: translate(-50%, -50%) rotate(5deg); }
+    }
+    .animate-sway {
+      animation: gentleSway 0.9s ease-in-out;
+    }
+
+    @keyframes popBounce {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      40% { transform: translate(-50%, -50%) scale(1.16); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    .animate-pop {
+      animation: popBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Warm Lamp Glow Halo */
+    .lamp-glow::before {
+      content: '';
+      position: absolute;
+      inset: -28px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 222, 138, 0.55) 0%, rgba(255, 198, 105, 0.18) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: -1;
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Breathing Orb Animation */
+    .breath-orb {
+      transition: transform 4s ease-in-out, box-shadow 4s ease-in-out, background 2s ease;
+    }
+
+    /* TIPP Flip Card */
+    .flip-card {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(79, 115, 168, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(79, 115, 168, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP BRANDING & STATUS BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-stone-200/80 px-3 sm:px-6 py-2.5 shadow-soft">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Custom SVG Recreation of My Teen Mental Health Logo -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5" aria-label="My Teen Mental Health">
+          <svg width="46" height="46" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <defs>
+              <linearGradient id="mtLogoGrad" x1="60" y1="6" x2="60" y2="114" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4f73a8" />
+                <stop offset="55%" stop-color="#5d949b" />
+                <stop offset="100%" stop-color="#6db58e" />
+              </linearGradient>
+            </defs>
+            <!-- Outer concentric ring -->
+            <circle cx="60" cy="60" r="54" stroke="url(#mtLogoGrad)" stroke-width="5.5" />
+            <!-- Inner concentric ring -->
+            <circle cx="60" cy="60" r="43" stroke="url(#mtLogoGrad)" stroke-width="4.2" />
+            <!-- Left horizontal bars -->
+            <line x1="17" y1="53" x2="29" y2="53" stroke="url(#mtLogoGrad)" stroke-width="4.2" stroke-linecap="round" />
+            <line x1="17" y1="65" x2="29" y2="65" stroke="url(#mtLogoGrad)" stroke-width="4.2" stroke-linecap="round" />
+            <!-- Right horizontal bars -->
+            <line x1="91" y1="53" x2="103" y2="53" stroke="url(#mtLogoGrad)" stroke-width="4.2" stroke-linecap="round" />
+            <line x1="91" y1="65" x2="103" y2="65" stroke="url(#mtLogoGrad)" stroke-width="4.2" stroke-linecap="round" />
+            <!-- Letter M -->
+            <path d="M35 81V39L49.5 60L64 39V81" stroke="url(#mtLogoGrad)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Letter T -->
+            <path d="M70 41H91M80.5 41V81" stroke="url(#mtLogoGrad)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div class="leading-none">
+            <div class="text-base sm:text-lg font-extrabold tracking-wide text-stone-900">MY TEEN</div>
+            <div class="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] text-stone-600 mt-0.5">MENTAL HEALTH</div>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 pl-3 ml-1 border-l border-stone-200">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-[#4f73a8]/15 to-[#6db58e]/20 text-[#3c5a87]">
+            Sanctuary
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Sparks, Soundscape, Toolkit, Support -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <!-- Calm Sparks Counter -->
+        <div id="sparksBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 font-bold text-sm shadow-sm transition-transform">
+          <span class="text-base">✨</span>
+          <span id="sparksCount">40</span>
+          <span class="hidden sm:inline text-xs font-semibold text-amber-700/80">Sparks</span>
+        </div>
+
+        <!-- Ambient Soundscape Toggle -->
+        <div class="relative">
+          <button id="soundBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200/80 text-stone-700 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Ambient Soundscape">
+            <span id="soundIcon">🔇</span>
+            <span class="hidden sm:inline" id="soundLabel">Sound Off</span>
+          </button>
+          <!-- Soundscape Popover -->
+          <div id="soundPopover" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-cozy border border-stone-200/90 p-3.5 z-50">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Ambient Sound</span>
+              <button id="closeSoundPopover" class="text-stone-400 hover:text-stone-600 text-sm px-1">✕</button>
+            </div>
+            <div class="space-y-1.5">
+              <button data-sound="off" class="sound-opt w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-stone-100 text-stone-800 hover:bg-stone-200/70 transition">
+                <span>🔇 Off</span>
+                <span class="check-mark text-xs text-mtBlue font-bold">●</span>
+              </button>
+              <button data-sound="rain" class="sound-opt w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                <span>🌧️ Soft Rain</span>
+                <span class="check-mark text-xs text-mtBlue font-bold hidden">●</span>
+              </button>
+              <button data-sound="hum" class="sound-opt w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                <span>🌊 Warm Hum</span>
+                <span class="check-mark text-xs text-mtBlue font-bold hidden">●</span>
+              </button>
+              <button data-sound="chimes" class="sound-opt w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium bg-stone-50 text-stone-700 hover:bg-stone-100 transition">
+                <span>🎐 Lo-Fi Chimes</span>
+                <span class="check-mark text-xs text-mtBlue font-bold hidden">●</span>
+              </button>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-stone-100">
+              <label class="flex items-center justify-between text-xs font-semibold text-stone-500 mb-1">
+                <span>Volume</span>
+                <span id="volPct">45%</span>
+              </label>
+              <input id="volumeSlider" type="range" min="0" max="100" value="45" class="w-full accent-[#4f73a8] cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Coping Toolkit CTA -->
+        <button id="openToolkitBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4f73a8] to-[#6db58e] text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-95 active:scale-95 transition cursor-pointer">
+          <span>🧰</span>
+          <span>Coping Toolkit</span>
+        </button>
+
+        <!-- Discreet Support Resource Button -->
+        <button id="supportBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 text-xs font-semibold transition cursor-pointer" title="Real-time support resources">
+          <span>🤝</span>
+          <span class="hidden lg:inline">Need real-time backup?</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- INNER WEATHER CHECK-IN BAR -->
+    <section class="bg-white/80 backdrop-blur-sm rounded-2xl border border-stone-200/80 px-4 py-3 shadow-soft">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🌤️</span>
+          <div>
+            <h2 class="text-sm font-bold text-stone-800">How’s your inner weather right now?</h2>
+            <p class="text-xs text-stone-500">Optional check-in — no right or wrong answer.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="weatherButtons">
+          <button data-weather="sunny" class="weather-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-amber-50 text-stone-700 border border-transparent transition cursor-pointer">☀️ Sunny</button>
+          <button data-weather="breezy" class="weather-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-sky-50 text-stone-700 border border-transparent transition cursor-pointer">🍃 Breezy</button>
+          <button data-weather="overcast" class="weather-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-slate-100 text-stone-700 border border-transparent transition cursor-pointer">☁️ Overcast</button>
+          <button data-weather="foggy" class="weather-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-indigo-50 text-stone-700 border border-transparent transition cursor-pointer">🌫️ Foggy</button>
+          <button data-weather="stormy" class="weather-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-blue-50 text-stone-700 border border-transparent transition cursor-pointer">⛈️ Stormy</button>
+        </div>
+      </div>
+
+      <!-- Validating Response Banner (Hidden until weather selected) -->
+      <div id="weatherFeedback" class="hidden mt-3 pt-3 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <p id="weatherMessage" class="text-xs sm:text-sm text-stone-700 leading-relaxed"></p>
+        <button id="weatherActionBtn" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#4f73a8]/10 hover:bg-[#4f73a8]/20 text-[#3c5a87] transition cursor-pointer">
+          Try Suggested Tool →
+        </button>
+      </div>
+    </section>
+
+    <!-- ROOM CANVAS + SIDEBAR INVENTORY GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+      <!-- LEFT / CENTER: 2.5D INTERACTIVE COZY ROOM (8 cols on lg) -->
+      <section class="lg:col-span-8 flex flex-col gap-3">
+        <!-- Ambiance & Room Controls Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/80 backdrop-blur-sm rounded-2xl border border-stone-200/80 px-3.5 py-2.5 shadow-soft">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold text-stone-500 mr-1">Ambiance:</span>
+            <button data-ambiance="golden" class="ambiance-btn px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer">🌅 Golden Hour</button>
+            <button data-ambiance="rainy" class="ambiance-btn px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer">🌧️ Rainy Dusk</button>
+            <button data-ambiance="night" class="ambiance-btn px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer">🌙 Cozy Night</button>
+            <button data-ambiance="morning" class="ambiance-btn px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer">🌫️ Morning Mist</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="resetRoomBtn" class="text-xs font-semibold text-stone-500 hover:text-rose-600 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition cursor-pointer">
+              Reset Room
+            </button>
+          </div>
+        </div>
+
+        <!-- THE 2.5D COZY ROOM STAGE -->
+        <div id="roomStage" class="relative w-full aspect-[16/11] sm:aspect-[16/10] min-h-[340px] rounded-3xl overflow-hidden shadow-cozy border-4 border-white room-transition select-none">
+          
+          <!-- Back Wall -->
+          <div id="roomWall" class="absolute inset-x-0 top-0 h-[62%] wall-texture room-transition"></div>
+
+          <!-- Baseboard Trim -->
+          <div id="roomBaseboard" class="absolute inset-x-0 top-[62%] h-3 bg-stone-200/90 border-y border-stone-300/70 z-10 room-transition"></div>
+
+          <!-- Wooden Floor -->
+          <div id="roomFloor" class="absolute inset-x-0 bottom-0 h-[38%] wood-floor room-transition"></div>
+
+          <!-- Large Cozy Window (Center-Left) -->
+          <div class="absolute top-[11%] left-[12%] sm:left-[15%] w-[38%] sm:w-[34%] h-[42%] rounded-t-full rounded-b-xl border-[6px] border-stone-100 shadow-inner overflow-hidden z-10 bg-sky-200">
+            <!-- Dynamic Sky -->
+            <div id="windowSky" class="absolute inset-0 room-transition"></div>
+            <!-- Distant Hills Silhouette -->
+            <svg viewBox="0 0 200 100" preserveAspectRatio="none" class="absolute bottom-0 inset-x-0 w-full h-[38%] opacity-75">
+              <path id="hillBack" d="M0 100 L0 55 Q50 20 110 52 T200 45 L200 100 Z" fill="#6b8399" />
+              <path id="hillFront" d="M0 100 L0 70 Q65 40 135 68 T200 62 L200 100 Z" fill="#4f6678" />
+            </svg>
+            <!-- Sun / Moon Disc -->
+            <div id="skyCelestial" class="absolute w-9 h-9 rounded-full transition-all duration-1000"></div>
+            <!-- Window Panes -->
+            <div class="absolute inset-0 border-2 border-white/40 pointer-events-none"></div>
+            <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1.5 bg-stone-100/90 pointer-events-none"></div>
+            <div class="absolute left-0 right-0 top-[55%] h-1.5 bg-stone-100/90 pointer-events-none"></div>
+          </div>
+          <!-- Windowsill -->
+          <div class="absolute top-[52.5%] left-[10.5%] sm:left-[13.5%] w-[41%] sm:w-[37%] h-3 rounded-full bg-stone-100 shadow-sm z-10"></div>
+
+          <!-- Subtle Wall Art Frame (Right Wall) -->
+          <div class="absolute top-[18%] right-[12%] w-[16%] h-[22%] rounded-xl border-4 border-amber-900/25 bg-white/70 shadow-sm z-10 flex items-center justify-center p-2 pointer-events-none">
+            <svg viewBox="0 0 60 60" class="w-full h-full opacity-75">
+              <circle cx="30" cy="30" r="22" fill="#6db58e" fill-opacity="0.22" />
+              <path d="M16 38 Q30 16 44 38" stroke="#4f73a8" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="30" cy="22" r="4" fill="#e59866" />
+            </svg>
+          </div>
+
+          <!-- Atmospheric Particles Canvas (Rain, Stars, Sun Motes, Mist) -->
+          <canvas id="atmosphereCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-15"></canvas>
+
+          <!-- Ambient Lighting Overlay Tint -->
+          <div id="lightingOverlay" class="absolute inset-0 pointer-events-none z-30 room-transition"></div>
+
+          <!-- Container for Placed Decor Items -->
+          <div id="placedItemsLayer" class="absolute inset-0 z-20"></div>
+
+          <!-- Placement Mode Banner -->
+          <div id="placementHint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-50 bg-stone-900/85 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+            <span id="placementHintText">Tap anywhere in the room to place item</span>
+            <button id="cancelPlacementBtn" class="ml-1 text-stone-300 hover:text-white underline">Cancel</button>
+          </div>
+
+          <!-- Selected Item Popover (Move / Remove) -->
+          <div id="itemActionBar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-md border border-stone-200 rounded-2xl shadow-cozy px-3.5 py-2 flex items-center gap-3">
+            <span id="selectedItemName" class="text-xs font-bold text-stone-800">Item</span>
+            <span class="text-[11px] text-stone-400 hidden sm:inline">Drag to move</span>
+            <button id="interactItemBtn" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition cursor-pointer">✨ Interact</button>
+            <button id="removeItemBtn" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer">Put Away</button>
+            <button id="closeItemActionBtn" class="text-stone-400 hover:text-stone-600 text-xs px-1 cursor-pointer">✕</button>
+          </div>
+        </div>
+
+        <!-- Quick Tip Footer under Room -->
+        <div class="flex items-center justify-between text-xs text-stone-500 px-1">
+          <span>💡 Tip: Tap any item in your room to interact with it, or drag it anywhere to rearrange.</span>
+          <span id="placedCountLabel" class="font-semibold text-stone-600">0 items placed</span>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: DECOR INVENTORY & MY FAVORITES (4 cols on lg) -->
+      <aside class="lg:col-span-4 bg-white/85 backdrop-blur-sm rounded-3xl border border-stone-200/80 shadow-soft flex flex-col overflow-hidden max-h-[620px]">
+        <!-- Sidebar Tabs -->
+        <div class="flex border-b border-stone-200/80 p-2 gap-1.5 bg-stone-50/70">
+          <button id="tabDecor" class="sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#3c5a87] shadow-sm transition cursor-pointer">
+            🛋️ Room Decor
+          </button>
+          <button id="tabFavorites" class="sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-700 transition cursor-pointer">
+            ⭐ My Favorites (<span id="favCount">0</span>)
+          </button>
+        </div>
+
+        <!-- TAB 1: DECOR INVENTORY & SHOP -->
+        <div id="panelDecor" class="flex-1 overflow-y-auto p-3.5 space-y-4">
+          <!-- Unlocked Items -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Your Collection</h3>
+              <span class="text-[11px] text-stone-400">Tap to place</span>
+            </div>
+            <div id="unlockedGrid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Unlockable Shop Items -->
+          <div class="pt-3 border-t border-stone-100">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Unlock with Sparks</h3>
+              <button id="earnMoreSparksLink" class="text-[11px] font-bold text-[#4f73a8] hover:underline cursor-pointer">+ Earn Sparks</button>
+            </div>
+            <div id="lockedGrid" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PERSONAL POCKET TOOLKIT (FAVORITES) -->
+        <div id="panelFavorites" class="hidden flex-1 overflow-y-auto p-4 space-y-3">
+          <div class="bg-gradient-to-br from-[#4f73a8]/10 to-[#6db58e]/15 rounded-2xl p-3.5 border border-[#4f73a8]/15">
+            <h3 class="text-sm font-bold text-stone-800">Your Pocket Toolkit</h3>
+            <p class="text-xs text-stone-600 mt-1">Tools you star in the Coping Toolkit live here for quick access whenever things feel heavy.</p>
+          </div>
+          <div id="favoritesList" class="space-y-2.5"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ==================== COPING TOOLKIT MODAL ==================== -->
+  <div id="toolkitModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden border border-stone-200">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-gradient-to-r from-[#4f73a8]/8 to-[#6db58e]/10">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-800">🧰 Coping Toolkit</h2>
+          <p class="text-xs text-stone-500">30-to-60 second science-backed resets. Earn ✨ Calm Sparks to grow your Sanctuary.</p>
+        </div>
+        <button id="closeToolkitBtn" class="w-8 h-8 rounded-full bg-white hover:bg-stone-100 text-stone-500 font-bold flex items-center justify-center shadow-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- Tool Selector Pills -->
+      <div class="px-5 py-2.5 border-b border-stone-100 flex gap-2 overflow-x-auto bg-stone-50/60">
+        <button data-tool="breathing" class="tool-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#4f73a8] text-white transition cursor-pointer">🌬️ Paced Breathing</button>
+        <button data-tool="sensory" class="tool-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">🌿 5-4-3-2-1 Anchor</button>
+        <button data-tool="reframe" class="tool-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">☁️ Thought Reframe</button>
+        <button data-tool="tipp" class="tool-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-stone-200 hover:bg-stone-100 transition cursor-pointer">⚡ TIPP Quick Reset</button>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div class="p-5 overflow-y-auto flex-1">
+
+        <!-- 1. PACED BREATHING (4-4-6) -->
+        <div id="tool-breathing" class="tool-panel space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-stone-800">4-4-6 Somatic Breathing</h3>
+              <p class="text-xs text-stone-500 mt-0.5">A longer exhale signals your vagus nerve to dial down fight-or-flight. Complete 3 cycles for <span class="font-bold text-amber-600">+25 ✨</span>.</p>
+            </div>
+            <button data-fav-id="breathing" class="fav-toggle-btn shrink-0 px-2.5 py-1 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-amber-50 transition cursor-pointer">☆ Favorite</button>
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-6 bg-gradient-to-b from-slate-50 to-emerald-50/40 rounded-2xl border border-stone-100">
+            <div class="relative w-44 h-44 flex items-center justify-center">
+              <div id="breathHalo" class="absolute inset-0 rounded-full bg-[#6db58e]/15 scale-75 transition-transform duration-1000"></div>
+              <div id="breathOrb" class="breath-orb w-28 h-28 rounded-full bg-gradient-to-br from-[#4f73a8] to-[#6db58e] shadow-lg flex flex-col items-center justify-center text-white text-center p-2">
+                <span id="breathPhaseText" class="text-sm font-extrabold tracking-wide">Ready</span>
+                <span id="breathTimerText" class="text-xs opacity-90 mt-0.5">4 • 4 • 6</span>
+              </div>
+            </div>
+            <div class="mt-5 flex items-center gap-3">
+              <span id="breathCycleLabel" class="text-xs font-bold text-stone-600 bg-white px-3 py-1 rounded-full border border-stone-200">Cycle 0 / 3</span>
+              <button id="startBreathBtn" class="px-5 py-2 rounded-full bg-[#4f73a8] hover:bg-[#3f5e8d] text-white text-xs font-bold shadow-sm transition cursor-pointer">Start Breathing</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 5-4-3-2-1 SENSORY ANCHOR -->
+        <div id="tool-sensory" class="tool-panel hidden space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-stone-800">5-4-3-2-1 Sensory Anchor</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Pulls your brain out of racing thoughts and back into the room. Complete all 5 steps for <span class="font-bold text-amber-600">+30 ✨</span>.</p>
+            </div>
+            <button data-fav-id="sensory" class="fav-toggle-btn shrink-0 px-2.5 py-1 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-amber-50 transition cursor-pointer">☆ Favorite</button>
+          </div>
+
+          <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200/70 space-y-3">
+            <!-- Progress Dots -->
+            <div class="flex items-center justify-between">
+              <span id="sensoryStepBadge" class="text-xs font-extrabold uppercase tracking-wider text-[#4f73a8]">Step 1 of 5</span>
+              <div id="sensoryProgressDots" class="flex gap-1.5"></div>
+            </div>
+
+            <h4 id="sensoryPrompt" class="text-base font-bold text-stone-800">Notice 5 things you can SEE</h4>
+            <p class="text-xs text-stone-500">Tap quick-pick chips or type your own below:</p>
+
+            <!-- Quick-pick Chips -->
+            <div id="sensoryChips" class="flex flex-wrap gap-2"></div>
+
+            <!-- Custom Input -->
+            <div class="flex gap-2 pt-1">
+              <input id="sensoryCustomInput" type="text" placeholder="Or type something you notice..." class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-[#4f73a8]" />
+              <button id="sensoryAddCustomBtn" class="px-3.5 py-2 rounded-xl bg-stone-800 text-white text-xs font-bold hover:bg-stone-700 transition cursor-pointer">Add</button>
+            </div>
+
+            <!-- Selected Items Counter & Next -->
+            <div class="flex items-center justify-between pt-2 border-t border-stone-200/70">
+              <span id="sensoryCountStatus" class="text-xs font-semibold text-stone-600">0 / 5 noticed</span>
+              <button id="sensoryNextBtn" disabled class="px-4 py-2 rounded-xl bg-[#6db58e] disabled:bg-stone-300 text-white text-xs font-bold transition cursor-pointer">Next Step →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. THOUGHT REFRAME / MIDDLE PATH (CBT & DBT) -->
+        <div id="tool-reframe" class="tool-panel hidden space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-stone-800">Thought Cloud → Middle Path</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Spot the brain’s automatic "thought trap" and find a more balanced reality. Complete for <span class="font-bold text-amber-600">+30 ✨</span>.</p>
+            </div>
+            <button data-fav-id="reframe" class="fav-toggle-btn shrink-0 px-2.5 py-1 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-amber-50 transition cursor-pointer">☆ Favorite</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Relatable Thought Cloud</span>
+              <button id="nextScenarioBtn" class="text-xs font-bold text-[#4f73a8] hover:underline cursor-pointer">↻ Try another thought</button>
+            </div>
+
+            <!-- Thought Cloud Bubble -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-slate-200 shadow-sm relative">
+              <p id="reframeThoughtText" class="text-sm font-bold text-stone-800 italic">“Everyone saw me mess up in class and thinks I’m an idiot.”</p>
+            </div>
+
+            <!-- Inspect Trap Button / Reveal -->
+            <div id="trapRevealBox">
+              <button id="inspectTrapBtn" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">
+                🔍 Tap to Inspect the Thought Trap
+              </button>
+            </div>
+
+            <!-- Step 2: Choose or Write Balanced Reframe -->
+            <div id="reframeChoicesBox" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+              <p class="text-xs font-bold text-stone-700">Pick a balanced “Middle Path” reframe (or write your own):</p>
+              <div id="reframeOptions" class="space-y-2"></div>
+              <div class="flex gap-2 pt-1">
+                <input id="customReframeInput" type="text" placeholder="Write your own balanced thought..." class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-[#4f73a8]" />
+                <button id="submitCustomReframeBtn" class="px-3.5 py-2 rounded-xl bg-[#4f73a8] text-white text-xs font-bold hover:bg-[#3f5e8d] transition cursor-pointer">Use Mine</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. TIPP QUICK RESET (DBT DISTRESS TOLERANCE) -->
+        <div id="tool-tipp" class="tool-panel hidden space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-stone-800">DBT TIPP Quick Reset</h3>
+            <p class="text-xs text-stone-500 mt-0.5">When emotions hit 9/10, talk therapy can wait—reset your body chemistry first. Tap any card to flip it, and star your favorites.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="tippGrid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SUPPORT / CRISIS MODAL ==================== -->
+  <div id="supportModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-stone-200 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-800">Need real-time backup?</h2>
+          <p class="text-xs text-stone-500 mt-1">You don’t have to carry heavy stuff alone. Free, confidential support is available 24/7.</p>
+        </div>
+        <button id="closeSupportBtn" class="text-stone-400 hover:text-stone-600 font-bold text-lg px-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-4 rounded-2xl bg-[#4f73a8]/10 border border-[#4f73a8]/20">
+          <div class="text-sm font-extrabold text-[#3c5a87]">988 Suicide & Crisis Lifeline</div>
+          <p class="text-xs text-stone-600 mt-1">Call or text <strong class="text-stone-900">988</strong> anytime (US & Canada) to connect with a trained counselor.</p>
+          <a href="tel:988" class="inline-block mt-2.5 px-3.5 py-1.5 rounded-xl bg-[#4f73a8] text-white text-xs font-bold hover:opacity-95">Call or Text 988</a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#6db58e]/15 border border-[#6db58e]/30">
+          <div class="text-sm font-extrabold text-emerald-900">Crisis Text Line</div>
+          <p class="text-xs text-stone-600 mt-1">Prefer texting? Text <strong class="text-stone-900">HOME</strong> to <strong class="text-stone-900">741741</strong> for free, 24/7 text support.</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-stone-400 leading-relaxed">
+        Sanctuary is a self-guided coping space by My Teen Mental Health and is not a substitute for emergency medical care. If you are in immediate danger, please call 911 or go to the nearest emergency room.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM RESET MODAL ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 border border-stone-200 space-y-4 text-center">
+      <div class="text-3xl">🧹</div>
+      <h3 class="text-base font-extrabold text-stone-800">Clear your room layout?</h3>
+      <p class="text-xs text-stone-500">This will put all placed items back into your inventory. Your Calm Sparks, unlocked items, and favorites will stay safe.</p>
+      <div class="flex gap-2.5 pt-2">
+        <button id="cancelResetBtn" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer">Cancel</button>
+        <button id="confirmResetBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">Clear Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-2">
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. DECOR CATALOG (4 Starters + 12 Unlockables with Custom Inline SVGs)
+         ===================================================================== */
+      const DECOR_ITEMS = [
+        // STARTERS (Unlocked by default)
+        {
+          id: 'rug',
+          name: 'Cozy Rug',
+          cost: 0,
+          starter: true,
+          width: 150,
+          interaction: { emoji: '✨', text: 'Soft underfoot', anim: 'pop' },
+          svg: `<svg viewBox="0 0 160 70" class="w-full h-auto drop-shadow-sm">
+            <ellipse cx="80" cy="36" rx="72" ry="26" fill="#d9a07e" />
+            <ellipse cx="80" cy="36" rx="58" ry="19" fill="#f3dfc8" stroke="#c88966" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <ellipse cx="80" cy="36" rx="34" ry="10" fill="#6db58e" fill-opacity="0.55" />
+          </svg>`
+        },
+        {
+          id: 'beanbag',
+          name: 'Beanbag Chair',
+          cost: 0,
+          starter: true,
+          width: 96,
+          interaction: { emoji: '☁️', text: 'Comfy sink-in!', anim: 'pop' },
+          svg: `<svg viewBox="0 0 100 90" class="w-full h-auto drop-shadow-md">
+            <path d="M16 68 C10 42 26 22 50 22 C74 22 90 42 84 68 C80 82 65 84 50 84 C35 84 20 82 16 68 Z" fill="#4f73a8" />
+            <path d="M26 52 C32 36 42 30 50 30 C58 30 68 36 74 52 C64 58 36 58 26 52 Z" fill="#688cc2" />
+            <ellipse cx="50" cy="79" rx="28" ry="5" fill="#2f2a26" fill-opacity="0.16" />
+          </svg>`
+        },
+        {
+          id: 'succulent',
+          name: 'Potted Succulent',
+          cost: 0,
+          starter: true,
+          width: 56,
+          interaction: { emoji: '🌱', text: 'Growing steady', anim: 'sway' },
+          svg: `<svg viewBox="0 0 70 80" class="w-full h-auto drop-shadow-sm">
+            <path d="M18 46 L52 46 L46 74 L24 74 Z" fill="#d47a57" />
+            <rect x="14" y="40" width="42" height="8" rx="4" fill="#e28d6b" />
+            <path d="M35 42 C24 38 18 24 25 18 C30 24 33 32 35 42 Z" fill="#6db58e" />
+            <path d="M35 42 C46 38 52 24 45 18 C40 24 37 32 35 42 Z" fill="#5da37d" />
+            <path d="M35 42 C28 28 31 12 35 10 C39 12 42 28 35 42 Z" fill="#7fc79f" />
+          </svg>`
+        },
+        {
+          id: 'lamp',
+          name: 'Warm Desk Lamp',
+          cost: 0,
+          starter: true,
+          width: 68,
+          toggleGlow: true,
+          interaction: { emoji: '💡', text: 'Warm glow toggled', anim: 'pop' },
+          svg: `<svg viewBox="0 0 80 100" class="w-full h-auto drop-shadow-md">
+            <ellipse cx="40" cy="90" rx="20" ry="6" fill="#3f3a36" />
+            <rect x="37" y="48" width="6" height="42" rx="3" fill="#b89f82" />
+            <path d="M18 52 L28 18 L52 18 L62 52 Z" fill="#f7d58b" stroke="#e0b660" stroke-width="2" />
+            <ellipse cx="40" cy="52" rx="22" ry="4" fill="#ffe9b3" />
+          </svg>`
+        },
+
+        // UNLOCKABLES (12 Teen-Friendly Cozy Items)
+        {
+          id: 'cat',
+          name: 'Sleeping Cat',
+          cost: 25,
+          width: 78,
+          interaction: { emoji: '💛', text: 'Purrrrr...', anim: 'pop' },
+          svg: `<svg viewBox="0 0 100 70" class="w-full h-auto drop-shadow-md">
+            <ellipse cx="52" cy="48" rx="34" ry="18" fill="#e6a667" />
+            <circle cx="30" cy="40" r="15" fill="#e6a667" />
+            <polygon points="19,31 23,17 31,27" fill="#e6a667" />
+            <polygon points="31,27 38,17 42,31" fill="#e6a667" />
+            <path d="M23 41 Q26 44 29 41" stroke="#3f332a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M33 41 Q36 44 39 41" stroke="#3f332a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M80 48 Q94 42 86 30" stroke="#d48e4c" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M46 34 Q52 40 58 34" stroke="#c9803e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'vinyl',
+          name: 'Vinyl Record Player',
+          cost: 30,
+          width: 82,
+          interaction: { emoji: '🎵', text: 'Lo-fi beats spinning', anim: 'pop' },
+          svg: `<svg viewBox="0 0 100 76" class="w-full h-auto drop-shadow-md">
+            <rect x="8" y="22" width="84" height="46" rx="8" fill="#b87c56" />
+            <rect x="14" y="28" width="72" height="34" rx="5" fill="#f2e6d8" />
+            <circle cx="44" cy="45" r="15" fill="#2b2725" />
+            <circle cx="44" cy="45" r="5" fill="#6db58e" />
+            <line x1="72" y1="33" x2="57" y2="48" stroke="#4f73a8" stroke-width="3" stroke-linecap="round" />
+            <circle cx="72" cy="33" r="4" fill="#4f73a8" />
+          </svg>`
+        },
+        {
+          id: 'lights',
+          name: 'Fairy String Lights',
+          cost: 25,
+          width: 145,
+          toggleGlow: true,
+          interaction: { emoji: '✨', text: 'Twinkle twinkle', anim: 'pop' },
+          svg: `<svg viewBox="0 0 180 46" class="w-full h-auto">
+            <path d="M5 10 Q45 36 90 16 T175 12" stroke="#6c5e53" stroke-width="2" fill="none" />
+            <circle cx="28" cy="21" r="5" fill="#ffe699" />
+            <circle cx="58" cy="24" r="5" fill="#ffd97d" />
+            <circle cx="90" cy="16" r="5" fill="#ffe699" />
+            <circle cx="122" cy="22" r="5" fill="#ffd97d" />
+            <circle cx="152" cy="19" r="5" fill="#ffe699" />
+          </svg>`
+        },
+        {
+          id: 'monstera',
+          name: 'Monstera Plant',
+          cost: 30,
+          width: 82,
+          interaction: { emoji: '🌿', text: 'Fresh oxygen vibes', anim: 'sway' },
+          svg: `<svg viewBox="0 0 90 110" class="w-full h-auto drop-shadow-md">
+            <path d="M28 72 L62 72 L56 102 L34 102 Z" fill="#e8dfd5" stroke="#cfc2b4" stroke-width="2"/>
+            <path d="M45 72 L45 40" stroke="#498765" stroke-width="3.5" />
+            <path d="M45 55 L24 38" stroke="#498765" stroke-width="3" />
+            <path d="M45 52 L66 35" stroke="#498765" stroke-width="3" />
+            <ellipse cx="45" cy="28" rx="18" ry="20" fill="#5da37d" />
+            <ellipse cx="22" cy="38" rx="14" ry="12" transform="rotate(-25 22 38)" fill="#6db58e" />
+            <ellipse cx="68" cy="36" rx="14" ry="12" transform="rotate(25 68 36)" fill="#4d8f6b" />
+          </svg>`
+        },
+        {
+          id: 'bookshelf',
+          name: 'Cozy Bookshelf',
+          cost: 35,
+          width: 90,
+          interaction: { emoji: '📚', text: 'Good stories await', anim: 'pop' },
+          svg: `<svg viewBox="0 0 90 110" class="w-full h-auto drop-shadow-md">
+            <rect x="10" y="8" width="70" height="96" rx="6" fill="#a6724c" />
+            <rect x="16" y="16" width="58" height="24" rx="2" fill="#7d5234" />
+            <rect x="16" y="46" width="58" height="24" rx="2" fill="#7d5234" />
+            <rect x="16" y="76" width="58" height="22" rx="2" fill="#7d5234" />
+            <!-- Books -->
+            <rect x="20" y="20" width="9" height="20" rx="1.5" fill="#4f73a8" />
+            <rect x="31" y="23" width="8" height="17" rx="1.5" fill="#e59866" />
+            <rect x="41" y="19" width="10" height="21" rx="1.5" fill="#6db58e" />
+            <rect x="22" y="50" width="10" height="20" rx="1.5" fill="#d97777" />
+            <rect x="34" y="52" width="8" height="18" rx="1.5" fill="#f3d082" />
+            <rect x="52" y="49" width="12" height="21" rx="1.5" fill="#829ec7" />
+          </svg>`
+        },
+        {
+          id: 'blanket',
+          name: 'Weighted Blanket',
+          cost: 25,
+          width: 80,
+          interaction: { emoji: '🫂', text: 'Grounded & snug', anim: 'pop' },
+          svg: `<svg viewBox="0 0 90 65" class="w-full h-auto drop-shadow-sm">
+            <rect x="12" y="20" width="66" height="34" rx="12" fill="#6db58e" />
+            <rect x="16" y="14" width="58" height="24" rx="10" fill="#83c7a2" />
+            <path d="M22 26 H68 M22 36 H68" stroke="#539672" stroke-width="2" stroke-dasharray="6 5" />
+          </svg>`
+        },
+        {
+          id: 'lavalamp',
+          name: 'Lava Lamp',
+          cost: 30,
+          width: 48,
+          toggleGlow: true,
+          interaction: { emoji: '🫧', text: 'Hypnotic drift...', anim: 'pop' },
+          svg: `<svg viewBox="0 0 56 100" class="w-full h-auto drop-shadow-md">
+            <path d="M16 92 L22 72 L34 72 L40 92 Z" fill="#4a4440" />
+            <path d="M20 72 L16 32 L24 14 L32 14 L40 32 L36 72 Z" fill="#4f73a8" fill-opacity="0.82" />
+            <circle cx="28" cy="54" r="7" fill="#f29cb8" />
+            <circle cx="25" cy="34" r="5" fill="#f7b7cd" />
+            <path d="M22 14 L24 6 L32 6 L34 14 Z" fill="#4a4440" />
+          </svg>`
+        },
+        {
+          id: 'sketchbook',
+          name: 'Sketchbook & Pens',
+          cost: 20,
+          width: 70,
+          interaction: { emoji: '🎨', text: 'Doodle break!', anim: 'pop' },
+          svg: `<svg viewBox="0 0 90 65" class="w-full h-auto drop-shadow-sm">
+            <rect x="14" y="14" width="54" height="40" rx="5" fill="#faf6f0" stroke="#c8bfb5" stroke-width="2" />
+            <line x1="22" y1="14" x2="22" y2="54" stroke="#4f73a8" stroke-width="4" />
+            <path d="M32 32 Q42 22 52 34 T60 28" stroke="#6db58e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <line x1="68" y1="16" x2="80" y2="48" stroke="#e59866" stroke-width="4.5" stroke-linecap="round" />
+          </svg>`
+        },
+        {
+          id: 'tea',
+          name: 'Steaming Tea Mug',
+          cost: 20,
+          width: 52,
+          interaction: { emoji: '♨️', text: 'Warm chamomile', anim: 'pop' },
+          svg: `<svg viewBox="0 0 70 70" class="w-full h-auto drop-shadow-sm">
+            <path d="M26 20 Q23 13 27 8" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+            <path d="M38 18 Q35 11 39 6" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+            <rect x="16" y="26" width="32" height="32" rx="8" fill="#f2d5b8" stroke="#d4ab83" stroke-width="2"/>
+            <path d="M48 33 C58 33 58 49 48 49" stroke="#d4ab83" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="32" cy="28" rx="13" ry="3.5" fill="#8f5b3c" />
+          </svg>`
+        },
+        {
+          id: 'guitar',
+          name: 'Acoustic Guitar',
+          cost: 40,
+          width: 68,
+          interaction: { emoji: '🎸', text: 'Soft chord strum', anim: 'sway' },
+          svg: `<svg viewBox="0 0 70 115" class="w-full h-auto drop-shadow-md">
+            <rect x="31" y="8" width="8" height="46" rx="2" fill="#5c4033" />
+            <rect x="29" y="5" width="12" height="10" rx="2" fill="#3f2b22" />
+            <ellipse cx="35" cy="64" rx="18" ry="16" fill="#d99b66" />
+            <ellipse cx="35" cy="88" rx="24" ry="20" fill="#d99b66" />
+            <circle cx="35" cy="70" r="7" fill="#4a3123" />
+            <rect x="27" y="86" width="16" height="4" rx="1" fill="#4a3123" />
+          </svg>`
+        },
+        {
+          id: 'terrarium',
+          name: 'Hanging Terrarium',
+          cost: 30,
+          width: 58,
+          interaction: { emoji: '🪴', text: 'Tiny peaceful world', anim: 'sway' },
+          svg: `<svg viewBox="0 0 70 95" class="w-full h-auto drop-shadow-sm">
+            <line x1="35" y1="2" x2="35" y2="26" stroke="#8c7a6b" stroke-width="2" />
+            <circle cx="35" cy="54" r="26" fill="#dff2ee" fill-opacity="0.7" stroke="#8bbab2" stroke-width="2.5" />
+            <path d="M13 62 Q35 76 57 62 Q48 79 35 79 Q22 79 13 62 Z" fill="#8c674e" />
+            <path d="M35 64 L26 48 M35 64 L44 46 M35 64 L35 42" stroke="#539672" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'neonmoon',
+          name: 'Cozy Neon Moon',
+          cost: 35,
+          width: 68,
+          toggleGlow: true,
+          interaction: { emoji: '🌙', text: 'Dreamy night vibe', anim: 'pop' },
+          svg: `<svg viewBox="0 0 80 80" class="w-full h-auto drop-shadow-md">
+            <path d="M48 14 A26 26 0 1 0 66 52 A20 20 0 1 1 48 14 Z" fill="#ffe082" stroke="#fff3c4" stroke-width="3" />
+            <circle cx="54" cy="28" r="2.5" fill="#fff3c4" />
+            <circle cx="62" cy="36" r="1.8" fill="#fff3c4" />
+          </svg>`
+        }
+      ];
+
+      /* =====================================================================
+         2. AMBIANCE MODES & INNER WEATHER DATA
+         ===================================================================== */
+      const AMBIANCES = {
+        golden: {
+          name: 'Golden Hour',
+          wall: 'linear-gradient(180deg, #f6e7d8 0%, #edd3be 100%)',
+          floor: '#c9976f',
+          sky: 'linear-gradient(180deg, #5e7fa8 0%, #d99573 58%, #f7cb8b 100%)',
+          overlay: 'linear-gradient(135deg, rgba(255, 194, 117, 0.14), rgba(145, 92, 62, 0.08))',
+          celestial: { bg: '#fff1b8', shadow: '0 0 24px #ffd27d', top: '42%', left: '58%' },
+          hillBack: '#9e7d7b',
+          hillFront: '#7a5c61',
+          particleType: 'motes'
+        },
+        rainy: {
+          name: 'Rainy Dusk',
+          wall: 'linear-gradient(180deg, #cfd9e3 0%, #b7c6d4 100%)',
+          floor: '#8b7768',
+          sky: 'linear-gradient(180deg, #3c5068 0%, #617891 65%, #8499ad 100%)',
+          overlay: 'linear-gradient(180deg, rgba(44, 66, 94, 0.22), rgba(32, 46, 66, 0.16))',
+          celestial: { bg: 'rgba(255,255,255,0.2)', shadow: 'none', top: '20%', left: '70%' },
+          hillBack: '#4c6075',
+          hillFront: '#38495c',
+          particleType: 'rain'
+        },
+        night: {
+          name: 'Cozy Night',
+          wall: 'linear-gradient(180deg, #3b4459 0%, #2d3445 100%)',
+          floor: '#5c493e',
+          sky: 'linear-gradient(180deg, #131a2b 0%, #222e4a 68%, #344466 100%)',
+          overlay: 'radial-gradient(circle at 50% 45%, rgba(255, 224, 150, 0.06), rgba(14, 18, 32, 0.36))',
+          celestial: { bg: '#fef3c7', shadow: '0 0 18px #fde68a', top: '18%', left: '66%' },
+          hillBack: '#202b40',
+          hillFront: '#161e2e',
+          particleType: 'stars'
+        },
+        morning: {
+          name: 'Morning Mist',
+          wall: 'linear-gradient(180deg, #eef4f1 0%, #dfe9e4 100%)',
+          floor: '#c4a689',
+          sky: 'linear-gradient(180deg, #9fc3d9 0%, #cce0e3 60%, #edf4f0 100%)',
+          overlay: 'linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(109, 181, 142, 0.06))',
+          celestial: { bg: '#ffffff', shadow: '0 0 22px rgba(255,255,255,0.9)', top: '26%', left: '24%' },
+          hillBack: '#9ab3ba',
+          hillFront: '#7d9b9e',
+          particleType: 'mist'
+        }
+      };
+
+      const WEATHER_RESPONSES = {
+        sunny: {
+          msg: "Love that you're feeling steady or bright today. Savoring good moments actually trains your brain to notice them more—try customizing your Sanctuary or banking a few Sparks.",
+          tool: 'sensory',
+          cta: 'Savor with 5-4-3-2-1 →'
+        },
+        breezy: {
+          msg: "Light and moving along. A quick check-in or a minute of lo-fi decorating is a great way to keep your battery topped up.",
+          tool: 'breathing',
+          cta: '60s Paced Breath →'
+        },
+        overcast: {
+          msg: "Low-energy, heavy, or just 'meh' days happen. You don't have to force positivity—just being here is enough. Want a low-effort sensory reset?",
+          tool: 'sensory',
+          cta: 'Try 5-4-3-2-1 Anchor →'
+        },
+        foggy: {
+          msg: "When your head feels crowded or looped on one stressful thought, zooming out helps. Let's untangle a thought cloud together.",
+          tool: 'reframe',
+          cta: 'Try Thought Reframe →'
+        },
+        stormy: {
+          msg: "Big waves right now. No pressure to fix everything—try a 60-second body reset or paced breath, or just decorate your space quietly.",
+          tool: 'tipp',
+          cta: 'Open TIPP Quick Reset →'
+        }
+      };
+
+      /* =====================================================================
+         3. COPING TOOLKIT DATA (Sensory, Thought Reframe, TIPP)
+         ===================================================================== */
+      const SENSORY_STEPS = [
+        { count: 5, sense: 'SEE', prompt: 'Notice 5 things you can SEE', chips: ['A window or light', 'My phone screen', 'Something blue', 'A shadow', 'A plant or pattern', 'My own hands', 'A wall or ceiling'] },
+        { count: 4, sense: 'FEEL', prompt: 'Notice 4 things you can FEEL', chips: ['Feet on the floor', 'Fabric of my shirt', 'Chair supporting me', 'Air temperature', 'My phone in my hand', 'Hair on my neck'] },
+        { count: 3, sense: 'HEAR', prompt: 'Notice 3 things you can HEAR', chips: ['Distant traffic or wind', 'A fan or hum', 'My own breathing', 'Voices nearby', 'Quiet room tone'] },
+        { count: 2, sense: 'SMELL', prompt: 'Notice 2 things you can SMELL', chips: ['Fresh air', 'Soap or lotion', 'Food or drink nearby', 'Laundry / fabric', 'Neutral room air'] },
+        { count: 1, sense: 'TASTE', prompt: 'Notice 1 thing you can TASTE', chips: ['Mint / toothpaste', 'Water or a drink', 'Recent snack', 'Just neutral taste'] }
+      ];
+
+      const REFRAME_SCENARIOS = [
+        {
+          thought: '“Everyone saw me mess up in class and thinks I’m an idiot.”',
+          trapName: 'Mind Reading + Spotlight Effect',
+          trapDesc: 'Assuming we know what others are thinking—and overestimating how much people notice our mistakes.',
+          options: [
+            'Most people are way more focused on their own stress than my one slip-up. Making a mistake is human.',
+            'It felt awkward for 10 seconds, and by tomorrow almost nobody will even remember it.'
+          ]
+        },
+        {
+          thought: '“If I don’t get an A on this test, my whole future is ruined.”',
+          trapName: 'Catastrophizing',
+          trapDesc: 'Fast-forwarding straight to the worst-case scenario as if there are no middle outcomes.',
+          options: [
+            'One grade matters for this week, not my entire life. I can learn from it and still have tons of options.',
+            'I care about doing well, AND my worth isn’t decided by a single letter grade.'
+          ]
+        },
+        {
+          thought: '“They left me on read for an hour—they’re definitely mad at me.”',
+          trapName: 'Jumping to Conclusions',
+          trapDesc: 'Treating an anxious guess like a confirmed fact without evidence.',
+          options: [
+            'There are 10 normal reasons someone can’t text back right away—busy, phone died, distracted.',
+            'I don’t have actual proof they’re mad. I can wait before assuming the worst.'
+          ]
+        }
+      ];
+
+      const TIPP_CARDS = [
+        {
+          id: 'tipp_temp',
+          letter: 'T',
+          title: 'Temperature',
+          subtitle: 'Dive-reflex cool down',
+          color: 'from-sky-500 to-blue-600',
+          action: 'Splash cold water on your face or hold an ice cube / cold water bottle against your cheeks for 30 seconds. This triggers the mammalian dive reflex and slows your heart rate fast.'
+        },
+        {
+          id: 'tipp_intense',
+          letter: 'I',
+          title: 'Intense Movement',
+          subtitle: 'Burn off adrenaline',
+          color: 'from-amber-500 to-orange-500',
+          action: 'Do 30 seconds of jumping jacks, fast stairs, or wall push-ups. When your body is flooded with stress hormones, short bursts of movement help discharge the physical charge.'
+        },
+        {
+          id: 'tipp_paced',
+          letter: 'P',
+          title: 'Paced Breathing',
+          subtitle: 'Longer exhales',
+          color: 'from-emerald-500 to-teal-600',
+          action: 'Breathe in through your nose for 4 seconds, and breathe out slowly through your mouth for 6–7 seconds. Making the exhale longer than the inhale activates your brake pedal.'
+        },
+        {
+          id: 'tipp_paired',
+          letter: 'P',
+          title: 'Paired Muscle Relaxation',
+          subtitle: 'Tense & release',
+          color: 'from-indigo-500 to-violet-600',
+          action: 'Scrunch your shoulders up to your ears and clench your fists tightly for 5 seconds—then drop them completely as you exhale. Notice the contrast between tension and release.'
+        }
+      ];
+
+      const TOOL_FAV_META = {
+        breathing: { title: '4-4-6 Paced Breathing', desc: 'Somatic breath orb to calm your nervous system.', openTool: 'breathing' },
+        sensory: { title: '5-4-3-2-1 Sensory Anchor', desc: 'Step-by-step grounding in the present room.', openTool: 'sensory' },
+        reframe: { title: 'Thought Cloud Reframe', desc: 'Spot thought traps & find the balanced Middle Path.', openTool: 'reframe' },
+        tipp_temp: { title: 'TIPP: Temperature Reset', desc: 'Cold water on face/cheeks for 30s to slow heart rate.', openTool: 'tipp' },
+        tipp_intense: { title: 'TIPP: Intense Movement', desc: '30s jumping jacks or wall push-ups to burn adrenaline.', openTool: 'tipp' },
+        tipp_paced: { title: 'TIPP: Paced Breathing', desc: 'Exhale longer than you inhale to hit the brake pedal.', openTool: 'tipp' },
+        tipp_paired: { title: 'TIPP: Muscle Relaxation', desc: 'Tense shoulders/fists 5s, then fully drop on exhale.', openTool: 'tipp' }
+      };
+
+      /* =====================================================================
+         4. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+         ===================================================================== */
+      const STORAGE_KEY = 'mtmh_sanctuary_v1';
+
+      const DEFAULT_STATE = {
+        sparks: 40,
+        ambiance: 'golden',
+        unlocked: ['rug', 'beanbag', 'succulent', 'lamp'],
+        placed: [
+          { uid: 'init_rug', id: 'rug', x: 50, y: 78, glowOn: false },
+          { uid: 'init_beanbag', id: 'beanbag', x: 28, y: 72, glowOn: false },
+          { uid: 'init_succulent', id: 'succulent', x: 31, y: 50, glowOn: false },
+          { uid: 'init_lamp', id: 'lamp', x: 74, y: 66, glowOn: true }
+        ],
+        favorites: ['breathing']
+      };
+
+      let state = loadState();
+      let pendingPlaceItemId = null;
+      let selectedUid = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            sparks: typeof parsed.sparks === 'number' ? parsed.sparks : 40,
+            ambiance: AMBIANCES[parsed.ambiance] ? parsed.ambiance : 'golden',
+            unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : DEFAULT_STATE.unlocked,
+            placed: Array.isArray(parsed.placed) ? parsed.placed : DEFAULT_STATE.placed,
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+        }
+      }
+
+      function addSparks(amount, reason) {
+        state.sparks += amount;
+        saveState();
+        renderSparks();
+        renderInventory();
+        const badge = document.getElementById('sparksBadge');
+        badge.classList.add('scale-110');
+        setTimeout(() => badge.classList.remove('scale-110'), 280);
+        showToast(`+${amount} ✨ Calm Sparks${reason ? ' — ' + reason : ''}`);
+      }
+
+      /* =====================================================================
+         5. TOAST HELPER
+         ===================================================================== */
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastText').textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-3');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-3');
+        }, 2800);
+      }
+
+      /* =====================================================================
+         6. ROOM RENDERING, PLACEMENT & DRAG-AND-DROP
+         ===================================================================== */
+      const roomStage = document.getElementById('roomStage');
+      const placedItemsLayer = document.getElementById('placedItemsLayer');
+
+      function renderSparks() {
+        document.getElementById('sparksCount').textContent = state.sparks;
+      }
+
+      function applyAmbiance(mode) {
+        if (!AMBIANCES[mode]) return;
+        state.ambiance = mode;
+        saveState();
+
+        const cfg = AMBIANCES[mode];
+        document.getElementById('roomWall').style.background = cfg.wall;
+        document.getElementById('roomFloor').style.backgroundColor = cfg.floor;
+        document.getElementById('windowSky').style.background = cfg.sky;
+        document.getElementById('lightingOverlay').style.background = cfg.overlay;
+        document.getElementById('hillBack').setAttribute('fill', cfg.hillBack);
+        document.getElementById('hillFront').setAttribute('fill', cfg.hillFront);
+
+        const cel = document.getElementById('skyCelestial');
+        cel.style.background = cfg.celestial.bg;
+        cel.style.boxShadow = cfg.celestial.shadow;
+        cel.style.top = cfg.celestial.top;
+        cel.style.left = cfg.celestial.left;
+
+        // Highlight active ambiance button
+        document.querySelectorAll('.ambiance-btn').forEach(btn => {
+          const active = btn.dataset.ambiance === mode;
+          btn.className = `ambiance-btn px-2.5 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+            active
+              ? 'bg-[#4f73a8] text-white shadow-sm'
+              : 'bg-stone-100 hover:bg-stone-200/80 text-stone-700'
+          }`;
+        });
+
+        initAtmosphereParticles(cfg.particleType);
+      }
+
+      function renderPlacedItems() {
+        placedItemsLayer.innerHTML = '';
+        state.placed.forEach(entry => {
+          const def = DECOR_ITEMS.find(d => d.id === entry.id);
+          if (!def) return;
+
+          const el = document.createElement('div');
+          el.className = 'placed-item' + (entry.uid === selectedUid ? ' selected' : '') + (def.toggleGlow && entry.glowOn ? ' lamp-glow' : '');
+          el.dataset.uid = entry.uid;
+          el.style.left = entry.x + '%';
+          el.style.top = entry.y + '%';
+          el.style.width = `clamp(${Math.round(def.width * 0.62)}px, ${Math.round(def.width / 7)}vw, ${def.width}px)`;
+          // Rug sits underneath other items
+          el.style.zIndex = def.id === 'rug' ? '15' : String(Math.round(entry.y));
+          el.innerHTML = def.svg;
+
+          setupItemPointerEvents(el, entry, def);
+          placedItemsLayer.appendChild(el);
+        });
+
+        document.getElementById('placedCountLabel').textContent = `${state.placed.length} item${state.placed.length === 1 ? '' : 's'} placed`;
+      }
+
+      function setupItemPointerEvents(el, entry, def) {
+        let isDragging = false;
+        let hasMoved = false;
+        let startX = 0, startY = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (pendingPlaceItemId) return; // Let room click handle placement
+          e.stopPropagation();
+          isDragging = true;
+          hasMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!hasMoved && Math.hypot(dx, dy) > 5) {
+            hasMoved = true;
+            el.classList.add('dragging');
+          }
+          if (hasMoved) {
+            const rect = roomStage.getBoundingClientRect();
+            const pctX = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+            const pctY = Math.max(12, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+            entry.x = Math.round(pctX * 10) / 10;
+            entry.y = Math.round(pctY * 10) / 10;
+            el.style.left = entry.x + '%';
+            el.style.top = entry.y + '%';
+            el.style.zIndex = def.id === 'rug' ? '15' : String(Math.round(entry.y));
+          }
+        });
+
+        el.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          el.classList.remove('dragging');
+          if (hasMoved) {
+            saveState();
+          } else {
+            // Tap / Click -> Select & trigger micro-interaction!
+            selectPlacedItem(entry.uid);
+            triggerMicroInteraction(el, entry, def);
+          }
+        });
+      }
+
+      function triggerMicroInteraction(el, entry, def) {
+        if (def.toggleGlow) {
+          entry.glowOn = !entry.glowOn;
+          el.classList.toggle('lamp-glow', entry.glowOn);
+          saveState();
+        }
+        // Animation class
+        const animClass = def.interaction.anim === 'sway' ? 'animate-sway' : 'animate-pop';
+        el.classList.remove('animate-sway', 'animate-pop');
+        void el.offsetWidth;
+        el.classList.add(animClass);
+
+        // Floating particle
+        const p = document.createElement('div');
+        p.className = 'micro-particle text-lg font-bold drop-shadow';
+        p.textContent = def.interaction.emoji;
+        el.appendChild(p);
+        setTimeout(() => p.remove(), 1550);
+      }
+
+      function selectPlacedItem(uid) {
+        selectedUid = uid;
+        const entry = state.placed.find(p => p.uid === uid);
+        const bar = document.getElementById('itemActionBar');
+        if (!entry) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const def = DECOR_ITEMS.find(d => d.id === entry.id);
+        document.getElementById('selectedItemName').textContent = def ? def.name : 'Item';
+        bar.classList.remove('hidden');
+
+        document.querySelectorAll('.placed-item').forEach(node => {
+          node.classList.toggle('selected', node.dataset.uid === uid);
+        });
+      }
+
+      // Click empty room to place pending item OR deselect
+      roomStage.addEventListener('click', (e) => {
+        if (pendingPlaceItemId) {
+          const rect = roomStage.getBoundingClientRect();
+          const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+          const y = Math.max(14, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+          const def = DECOR_ITEMS.find(d => d.id === pendingPlaceItemId);
+          const newEntry = {
+            uid: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            id: pendingPlaceItemId,
+            x: Math.round(x * 10) / 10,
+            y: Math.round(y * 10) / 10,
+            glowOn: Boolean(def && def.toggleGlow)
+          };
+          state.placed.push(newEntry);
+          saveState();
+          cancelPlacementMode();
+          renderPlacedItems();
+          showToast(`Placed ${def.name}!`);
+          return;
+        }
+        // Deselect
+        if (e.target === roomStage || e.target.id === 'roomWall' || e.target.id === 'roomFloor' || e.target.id === 'placedItemsLayer') {
+          selectedUid = null;
+          document.getElementById('itemActionBar').classList.add('hidden');
+          document.querySelectorAll('.placed-item').forEach(n => n.classList.remove('selected'));
+        }
+      });
+
+      function startPlacementMode(itemId) {
+        const def = DECOR_ITEMS.find(d => d.id === itemId);
+        if (!def) return;
+        pendingPlaceItemId = itemId;
+        document.getElementById('placementHintText').textContent = `Tap anywhere in the room to place ${def.name}`;
+        document.getElementById('placementHint').classList.remove('hidden');
+        roomStage.classList.add('cursor-crosshair');
+      }
+
+      function cancelPlacementMode() {
+        pendingPlaceItemId = null;
+        document.getElementById('placementHint').classList.add('hidden');
+        roomStage.classList.remove('cursor-crosshair');
+      }
+
+      document.getElementById('cancelPlacementBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        cancelPlacementMode();
+      });
+
+      // Action Bar buttons
+      document.getElementById('interactItemBtn').addEventListener('click', () => {
+        if (!selectedUid) return;
+        const entry = state.placed.find(p => p.uid === selectedUid);
+        const el = placedItemsLayer.querySelector(`[data-uid="${selectedUid}"]`);
+        if (entry && el) {
+          const def = DECOR_ITEMS.find(d => d.id === entry.id);
+          triggerMicroInteraction(el, entry, def);
+        }
+      });
+
+      document.getElementById('removeItemBtn').addEventListener('click', () => {
+        if (!selectedUid) return;
+        state.placed = state.placed.filter(p => p.uid !== selectedUid);
+        selectedUid = null;
+        document.getElementById('itemActionBar').classList.add('hidden');
+        saveState();
+        renderPlacedItems();
+        showToast('Item put back in your collection');
+      });
+
+      document.getElementById('closeItemActionBtn').addEventListener('click', () => {
+        selectedUid = null;
+        document.getElementById('itemActionBar').classList.add('hidden');
+        document.querySelectorAll('.placed-item').forEach(n => n.classList.remove('selected'));
+      });
+
+      /* =====================================================================
+         7. INVENTORY & FAVORITES SIDEBAR
+         ===================================================================== */
+      function renderInventory() {
+        const unlockedGrid = document.getElementById('unlockedGrid');
+        const lockedGrid = document.getElementById('lockedGrid');
+        unlockedGrid.innerHTML = '';
+        lockedGrid.innerHTML = '';
+
+        DECOR_ITEMS.forEach(item => {
+          const isUnlocked = state.unlocked.includes(item.id);
+          const card = document.createElement('button');
+
+          if (isUnlocked) {
+            card.className = 'group flex flex-col items-center p-2.5 rounded-2xl bg-stone-50 hover:bg-[#4f73a8]/10 border border-stone-200/80 hover:border-[#4f73a8]/40 transition text-center cursor-pointer';
+            card.innerHTML = `
+              <div class="w-12 h-12 flex items-center justify-center group-hover:scale-110 transition-transform">${item.svg}</div>
+              <span class="text-xs font-bold text-stone-700 mt-1.5 leading-tight">${item.name}</span>
+              <span class="text-[10px] font-semibold text-[#4f73a8] mt-0.5">+ Place</span>
+            `;
+            card.addEventListener('click', () => startPlacementMode(item.id));
+            unlockedGrid.appendChild(card);
+          } else {
+            const canAfford = state.sparks >= item.cost;
+            card.className = `group flex flex-col items-center p-2.5 rounded-2xl border transition text-center cursor-pointer ${
+              canAfford
+                ? 'bg-amber-50/50 hover:bg-amber-50 border-amber-200/80'
+                : 'bg-stone-50/60 border-stone-200/60 opacity-80'
+            }`;
+            card.innerHTML = `
+              <div class="w-12 h-12 flex items-center justify-center opacity-75 group-hover:opacity-100 transition">${item.svg}</div>
+              <span class="text-xs font-bold text-stone-700 mt-1.5 leading-tight">${item.name}</span>
+              <span class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                canAfford ? 'bg-amber-200/80 text-amber-900' : 'bg-stone-200 text-stone-500'
+              }">✨ ${item.cost}</span>
+            `;
+            card.addEventListener('click', () => {
+              if (state.sparks >= item.cost) {
+                state.sparks -= item.cost;
+                state.unlocked.push(item.id);
+                saveState();
+                renderSparks();
+                renderInventory();
+                showToast(`Unlocked ${item.name}! Tap it to place.`);
+              } else {
+                showToast(`Need ${item.cost - state.sparks} more ✨ — try a quick Coping Tool!`);
+              }
+            });
+            lockedGrid.appendChild(card);
+          }
+        });
+      }
+
+      function renderFavorites() {
+        const list = document.getElementById('favoritesList');
+        document.getElementById('favCount').textContent = state.favorites.length;
+        list.innerHTML = '';
+
+        if (state.favorites.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-8 px-4 text-stone-400">
+              <div class="text-2xl mb-2">⭐</div>
+              <p class="text-xs font-semibold">No favorites saved yet.</p>
+              <p class="text-[11px] mt-1">Open the Coping Toolkit and star the exercises that actually help you.</p>
+            </div>
+          `;
+          return;
+        }
+
+        state.favorites.forEach(favId => {
+          const meta = TOOL_FAV_META[favId];
+          if (!meta) return;
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div>
+              <div class="text-xs font-bold text-stone-800">${meta.title}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">${meta.desc}</div>
+            </div>
+            <button class="shrink-0 px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-[#4f73a8] hover:text-white text-xs font-bold text-[#3c5a87] transition cursor-pointer">Open</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => openToolkit(meta.openTool));
+          list.appendChild(row);
+        });
+      }
+
+      function toggleFavorite(favId) {
+        const idx = state.favorites.indexOf(favId);
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('Removed from Pocket Toolkit');
+        } else {
+          state.favorites.push(favId);
+          showToast('Saved to your Pocket Toolkit ⭐');
+        }
+        saveState();
+        renderFavorites();
+        syncFavoriteButtons();
+      }
+
+      function syncFavoriteButtons() {
+        document.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+          const id = btn.dataset.favId;
+          const isFav = state.favorites.includes(id);
+          btn.textContent = isFav ? '★ Favorited' : '☆ Favorite';
+          btn.classList.toggle('bg-amber-50', isFav);
+          btn.classList.toggle('border-amber-300', isFav);
+          btn.classList.toggle('text-amber-800', isFav);
+        });
+      }
+
+      // Sidebar tab switching
+      document.getElementById('tabDecor').addEventListener('click', () => {
+        document.getElementById('panelDecor').classList.remove('hidden');
+        document.getElementById('panelFavorites').classList.add('hidden');
+        document.getElementById('tabDecor').className = 'sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#3c5a87] shadow-sm transition cursor-pointer';
+        document.getElementById('tabFavorites').className = 'sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-700 transition cursor-pointer';
+      });
+      document.getElementById('tabFavorites').addEventListener('click', () => {
+        document.getElementById('panelFavorites').classList.remove('hidden');
+        document.getElementById('panelDecor').classList.add('hidden');
+        document.getElementById('tabFavorites').className = 'sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-white text-[#3c5a87] shadow-sm transition cursor-pointer';
+        document.getElementById('tabDecor').className = 'sidebar-tab flex-1 py-2 px-3 rounded-xl text-xs font-bold text-stone-500 hover:text-stone-700 transition cursor-pointer';
+      });
+
+      /* =====================================================================
+         8. ATMOSPHERIC PARTICLES CANVAS (Rain, Stars, Sun Motes, Mist)
+         ===================================================================== */
+      const canvas = document.getElementById('atmosphereCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let currentParticleType = 'motes';
+
+      function resizeCanvas() {
+        const rect = roomStage.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+
+      function initAtmosphereParticles(type) {
+        currentParticleType = type;
+        particles = [];
+        const count = type === 'rain' ? 75 : type === 'stars' ? 42 : 28;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * (canvas.width || 600),
+            y: Math.random() * (canvas.height || 400),
+            r: type === 'mist' ? 18 + Math.random() * 28 : 1.5 + Math.random() * 2.5,
+            vx: type === 'rain' ? -1.4 : (Math.random() - 0.5) * 0.4,
+            vy: type === 'rain' ? 7 + Math.random() * 4 : -0.15 - Math.random() * 0.25,
+            alpha: 0.2 + Math.random() * 0.6,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function animateAtmosphere() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(p => {
+          p.phase += 0.03;
+          if (currentParticleType === 'rain') {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+            if (p.x < 0) p.x = canvas.width;
+            ctx.strokeStyle = `rgba(210, 230, 250, ${p.alpha * 0.55})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 2, p.y + 11);
+            ctx.stroke();
+          } else if (currentParticleType === 'stars') {
+            p.x += Math.sin(p.phase) * 0.15;
+            p.y += Math.cos(p.phase) * 0.1;
+            const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase * 1.4));
+            ctx.fillStyle = `rgba(255, 244, 196, ${twinkle})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (currentParticleType === 'motes') {
+            p.x += Math.sin(p.phase) * 0.25;
+            p.y += p.vy;
+            if (p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+            ctx.fillStyle = `rgba(255, 240, 195, ${p.alpha * 0.65})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (currentParticleType === 'mist') {
+            p.x += 0.22;
+            if (p.x > canvas.width + 40) p.x = -40;
+            ctx.fillStyle = `rgba(255, 255, 255, 0.09)`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        requestAnimationFrame(animateAtmosphere);
+      }
+
+      /* =====================================================================
+         9. PROCEDURAL WEB AUDIO SOUNDSCAPE (Off by Default)
+         ===================================================================== */
+      let audioCtx = null;
+      let masterGain = null;
+      let currentSoundNode = null;
+      let chimeInterval = null;
+      let activeSoundMode = 'off';
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.45 * 0.35;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function stopSoundscape() {
+        if (currentSoundNode) {
+          try { currentSoundNode.stop(); } catch (e) {}
+          try { currentSoundNode.disconnect(); } catch (e) {}
+          currentSoundNode = null;
+        }
+        if (chimeInterval) {
+          clearInterval(chimeInterval);
+          chimeInterval = null;
+        }
+      }
+
+      function createNoiseBuffer(type) {
+        const bufferSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (type === 'pink') {
+            b0 = 0.99765 * b0 + white * 0.0990460;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+          } else {
+            // Brown noise
+            data[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = data[i];
+            data[i] *= 1.8;
+          }
+        }
+        return buffer;
+      }
+
+      function playChimeNote() {
+        if (!audioCtx || activeSoundMode !== 'chimes') return;
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // C major pentatonic
+        const freq = scale[Math.floor(Math.random() * scale.length)];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const now = audioCtx.currentTime;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 2.9);
+      }
+
+      function setSoundscape(mode) {
+        activeSoundMode = mode;
+        stopSoundscape();
+
+        const labels = { off: ['🔇', 'Sound Off'], rain: ['🌧️', 'Soft Rain'], hum: ['🌊', 'Warm Hum'], chimes: ['🎐', 'Lo-Fi Chimes'] };
+        document.getElementById('soundIcon').textContent = labels[mode][0];
+        document.getElementById('soundLabel').textContent = labels[mode][1];
+
+        document.querySelectorAll('.sound-opt').forEach(btn => {
+          const isMatch = btn.dataset.sound === mode;
+          btn.querySelector('.check-mark').classList.toggle('hidden', !isMatch);
+          btn.classList.toggle('bg-stone-100', isMatch);
+          btn.classList.toggle('bg-stone-50', !isMatch);
+        });
+
+        if (mode === 'off') return;
+
+        initAudio();
+        if (mode === 'rain' || mode === 'hum') {
+          const source = audioCtx.createBufferSource();
+          source.buffer = createNoiseBuffer(mode === 'rain' ? 'pink' : 'brown');
+          source.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = mode === 'rain' ? 1100 : 280;
+
+          source.connect(filter);
+          filter.connect(masterGain);
+          source.start();
+          currentSoundNode = source;
+        } else if (mode === 'chimes') {
+          playChimeNote();
+          chimeInterval = setInterval(playChimeNote, 2600);
+        }
+      }
+
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('soundPopover').classList.toggle('hidden');
+      });
+      document.getElementById('closeSoundPopover').addEventListener('click', () => {
+        document.getElementById('soundPopover').classList.add('hidden');
+      });
+      document.querySelectorAll('.sound-opt').forEach(btn => {
+        btn.addEventListener('click', () => setSoundscape(btn.dataset.sound));
+      });
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        document.getElementById('volPct').textContent = val + '%';
+        if (masterGain) masterGain.gain.value = (val / 100) * 0.35;
+      });
+      document.addEventListener('click', (e) => {
+        const pop = document.getElementById('soundPopover');
+        if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target.id !== 'soundBtn') {
+          pop.classList.add('hidden');
+        }
+      });
+
+      /* =====================================================================
+         10. INNER WEATHER CHECK-IN
+         ===================================================================== */
+      let suggestedWeatherTool = 'breathing';
+      document.querySelectorAll('.weather-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = btn.dataset.weather;
+          const data = WEATHER_RESPONSES[w];
+          if (!data) return;
+
+          document.querySelectorAll('.weather-btn').forEach(b => {
+            b.classList.remove('bg-[#4f73a8]', 'text-white', 'shadow-sm');
+            b.classList.add('bg-stone-100', 'text-stone-700');
+          });
+          btn.classList.remove('bg-stone-100', 'text-stone-700');
+          btn.classList.add('bg-[#4f73a8]', 'text-white', 'shadow-sm');
+
+          document.getElementById('weatherMessage').textContent = data.msg;
+          document.getElementById('weatherActionBtn').textContent = data.cta;
+          suggestedWeatherTool = data.tool;
+          document.getElementById('weatherFeedback').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('weatherActionBtn').addEventListener('click', () => {
+        openToolkit(suggestedWeatherTool);
+      });
+
+      /* =====================================================================
+         11. COPING TOOLKIT MODAL & 4 INTERACTIVE EXERCISES
+         ===================================================================== */
+      const toolkitModal = document.getElementById('toolkitModal');
+
+      function openToolkit(toolName = 'breathing') {
+        toolkitModal.classList.remove('hidden');
+        switchToolkitTab(toolName);
+        syncFavoriteButtons();
+      }
+
+      function closeToolkit() {
+        toolkitModal.classList.add('hidden');
+        stopBreathingExercise();
+      }
+
+      function switchToolkitTab(toolName) {
+        document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+        const panel = document.getElementById('tool-' + toolName);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.tool-tab').forEach(t => {
+          const active = t.dataset.tool === toolName;
+          t.className = `tool-tab shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+            active ? 'bg-[#4f73a8] text-white shadow-sm' : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-100'
+          }`;
+        });
+
+        if (toolName !== 'breathing') stopBreathingExercise();
+      }
+
+      document.getElementById('openToolkitBtn').addEventListener('click', () => openToolkit('breathing'));
+      document.getElementById('earnMoreSparksLink').addEventListener('click', () => openToolkit('breathing'));
+      document.getElementById('closeToolkitBtn').addEventListener('click', closeToolkit);
+      document.querySelectorAll('.tool-tab').forEach(t => {
+        t.addEventListener('click', () => switchToolkitTab(t.dataset.tool));
+      });
+      document.querySelectorAll('.fav-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleFavorite(btn.dataset.favId));
+      });
+
+      // --- A) PACED BREATHING (4s Inhale, 4s Hold, 6s Exhale x 3 Cycles) ---
+      let breathInterval = null;
+      let breathRunning = false;
+
+      function stopBreathingExercise() {
+        breathRunning = false;
+        clearInterval(breathInterval);
+        const orb = document.getElementById('breathOrb');
+        const halo = document.getElementById('breathHalo');
+        orb.style.transform = 'scale(1)';
+        halo.style.transform = 'scale(0.75)';
+        document.getElementById('breathPhaseText').textContent = 'Ready';
+        document.getElementById('breathTimerText').textContent = '4 • 4 • 6';
+        document.getElementById('startBreathBtn').textContent = 'Start Breathing';
+      }
+
+      document.getElementById('startBreathBtn').addEventListener('click', () => {
+        if (breathRunning) {
+          stopBreathingExercise();
+          return;
+        }
+        breathRunning = true;
+        document.getElementById('startBreathBtn').textContent = 'Stop';
+
+        const phases = [
+          { name: 'Inhale', dur: 4, scale: 1.38, halo: 1.15 },
+          { name: 'Hold', dur: 4, scale: 1.38, halo: 1.15 },
+          { name: 'Exhale', dur: 6, scale: 0.92, halo: 0.72 }
+        ];
+        let cycle = 1;
+        let phaseIdx = 0;
+        let secLeft = phases[0].dur;
+
+        const orb = document.getElementById('breathOrb');
+        const halo = document.getElementById('breathHalo');
+
+        function applyPhase() {
+          const p = phases[phaseIdx];
+          orb.style.transitionDuration = p.dur + 's';
+          orb.style.transform = `scale(${p.scale})`;
+          halo.style.transitionDuration = p.dur + 's';
+          halo.style.transform = `scale(${p.halo})`;
+          document.getElementById('breathPhaseText').textContent = p.name;
+          document.getElementById('breathTimerText').textContent = secLeft + 's';
+          document.getElementById('breathCycleLabel').textContent = `Cycle ${cycle} / 3`;
+        }
+
+        applyPhase();
+
+        breathInterval = setInterval(() => {
+          secLeft--;
+          if (secLeft <= 0) {
+            phaseIdx++;
+            if (phaseIdx >= phases.length) {
+              phaseIdx = 0;
+              cycle++;
+              if (cycle > 3) {
+                stopBreathingExercise();
+                document.getElementById('breathCycleLabel').textContent = 'Cycle 3 / 3 ✓';
+                addSparks(25, 'Paced Breathing complete');
+                return;
+              }
+            }
+            secLeft = phases[phaseIdx].dur;
+            applyPhase();
+          } else {
+            document.getElementById('breathTimerText').textContent = secLeft + 's';
+          }
+        }, 1000);
+      });
+
+      // --- B) 5-4-3-2-1 SENSORY ANCHOR ---
+      let sensoryStepIdx = 0;
+      let sensorySelected = [];
+
+      function renderSensoryStep() {
+        const step = SENSORY_STEPS[sensoryStepIdx];
+        document.getElementById('sensoryStepBadge').textContent = `Step ${sensoryStepIdx + 1} of 5`;
+        document.getElementById('sensoryPrompt').textContent = step.prompt;
+
+        // Progress dots
+        const dots = document.getElementById('sensoryProgressDots');
+        dots.innerHTML = SENSORY_STEPS.map((_, i) =>
+          `<span class="w-2.5 h-2.5 rounded-full ${i <= sensoryStepIdx ? 'bg-[#6db58e]' : 'bg-stone-200'}"></span>`
+        ).join('');
+
+        // Chips
+        const chipsBox = document.getElementById('sensoryChips');
+        chipsBox.innerHTML = '';
+        step.chips.forEach(chipText => {
+          const isPicked = sensorySelected.includes(chipText);
+          const btn = document.createElement('button');
+          btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            isPicked
+              ? 'bg-[#6db58e] text-white border-[#6db58e]'
+              : 'bg-white text-stone-700 border-stone-200 hover:border-[#6db58e]'
+          }`;
+          btn.textContent = (isPicked ? '✓ ' : '+ ') + chipText;
+          btn.addEventListener('click', () => {
+            if (isPicked) {
+              sensorySelected = sensorySelected.filter(x => x !== chipText);
+            } else if (sensorySelected.length < step.count) {
+              sensorySelected.push(chipText);
+            }
+            renderSensoryStep();
+          });
+          chipsBox.appendChild(btn);
+        });
+
+        // Show custom added chips
+        sensorySelected.filter(x => !step.chips.includes(x)).forEach(custom => {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-[#4f73a8] text-white border border-[#4f73a8] cursor-pointer';
+          btn.textContent = '✓ ' + custom;
+          btn.addEventListener('click', () => {
+            sensorySelected = sensorySelected.filter(x => x !== custom);
+            renderSensoryStep();
+          });
+          chipsBox.appendChild(btn);
+        });
+
+        document.getElementById('sensoryCountStatus').textContent = `${sensorySelected.length} / ${step.count} noticed`;
+        const nextBtn = document.getElementById('sensoryNextBtn');
+        nextBtn.disabled = sensorySelected.length < step.count;
+        nextBtn.textContent = sensoryStepIdx === 4 ? 'Finish & Claim +30 ✨' : 'Next Step →';
+      }
+
+      document.getElementById('sensoryAddCustomBtn').addEventListener('click', () => {
+        const input = document.getElementById('sensoryCustomInput');
+        const val = input.value.trim();
+        const step = SENSORY_STEPS[sensoryStepIdx];
+        if (val && sensorySelected.length < step.count) {
+          sensorySelected.push(val);
+          input.value = '';
+          renderSensoryStep();
+        }
+      });
+
+      document.getElementById('sensoryNextBtn').addEventListener('click', () => {
+        if (sensoryStepIdx < 4) {
+          sensoryStepIdx++;
+          sensorySelected = [];
+          renderSensoryStep();
+        } else {
+          sensoryStepIdx = 0;
+          sensorySelected = [];
+          renderSensoryStep();
+          addSparks(30, '5-4-3-2-1 Grounding complete');
+        }
+      });
+
+      // --- C) THOUGHT REFRAME / MIDDLE PATH ---
+      let reframeIdx = 0;
+
+      function renderReframeScenario() {
+        const sc = REFRAME_SCENARIOS[reframeIdx];
+        document.getElementById('reframeThoughtText').textContent = sc.thought;
+        document.getElementById('trapRevealBox').innerHTML = `
+          <button id="inspectTrapBtn" class="w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">
+            🔍 Tap to Inspect the Thought Trap
+          </button>
+        `;
+        document.getElementById('reframeChoicesBox').classList.add('hidden');
+        document.getElementById('customReframeInput').value = '';
+
+        document.getElementById('inspectTrapBtn').addEventListener('click', () => {
+          document.getElementById('trapRevealBox').innerHTML = `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/80">
+              <div class="text-xs font-extrabold text-amber-900">Trap Spotted: ${sc.trapName}</div>
+              <p class="text-xs text-amber-800/90 mt-0.5">${sc.trapDesc}</p>
+            </div>
+          `;
+          const optBox = document.getElementById('reframeOptions');
+          optBox.innerHTML = '';
+          sc.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-[#6db58e] text-xs font-medium text-stone-700 transition cursor-pointer';
+            btn.textContent = '🌿 ' + opt;
+            btn.addEventListener('click', () => {
+              addSparks(30, 'Balanced Middle Path found');
+              reframeIdx = (reframeIdx + 1) % REFRAME_SCENARIOS.length;
+              renderReframeScenario();
+            });
+            optBox.appendChild(btn);
+          });
+          document.getElementById('reframeChoicesBox').classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('nextScenarioBtn').addEventListener('click', () => {
+        reframeIdx = (reframeIdx + 1) % REFRAME_SCENARIOS.length;
+        renderReframeScenario();
+      });
+
+      document.getElementById('submitCustomReframeBtn').addEventListener('click', () => {
+        const val = document.getElementById('customReframeInput').value.trim();
+        if (val.length < 4) {
+          showToast('Write a quick balanced thought first!');
+          return;
+        }
+        addSparks(30, 'Custom Middle Path reframe');
+        reframeIdx = (reframeIdx + 1) % REFRAME_SCENARIOS.length;
+        renderReframeScenario();
+      });
+
+      // --- D) TIPP QUICK RESET FLIP CARDS ---
+      function renderTippCards() {
+        const grid = document.getElementById('tippGrid');
+        grid.innerHTML = '';
+        TIPP_CARDS.forEach(card => {
+          const isFav = state.favorites.includes(card.id);
+          const wrapper = document.createElement('div');
+          wrapper.className = 'flip-card h-44 cursor-pointer';
+          wrapper.innerHTML = `
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br ${card.color} text-white p-4 flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg font-extrabold">${card.letter}</span>
+                  <span class="text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">Tap to flip</span>
+                </div>
+                <div>
+                  <h4 class="text-base font-extrabold">${card.title}</h4>
+                  <p class="text-xs text-white/85">${card.subtitle}</p>
+                </div>
+              </div>
+              <div class="flip-card-back bg-stone-50 border border-stone-200 p-4 flex flex-col justify-between">
+                <p class="text-xs text-stone-700 leading-relaxed">${card.action}</p>
+                <div class="flex items-center justify-between pt-2 border-t border-stone-200/70">
+                  <button data-fav-id="${card.id}" class="fav-toggle-btn px-2.5 py-1 rounded-lg border border-stone-200 text-[11px] font-bold text-stone-600 hover:bg-amber-50 cursor-pointer">${isFav ? '★ Favorited' : '☆ Favorite'}</button>
+                  <span class="text-[10px] font-semibold text-stone-400">Tap to flip back</span>
+                </div>
+              </div>
+            </div>
+          `;
+          wrapper.addEventListener('click', (e) => {
+            if (e.target.classList.contains('fav-toggle-btn')) {
+              e.stopPropagation();
+              toggleFavorite(card.id);
+              return;
+            }
+            wrapper.classList.toggle('flipped');
+          });
+          grid.appendChild(wrapper);
+        });
+      }
+
+      /* =====================================================================
+         12. SUPPORT & RESET MODALS + AMBIANCE BUTTONS
+         ===================================================================== */
+      document.getElementById('supportBtn').addEventListener('click', () => {
+        document.getElementById('supportModal').classList.remove('hidden');
+      });
+      document.getElementById('closeSupportBtn').addEventListener('click', () => {
+        document.getElementById('supportModal').classList.add('hidden');
+      });
+
+      document.getElementById('resetRoomBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.placed = [];
+        selectedUid = null;
+        document.getElementById('itemActionBar').classList.add('hidden');
+        document.getElementById('resetModal').classList.add('hidden');
+        saveState();
+        renderPlacedItems();
+        showToast('Room cleared — ready for a fresh layout!');
+      });
+
+      document.querySelectorAll('.ambiance-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyAmbiance(btn.dataset.ambiance));
+      });
+
+      /* =====================================================================
+         13. INITIALIZATION ON WINDOW LOAD
+         ===================================================================== */
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        renderSparks();
+        renderInventory();
+        renderPlacedItems();
+        renderFavorites();
+        renderSensoryStep();
+        renderReframeScenario();
+        renderTippCards();
+        applyAmbiance(state.ambiance);
+        animateAtmosphere();
+      };
+    })();
+  </script>
+</body>
+</html>
