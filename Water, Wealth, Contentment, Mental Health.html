@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Water, Wealth, Contentment, Mental Health — Mental Health Modesto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@300;400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    .font-serif-cozy { font-family: 'Lora', Georgia, serif; }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-warm {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(59, 178, 115, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-gradient-text {
+      background: linear-gradient(90deg, #3BB273 0%, #2E939E 50%, #60A5FA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hud-logo-badge {
+      padding: 8px 14px;
+      overflow: visible;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .arch-word {
+      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      color: rgba(148, 163, 184, 0.45);
+    }
+    .arch-word.lit {
+      color: #fde68a;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.85), 0 0 20px rgba(59, 178, 115, 0.45);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.78; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+    .animate-pulse-soft { animation: pulseSoft 2.4s ease-in-out infinite; }
+
+    @keyframes flutter {
+      0%, 100% { transform: translateY(0px) rotate(-3deg) scaleX(1); }
+      50% { transform: translateY(-7px) rotate(3deg) scaleX(0.86); }
+    }
+    .animate-flutter { animation: flutter 2.2s ease-in-out infinite; }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(46, 147, 158, 0.55); border-radius: 99px; }
+
+    /* Mobile Virtual Joystick */
+    #joystickBase {
+      width: 112px;
+      height: 112px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(59, 178, 115, 0.45);
+      position: relative;
+      touch-action: none;
+    }
+    #joystickKnob {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #3BB273, #2E939E, #2E58A6);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Overworld Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD BAR -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Left: Official Perfectly Centered Brand Badge + Arch Motto -->
+    <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-3 pointer-events-auto" style="overflow: visible;">
+      <div id="hudBrandBadge" class="hud-logo-badge cursor-pointer hover:brightness-95 transition" title="Open Mental Health Modesto & AFRS Program Hub">
+        <!-- SVG Logo injected via renderMHMLogo() -->
+      </div>
+      <div class="hidden xl:flex flex-col">
+        <div class="text-[10px] uppercase tracking-[0.16em] text-emerald-300 font-bold">1101 Standiford Ave • Modesto, CA</div>
+        <div class="flex items-center gap-1.5 text-[11px] font-bold tracking-wider">
+          <span id="arch-word-0" class="arch-word">WATER</span>
+          <span class="text-slate-600">•</span>
+          <span id="arch-word-1" class="arch-word">WEALTH</span>
+          <span class="text-slate-600">•</span>
+          <span id="arch-word-2" class="arch-word">CONTENTMENT</span>
+          <span class="text-slate-600">•</span>
+          <span id="arch-word-3" class="arch-word">MENTAL HEALTH</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: GPS Badge, Butterflies Meter, Fast Travel Directory, Journal, Audio -->
+    <div class="flex items-center gap-2 pointer-events-auto flex-wrap justify-end">
+      <!-- Live GPS Coordinates Pill -->
+      <div class="hidden lg:flex glass-panel rounded-2xl px-3 py-2 items-center gap-2 text-[11px] font-mono text-sky-200" title="Live Modesto GPS Coordinates">
+        <span class="text-emerald-400">📍</span>
+        <span id="gpsReadout">37.6898° N, 121.0095° W</span>
+      </div>
+
+      <!-- Hope Butterflies / Clarity Meter -->
+      <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5">
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between gap-3 text-[10px] uppercase tracking-wider text-slate-300 font-bold">
+            <span>Hope Butterflies</span>
+            <span id="clarityText" class="text-emerald-300">0/9</span>
+          </div>
+          <div class="w-24 sm:w-28 h-2 bg-slate-700/80 rounded-full overflow-hidden mt-1">
+            <div id="clarityBar" class="h-full bg-gradient-to-r from-[#3BB273] via-[#2E939E] to-[#60A5FA] rounded-full transition-all duration-700" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fast Travel / Modesto Directory Button -->
+      <button id="btnDirectory" class="glass-panel hover:bg-slate-800/90 active:scale-95 transition rounded-2xl px-3 py-2.5 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-emerald-200 border border-emerald-400/30" title="Fast Travel & Modesto Directory (M)">
+        <span>🗺️</span>
+        <span class="hidden sm:inline">Fast Travel</span>
+      </button>
+
+      <!-- Wellness Journal Button -->
+      <button id="btnJournal" class="glass-panel hover:bg-slate-800/90 active:scale-95 transition rounded-2xl px-3 py-2.5 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sky-100" title="Wellness Journal & Program Guide (J)">
+        <span>🦋</span>
+        <span class="hidden sm:inline">Journal</span>
+      </button>
+
+      <!-- Audio Mute/Unmute -->
+      <button id="btnAudio" class="glass-panel hover:bg-slate-800/90 active:scale-95 transition rounded-2xl p-2.5 text-sm" title="Toggle Ambient Sound">
+        <span id="audioIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FLOATING INTERACTION PROMPT -->
+  <div id="interactPrompt" class="fixed bottom-28 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 hidden">
+    <button id="btnInteract" class="glass-warm hover:bg-slate-800/95 active:scale-95 transition rounded-full px-5 py-2.5 flex items-center gap-3 text-sm font-bold text-white shadow-2xl border border-emerald-400/50 animate-float">
+      <span class="bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full">E / Tap</span>
+      <span id="interactLabel">Visit Landmark</span>
+    </button>
+  </div>
+
+  <!-- NPC DIALOGUE BUBBLE -->
+  <div id="npcDialog" class="fixed bottom-28 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-lg hidden">
+    <div class="glass-warm rounded-2xl p-4 sm:p-5 border border-teal-400/40">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2.5">
+          <span id="npcAvatar" class="text-2xl">🦋</span>
+          <div>
+            <div id="npcName" class="font-bold text-emerald-300 text-sm">Nikita Samra</div>
+            <div id="npcRole" class="text-[11px] text-slate-400">Director of Clinical Operations</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnNextNpc" class="text-emerald-300 hover:text-emerald-200 text-xs px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 font-semibold">Next ›</button>
+          <button id="btnCloseNpc" class="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg bg-white/10">Close</button>
+        </div>
+      </div>
+      <p id="npcText" class="font-serif-cozy text-sm text-slate-100 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- DESKTOP CONTROLS HINT (Bottom Left) -->
+  <div class="fixed bottom-3 left-3 z-20 hidden sm:flex items-center gap-2 glass-panel rounded-xl px-3 py-2 text-[11px] text-slate-300 pointer-events-none">
+    <span class="bg-white/10 px-1.5 py-0.5 rounded font-bold text-white">WASD / Arrows</span>
+    <span>•</span>
+    <span class="bg-white/10 px-1.5 py-0.5 rounded font-bold text-white">Shift</span>
+    <span>Bike/Jog</span>
+    <span>•</span>
+    <span class="bg-white/10 px-1.5 py-0.5 rounded font-bold text-white">E</span>
+    <span>Interact</span>
+    <span>•</span>
+    <span class="bg-white/10 px-1.5 py-0.5 rounded font-bold text-white">M</span>
+    <span>Fast Travel</span>
+    <span>•</span>
+    <span class="bg-white/10 px-1.5 py-0.5 rounded font-bold text-white">J</span>
+    <span>Journal</span>
+  </div>
+
+  <!-- MOBILE VIRTUAL JOYSTICK + SPRINT (Bottom Left on Touch/Small Screens) -->
+  <div id="mobileControls" class="fixed bottom-4 left-4 z-20 sm:hidden flex items-end gap-3">
+    <div id="joystickBase">
+      <div id="joystickKnob"></div>
+    </div>
+  </div>
+
+  <!-- WELCOME / SPLASH OVERLAY -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="glass-warm rounded-3xl max-w-xl w-full p-6 sm:p-8 text-center border border-emerald-400/35 relative overflow-hidden">
+      <!-- Clean White Centered Logo Card -->
+      <div id="welcomeLogoContainer" class="bg-white rounded-2xl px-6 py-4 mx-auto max-w-md flex items-center justify-center shadow-lg mb-5" style="overflow: visible;"></div>
+
+      <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-1.5">
+        Water, Wealth, Contentment, <span class="brand-gradient-text">Mental Health</span>
+      </h1>
+      <p class="font-serif-cozy italic text-slate-300 text-sm sm:text-base mb-4">
+        A GPS-Accurate Modesto Community Wellness Experience
+      </p>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+        Begin outside <strong class="text-emerald-300">Mental Health Modesto (Ste D4)</strong> &amp; <strong class="text-sky-300">AFRS (Ste B6)</strong> at <strong>1101 Standiford Ave</strong>. Meet our real clinical team, explore a GPS-projected map of Modesto—from Vintage Faire and the Virginia Corridor to Downtown's tilted grid, Graceada Park, Dry Creek, and John Thurman Field—and release <strong>9 Hope Butterflies</strong> to clear the Tule fog into golden hour.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 text-xs text-slate-200 mb-6">
+        <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+          <div class="text-lg mb-1">📍</div>
+          <div>Real GPS Modesto Map</div>
+        </div>
+        <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+          <div class="text-lg mb-1">🦋</div>
+          <div>MHM &amp; AFRS Staff + Info</div>
+        </div>
+        <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+          <div class="text-lg mb-1">🗺️</div>
+          <div>Walk or Fast Travel</div>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#3BB273] via-[#2E939E] to-[#2E58A6] hover:brightness-110 text-white font-bold text-base shadow-lg shadow-teal-500/25 transition active:scale-95">
+        Begin Your Modesto Journey
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVITY / HUB / DIRECTORY MODAL CONTAINER -->
+  <div id="activityModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-3 sm:p-6">
+    <div class="glass-warm rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-teal-400/35">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div>
+          <div id="actSubtitle" class="text-[11px] uppercase tracking-widest text-emerald-300 font-bold">Modesto Landmark</div>
+          <h2 id="actTitle" class="text-lg sm:text-2xl font-bold text-white">Activity Title</h2>
+        </div>
+        <button id="btnCloseActivity" class="w-9 h-9 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 transition">✕</button>
+      </div>
+      <div id="actBody" class="p-5 overflow-y-auto custom-scroll flex-1"></div>
+    </div>
+  </div>
+
+  <!-- GOLDEN HOUR FINALE MODAL -->
+  <div id="finaleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-warm rounded-3xl max-w-lg w-full p-7 text-center border border-emerald-400/50">
+      <div id="finaleLogoContainer" class="bg-white rounded-2xl px-5 py-3 mx-auto max-w-xs flex items-center justify-center shadow-md mb-4"></div>
+      <div class="text-xs uppercase tracking-[0.22em] text-amber-300 font-bold mb-2">Water • Wealth • Contentment • Mental Health</div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-white mb-3">Golden Hour Across Modesto!</h2>
+      <p class="font-serif-cozy text-slate-200 text-sm sm:text-base leading-relaxed mb-5">
+        All 9 Hope Butterflies have returned to the <strong>1101 Standiford Ave</strong> Sanctuary Garden, and the Central Valley Tule fog has lifted into a radiant sunset. Whether through PHP, IOP, individual therapy, or community support, you never have to walk alone.
+      </p>
+      <div class="text-xs text-slate-300 bg-white/5 rounded-xl p-3 mb-5 border border-white/10">
+        <div><strong class="text-emerald-300">Mental Health Modesto:</strong> 1101 Standiford Ave, Ste D4 • (209) 247-1675</div>
+        <div><strong class="text-sky-300">AFRS:</strong> 1101 Standiford Ave, Ste B6 • (209) 502-2206</div>
+      </div>
+      <button id="btnContinueExplore" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#3BB273] via-[#2E939E] to-[#2E58A6] text-white font-bold text-sm shadow-lg transition hover:brightness-110 active:scale-95">
+        Continue Exploring Golden-Hour Modesto
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-500">
+    <div class="glass-warm rounded-full px-5 py-2.5 text-sm font-semibold text-emerald-200 border border-emerald-400/45 shadow-xl flex items-center gap-2">
+      <span>🦋</span>
+      <span id="toastText">Hope Butterfly Released!</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * WATER, WEALTH, CONTENTMENT, MENTAL HEALTH
+     * GPS-Projected Modesto, CA Overworld & Mental Health Modesto Experience
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. PERFECTLY CENTERED, UNCLIPPED "MENTAL HEALTH MODESTO" SVG LOGO
+    // =========================================================================
+    let svgUidCounter = 0;
+    function renderMHMLogo(className = 'w-full h-auto') {
+      const uid = `mhm-grad-${++svgUidCounter}`;
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 175" preserveAspectRatio="xMidYMid meet" class="${className}" aria-label="Mental Health Modesto Logo" style="display:block; overflow:visible;">
+          <defs>
+            <linearGradient id="${uid}" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#3BB273"/>
+              <stop offset="50%" stop-color="#2E939E"/>
+              <stop offset="100%" stop-color="#2E58A6"/>
+            </linearGradient>
+          </defs>
+          <!-- Top Line: Centered at x=310 -->
+          <text x="310" y="54" text-anchor="middle"
+            font-family="'Montserrat', 'Quicksand', 'Segoe UI', sans-serif"
+            font-weight="400" font-size="38" letter-spacing="6" fill="#2E58A6">MENTAL HEALTH</text>
+
+          <!-- Bottom Line: Symmetrically placed around x=310 with 70u safe margins -->
+          <g font-family="'Montserrat', 'Quicksand', 'Segoe UI', sans-serif" font-weight="300" font-size="82" fill="#2E58A6" text-anchor="middle">
+            <text x="86" y="146">M</text>
+            <text x="262" y="146">D</text>
+            <text x="336" y="146">E</text>
+            <text x="408" y="146">S</text>
+            <text x="476" y="146">T</text>
+            <text x="544" y="146">O</text>
+          </g>
+
+          <!-- Butterfly-in-Circle "O" at cx=176, cy=116, r=35 -->
+          <g transform="translate(176, 116)">
+            <circle cx="0" cy="0" r="35" fill="none" stroke="url(#${uid})" stroke-width="3.6"/>
+            <!-- Left Butterfly Wing -->
+            <path d="M -2 2 C -8 -15, -25 -23, -27 -10 C -28 -1, -17 4, -10 4 C -19 7, -23 19, -14 22 C -6 24, -2 13, -2 6 Z"
+                  fill="none" stroke="url(#${uid})" stroke-width="2.7" stroke-linejoin="round"/>
+            <!-- Right Butterfly Wing -->
+            <path d="M 2 2 C 8 -15, 25 -23, 27 -10 C 28 -1, 17 4, 10 4 C 19 7, 23 19, 14 22 C 6 24, 2 13, 2 6 Z"
+                  fill="none" stroke="url(#${uid})" stroke-width="2.7" stroke-linejoin="round"/>
+            <!-- Inner Wing Accents -->
+            <path d="M -5 -1 C -12 -9, -19 -11, -20 -6" fill="none" stroke="url(#${uid})" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M 5 -1 C 12 -9, 19 -11, 20 -6" fill="none" stroke="url(#${uid})" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Mount Logos
+    document.getElementById('hudBrandBadge').innerHTML = renderMHMLogo('w-[138px] sm:w-[162px] h-auto');
+    document.getElementById('welcomeLogoContainer').innerHTML = renderMHMLogo('w-full max-w-[340px] h-auto');
+    document.getElementById('finaleLogoContainer').innerHTML = renderMHMLogo('w-full max-w-[260px] h-auto');
+
+    // =========================================================================
+    // 2. REAL GPS-TO-WORLD PROJECTION (MODESTO, CA: 3200 x 3000)
+    // =========================================================================
+    const WORLD_W = 3200;
+    const WORLD_H = 3000;
+    const GPS_BOUNDS = {
+      latMin: 37.615,
+      latMax: 37.700,
+      lngMin: -121.065,
+      lngMax: -120.960
+    };
+
+    function gpsToWorld(lat, lng) {
+      const x = ((lng - GPS_BOUNDS.lngMin) / (GPS_BOUNDS.lngMax - GPS_BOUNDS.lngMin)) * WORLD_W;
+      const y = ((GPS_BOUNDS.latMax - lat) / (GPS_BOUNDS.latMax - GPS_BOUNDS.latMin)) * WORLD_H;
+      return { x, y };
+    }
+
+    function worldToGps(x, y) {
+      const lng = GPS_BOUNDS.lngMin + (x / WORLD_W) * (GPS_BOUNDS.lngMax - GPS_BOUNDS.lngMin);
+      const lat = GPS_BOUNDS.latMax - (y / WORLD_H) * (GPS_BOUNDS.latMax - GPS_BOUNDS.latMin);
+      return { lat, lng };
+    }
+
+    // =========================================================================
+    // 3. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.lastStepTime = 0;
+        this.pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      toggleMute() { this.muted = !this.muted; return this.muted; }
+      playTone(freq, duration = 0.45, type = 'sine', volume = 0.1) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+      playFootstep(fast = false) {
+        if (this.muted || !this.ctx) return;
+        const now = performance.now();
+        if (now - this.lastStepTime < (fast ? 180 : 270)) return;
+        this.lastStepTime = now;
+        this.playTone(105 + Math.random() * 25, 0.05, 'triangle', 0.025);
+      }
+      playChime(index = 0) {
+        const freq = this.pentatonic[index % this.pentatonic.length];
+        this.playTone(freq, 0.85, 'sine', 0.11);
+        this.playTone(freq * 2, 0.45, 'sine', 0.03);
+      }
+      playBreathTone(phase) {
+        const freqs = [261.63, 329.63, 293.66, 220.00];
+        this.playTone(freqs[phase] || 261.63, 1.2, 'sine', 0.075);
+      }
+      playRipple() {
+        this.playTone(392.00, 0.55, 'sine', 0.085);
+        setTimeout(() => this.playTone(523.25, 0.65, 'sine', 0.06), 110);
+      }
+      playFirework() {
+        this.playTone(523.25, 0.35, 'triangle', 0.1);
+        setTimeout(() => this.playTone(659.25, 0.45, 'sine', 0.085), 90);
+        setTimeout(() => this.playTone(783.99, 0.55, 'sine', 0.075), 180);
+      }
+      playCompletionChord() {
+        [261.63, 329.63, 392.00, 523.25, 659.25].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 1.35, 'sine', 0.095), i * 100);
+        });
+      }
+    }
+    const audio = new AudioEngine();
+
+    // =========================================================================
+    // 4. ACCURATE GPS MODESTO LANDMARKS (10 LOCATIONS) & REAL STAFF (7 NPCS)
+    // =========================================================================
+    const RAW_LANDMARKS = [
+      {
+        id: 'mhm_hub',
+        isHub: true,
+        name: 'Mental Health Modesto & AFRS Hub',
+        address: '1101 Standiford Ave, Ste D4 & Ste B6, Modesto, CA',
+        lat: 37.6898, lng: -121.0095,
+        radius: 95,
+        activityTitle: 'Daily Check-In & Program Explorer',
+        copingTool: 'Community Care — Connecting with MHM (Ste D4) & AFRS (Ste B6) for PHP/IOP, therapy, and case management.',
+        icon: '🦋'
+      },
+      {
+        id: 'vintage_faire',
+        name: 'Vintage Faire Mall',
+        address: '3401 Dale Rd (at Standiford Ave & Hwy 99)',
+        lat: 37.6895, lng: -121.0505,
+        radius: 82,
+        activityTitle: 'Mindful Pause in the Crowd',
+        copingTool: 'Sensory Rhythm Anchor — Finding a steady internal calm even in busy, bustling environments.',
+        icon: '🛍️'
+      },
+      {
+        id: 'virginia',
+        name: 'Virginia Corridor Trail',
+        address: 'Virginia Corridor Trail (near Woodrow / Roseburg)',
+        lat: 37.6695, lng: -121.0031,
+        radius: 75,
+        activityTitle: '4-4-4-4 Box Breathing Walk',
+        copingTool: 'Box Breathing — Four equal counts of inhale, hold, exhale, and hold to regulate your nervous system.',
+        icon: '🌳'
+      },
+      {
+        id: 'graceada',
+        name: 'Graceada Park & Mancini Bowl',
+        address: '401 Needham St, Modesto, CA',
+        lat: 37.6485, lng: -120.9905,
+        radius: 82,
+        activityTitle: '5-4-3-2-1 Sensory Grounding',
+        copingTool: '5-4-3-2-1 Grounding — Anchoring yourself in the present moment through all five senses.',
+        icon: '🌲'
+      },
+      {
+        id: 'arch',
+        name: 'The Modesto Arch',
+        address: '9th St & I St, Downtown Modesto',
+        lat: 37.6392, lng: -121.0008,
+        radius: 72,
+        activityTitle: 'Thought Reframing',
+        copingTool: 'Cognitive Reframing — Turning heavy worry clouds into grounded, compassionate perspectives.',
+        icon: '🏛️'
+      },
+      {
+        id: 'gallo',
+        name: 'Gallo Center for the Arts',
+        address: '1000 I St, Downtown Modesto',
+        lat: 37.6408, lng: -120.9985,
+        radius: 70,
+        activityTitle: 'Mood Harmony Composer',
+        copingTool: 'Creative Expression — Using gentle pentatonic chimes to shift emotional energy.',
+        icon: '🎭'
+      },
+      {
+        id: 'mchenry_mansion',
+        name: 'McHenry Mansion',
+        address: '906 15th St, Modesto, CA',
+        lat: 37.6438, lng: -120.9912,
+        radius: 72,
+        activityTitle: 'Roots & Gratitude Reflection',
+        copingTool: 'Personal Strengths & Gratitude — Connecting Modesto warmth with your own resilience.',
+        icon: '🏡'
+      },
+      {
+        id: 'state_theatre',
+        isBonus: true,
+        name: 'State Theatre of Modesto',
+        address: '1307 J St, Downtown Modesto (Bonus)',
+        lat: 37.6422, lng: -120.9958,
+        radius: 60,
+        activityTitle: 'Light Up the Marquee',
+        copingTool: 'Community Affirmation — Sharing encouragement across Downtown Modesto.',
+        icon: '🎬'
+      },
+      {
+        id: 'drycreek',
+        name: 'Dry Creek Regional Park & Trail',
+        address: 'Scenic Dr & Coffee Rd, Modesto, CA',
+        lat: 37.6490, lng: -120.9740,
+        radius: 80,
+        activityTitle: 'Gratitude Ripples',
+        copingTool: 'Everyday Gratitude — Skipping stones of appreciation that ripple outward into daily life.',
+        icon: '🌊'
+      },
+      {
+        id: 'thurman',
+        name: 'John Thurman Field',
+        address: '601 Neece Dr (South of Tuolumne River)',
+        lat: 37.6248, lng: -120.9965,
+        radius: 84,
+        activityTitle: 'Release & Grounding',
+        copingTool: 'Mindful Release — Acknowledging tension and letting go in a celebratory rhythm.',
+        icon: '⚾'
+      }
+    ];
+
+    const LANDMARKS = RAW_LANDMARKS.map(lm => {
+      const pos = gpsToWorld(lm.lat, lm.lng);
+      return { ...lm, x: pos.x, y: pos.y, completed: false };
+    });
+
+    // 7 Real Mental Health Modesto & AFRS Staff Members
+    const RAW_NPCS = [
+      {
+        id: 'nikita',
+        name: 'Nikita Samra',
+        role: 'Director of Clinical Operations • MHM Ste D4',
+        avatar: '🦋',
+        lat: 37.6902, lng: -121.0108,
+        color: '#2E58A6',
+        lines: [
+          "Welcome to Mental Health Modesto at 1101 Standiford Ave, Suite D4! Right next door in Suite B6 is our sister program, Addiction Free Recovery Services (AFRS).",
+          "We serve adults 18+ with compassionate PHP and IOP mental health and recovery care, accepting most major private insurances. You can call MHM at (209) 247-1675 or AFRS at (209) 502-2206 anytime."
+        ]
+      },
+      {
+        id: 'daniel',
+        name: 'Daniel Brown, CADC II',
+        role: 'Program Manager • 1101 Standiford Plaza',
+        avatar: '📋',
+        lat: 37.6889, lng: -121.0095,
+        color: '#2E939E',
+        lines: [
+          "Hi! I'm Daniel, Program Manager here at 1101 Standiford Ave. Our Partial Hospitalization Program (PHP) runs 6 hours a day, 5 days a week—Group 1 from 8:30–11:30 AM and Group 2 from 12:00–3:00 PM.",
+          "Lunch is 11:30 AM to 12:00 PM—we provide snacks, and clients can bring lunch or grab a bite at local Standiford Ave restaurants. We also offer flexible 3-hour IOP, either 3 or 5 days a week!"
+        ]
+      },
+      {
+        id: 'frank',
+        name: 'Frank Silva, AMFT, SUDCC IV',
+        role: 'Lead Therapist • MHM / Virginia Corridor',
+        avatar: '🌿',
+        lat: 37.6885, lng: -121.0042,
+        color: '#3BB273',
+        lines: [
+          "Hey there! I'm Frank, Lead Therapist. Right behind our Standiford campus is the Virginia Corridor Trail—a wonderful place for a mindful walk.",
+          "In our program, group connection is paired with weekly individual therapist appointments and weekly provider visits for medication support so every client has a complete team."
+        ]
+      },
+      {
+        id: 'ashik',
+        name: 'Ashik McClain, SUDRC',
+        role: 'Case Manager • ashik@mentalhealthmodesto.com',
+        avatar: '🤝',
+        lat: 37.6892, lng: -121.0112,
+        color: '#60A5FA',
+        lines: [
+          "Hi, I'm Ashik, Case Manager! One of the biggest stressors people face when starting treatment is worrying about income and paperwork.",
+          "I help clients with EDD paperwork for SDI or unemployment income so they can focus 100% on healing. You can always reach me at ashik@mentalhealthmodesto.com."
+        ]
+      },
+      {
+        id: 'alysia',
+        name: 'Alysia Thoeun, SUDRC',
+        role: 'Support & Recovery Specialist • AFRS Ste B6',
+        avatar: '💙',
+        lat: 37.6902, lng: -121.0080,
+        color: '#38bdf8',
+        lines: [
+          "Welcome to AFRS Suite B6! Healing doesn't end at graduation—our Alumni Program hosts monthly alumni meetings to keep our Modesto recovery community connected.",
+          "We also host a weekly virtual family support group so loved ones of those in treatment feel supported, informed, and heard."
+        ]
+      },
+      {
+        id: 'allysen',
+        name: 'Allysen Mefford, AMFT',
+        role: 'Therapist • Graceada Park',
+        avatar: '🌲',
+        lat: 37.6492, lng: -120.9922,
+        color: '#a3e635',
+        lines: [
+          "Hello from Graceada Park! I'm Allysen. When anxiety feels loud, noticing small sensory details—the shade of these Bunya-Bunya trees or the breeze by Mancini Bowl—helps bring us back.",
+          "Try the 5-4-3-2-1 Sensory Grounding activity right here in the park!"
+        ]
+      },
+      {
+        id: 'audrina',
+        name: 'Audrina Alvarez, AMFT',
+        role: 'Therapist • Modesto Arch / Downtown',
+        avatar: '🏛️',
+        lat: 37.6384, lng: -121.0018,
+        color: '#c084fc',
+        lines: [
+          "Hi! I'm Audrina. Standing under the iconic Modesto Arch at 9th & I always reminds me how much our thoughts shape how we experience the day.",
+          "Step up to the Arch to practice reframing heavy worry clouds into warm, compassionate lanterns."
+        ]
+      }
+    ];
+
+    const NPCS = RAW_NPCS.map(n => {
+      const pos = gpsToWorld(n.lat, n.lng);
+      return { ...n, x: pos.x, y: pos.y, lineIdx: 0 };
+    });
+
+    // =========================================================================
+    // 5. WORLD DECOR (TREES, ALMOND PETALS, HWY 99 CARS, HOPE BUTTERFLIES)
+    // =========================================================================
+    const TREES = [];
+    const ALMOND_PETALS = [];
+    const HWY_CARS = [];
+    const HOPE_BUTTERFLIES = [];
+
+    function generateWorldDecor() {
+      const treeZonesGps = [
+        { lat: 37.680, lng: -121.0031, r: 120, count: 16 }, // Virginia Corridor North
+        { lat: 37.660, lng: -121.0031, r: 120, count: 16 }, // Virginia Corridor South
+        { lat: 37.6485, lng: -120.9905, r: 165, count: 26 }, // Graceada Park
+        { lat: 37.6490, lng: -120.9740, r: 230, count: 38 }, // Dry Creek / La Loma
+        { lat: 37.6285, lng: -121.0200, r: 220, count: 28 }, // TRRP West
+        { lat: 37.6275, lng: -120.9850, r: 230, count: 30 }, // TRRP East
+        { lat: 37.6760, lng: -120.9820, r: 220, count: 22 }  // Northeast Modesto
+      ];
+
+      treeZonesGps.forEach(z => {
+        const center = gpsToWorld(z.lat, z.lng);
+        for (let i = 0; i < z.count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const d = 42 + Math.random() * z.r;
+          const tx = center.x + Math.cos(a) * d;
+          const ty = center.y + Math.sin(a) * d;
+          const tooClose = LANDMARKS.some(l => Math.hypot(l.x - tx, l.y - ty) < 95);
+          if (!tooClose && tx > 60 && tx < WORLD_W - 60 && ty > 60 && ty < WORLD_H - 60) {
+            TREES.push({ x: tx, y: ty, size: 15 + Math.random() * 13, isAlmond: Math.random() < 0.25 });
+          }
+        }
+      });
+
+      for (let i = 0; i < 80; i++) {
+        ALMOND_PETALS.push({
+          x: Math.random() * WORLD_W,
+          y: Math.random() * WORLD_H,
+          vx: 0.35 + Math.random() * 0.4,
+          vy: 0.25 + Math.random() * 0.3,
+          phase: Math.random() * Math.PI * 2,
+          pink: Math.random() < 0.45
+        });
+      }
+
+      for (let i = 0; i < 14; i++) {
+        HWY_CARS.push({
+          t: Math.random(),
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 0.0005 + Math.random() * 0.0003,
+          color: ['#e2e8f0', '#94a3b8', '#38bdf8', '#fbbf24', '#f87171'][i % 5]
+        });
+      }
+    }
+    generateWorldDecor();
+
+    // =========================================================================
+    // 6. GAME STATE & PLAYER CONTROLLER
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const hubPos = gpsToWorld(37.6890, -121.0095); // Start right outside 1101 Standiford Ave
+
+    const state = {
+      started: false,
+      activeModal: null,
+      finaleShown: false,
+      time: 0,
+      completedCount: 0, // out of 9 core landmarks (Hub + 8 city landmarks; State Theatre is bonus)
+      clarity: 0,
+      displayClarity: 0,
+      marqueeText: 'YOU ARE NOT ALONE • MODESTO CARES',
+      gratitudeNotes: [],
+      moodCheckIn: null,
+      activeNpc: null,
+      player: {
+        x: hubPos.x,
+        y: hubPos.y + 42,
+        baseSpeed: 4.5,
+        sprintSpeed: 8.5,
+        walkCycle: 0,
+        targetX: null,
+        targetY: null
+      },
+      companion: { x: hubPos.x + 25, y: hubPos.y + 20 },
+      camera: { x: 0, y: 0 },
+      keys: {},
+      joy: { active: false, dx: 0, dy: 0 },
+      nearbyTarget: null
+    };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // =========================================================================
+    // 7. INPUT HANDLING (WASD, Arrows, Shift, E/Space, M, J, Click, Joystick)
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (state.activeModal) {
+        if (k === 'escape') closeAllModals();
+        return;
+      }
+      if (!state.started) return;
+
+      state.keys[k] = true;
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
+        state.player.targetX = null;
+        state.player.targetY = null;
+      }
+      if ((k === 'e' || k === ' ') && state.nearbyTarget) {
+        e.preventDefault();
+        triggerInteraction(state.nearbyTarget);
+      } else if (k === 'm') {
+        openDirectoryModal();
+      } else if (k === 'j') {
+        openHubModal('journal');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      state.keys[e.key.toLowerCase()] = false;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.started || state.activeModal) return;
+      audio.init();
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      // Click on Mini-Map opens Fast Travel Directory
+      const mm = getMiniMapBounds();
+      if (clickX >= mm.x && clickX <= mm.x + mm.w && clickY >= mm.y && clickY <= mm.y + mm.h) {
+        openDirectoryModal();
+        return;
+      }
+
+      const worldX = clickX + state.camera.x;
+      const worldY = clickY + state.camera.y;
+
+      if (state.nearbyTarget) {
+        const d = Math.hypot(worldX - state.nearbyTarget.data.x, worldY - state.nearbyTarget.data.y);
+        if (d < 70) {
+          triggerInteraction(state.nearbyTarget);
+          return;
+        }
+      }
+
+      state.player.targetX = Math.max(40, Math.min(WORLD_W - 40, worldX));
+      state.player.targetY = Math.max(40, Math.min(WORLD_H - 40, worldY));
+      hideNpcDialog();
+    });
+
+    // Mobile Virtual Joystick
+    const joyBase = document.getElementById('joystickBase');
+    const joyKnob = document.getElementById('joystickKnob');
+    joyBase.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      audio.init();
+      state.joy.active = true;
+      state.player.targetX = null;
+      state.player.targetY = null;
+      joyBase.setPointerCapture(e.pointerId);
+      updateJoystick(e);
+    });
+    joyBase.addEventListener('pointermove', (e) => { if (state.joy.active) updateJoystick(e); });
+    const resetJoystick = () => {
+      state.joy.active = false; state.joy.dx = 0; state.joy.dy = 0;
+      joyKnob.style.transform = 'translate(-50%, -50%)';
+    };
+    joyBase.addEventListener('pointerup', resetJoystick);
+    joyBase.addEventListener('pointercancel', resetJoystick);
+
+    function updateJoystick(e) {
+      const rect = joyBase.getBoundingClientRect();
+      let dx = e.clientX - (rect.left + rect.width / 2);
+      let dy = e.clientY - (rect.top + rect.height / 2);
+      const maxR = 36, dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      state.joy.dx = dx / maxR; state.joy.dy = dy / maxR;
+    }
+
+    // =========================================================================
+    // 8. UPDATE LOOP
+    // =========================================================================
+    function update() {
+      state.time += 0.016;
+      state.displayClarity += (state.clarity - state.displayClarity) * 0.028;
+
+      HWY_CARS.forEach(car => {
+        car.t += car.speed * car.dir;
+        if (car.t > 1) car.t = 0;
+        if (car.t < 0) car.t = 1;
+      });
+      ALMOND_PETALS.forEach(p => {
+        p.x += p.vx + Math.sin(state.time + p.phase) * 0.25;
+        p.y += p.vy;
+        if (p.x > WORLD_W) p.x = 0;
+        if (p.y > WORLD_H) p.y = 0;
+      });
+      HOPE_BUTTERFLIES.forEach(b => { b.angle += b.speed; });
+
+      if (!state.started || state.activeModal) return;
+
+      let dx = 0, dy = 0;
+      if (state.keys['w'] || state.keys['arrowup']) dy -= 1;
+      if (state.keys['s'] || state.keys['arrowdown']) dy += 1;
+      if (state.keys['a'] || state.keys['arrowleft']) dx -= 1;
+      if (state.keys['d'] || state.keys['arrowright']) dx += 1;
+
+      if (state.joy.active && (Math.abs(state.joy.dx) > 0.1 || Math.abs(state.joy.dy) > 0.1)) {
+        dx = state.joy.dx; dy = state.joy.dy;
+      }
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        if (len > 1) { dx /= len; dy /= len; }
+        hideNpcDialog();
+      } else if (state.player.targetX !== null && state.player.targetY !== null) {
+        const tx = state.player.targetX - state.player.x;
+        const ty = state.player.targetY - state.player.y;
+        const dist = Math.hypot(tx, ty);
+        if (dist > 6) { dx = tx / dist; dy = ty / dist; }
+        else { state.player.targetX = null; state.player.targetY = null; }
+      }
+
+      const sprinting = !!state.keys['shift'];
+      const speed = sprinting ? state.player.sprintSpeed : state.player.baseSpeed;
+
+      if (dx !== 0 || dy !== 0) {
+        state.player.x = Math.max(40, Math.min(WORLD_W - 40, state.player.x + dx * speed));
+        state.player.y = Math.max(40, Math.min(WORLD_H - 40, state.player.y + dy * speed));
+        state.player.walkCycle += sprinting ? 0.34 : 0.22;
+        audio.playFootstep(sprinting);
+      }
+
+      // Live GPS Readout
+      const gps = worldToGps(state.player.x, state.player.y);
+      document.getElementById('gpsReadout').textContent = `${gps.lat.toFixed(4)}° N, ${Math.abs(gps.lng).toFixed(4)}° W`;
+
+      // Companion Butterfly
+      state.companion.x += (state.player.x + Math.cos(state.time * 1.8) * 26 - state.companion.x) * 0.08;
+      state.companion.y += (state.player.y - 24 + Math.sin(state.time * 2.5) * 10 - state.companion.y) * 0.08;
+
+      // Smooth Camera Follow
+      const targetCamX = Math.max(0, Math.min(WORLD_W - canvas.width, state.player.x - canvas.width / 2));
+      const targetCamY = Math.max(0, Math.min(WORLD_H - canvas.height, state.player.y - canvas.height / 2));
+      state.camera.x += (targetCamX - state.camera.x) * 0.12;
+      state.camera.y += (targetCamY - state.camera.y) * 0.12;
+
+      // Proximity Detection
+      let closest = null, minDist = Infinity;
+      LANDMARKS.forEach(lm => {
+        const d = Math.hypot(state.player.x - lm.x, state.player.y - lm.y);
+        if (d < lm.radius + 26 && d < minDist) { minDist = d; closest = { type: 'landmark', data: lm }; }
+      });
+      NPCS.forEach(npc => {
+        const d = Math.hypot(state.player.x - npc.x, state.player.y - npc.y);
+        if (d < 56 && d < minDist) { minDist = d; closest = { type: 'npc', data: npc }; }
+      });
+
+      state.nearbyTarget = closest;
+      const promptEl = document.getElementById('interactPrompt');
+      const labelEl = document.getElementById('interactLabel');
+      if (closest) {
+        promptEl.classList.remove('hidden');
+        if (closest.type === 'landmark') {
+          const lm = closest.data;
+          labelEl.textContent = `${lm.icon} ${lm.name} — ${lm.completed ? 'Revisit' : lm.activityTitle}`;
+        } else {
+          labelEl.textContent = `${closest.data.avatar} Talk to ${closest.data.name}`;
+        }
+      } else {
+        promptEl.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 9. OVERWORLD RENDERING (GPS-PROJECTED MODESTO MAP)
+    // =========================================================================
+    function lerpColor(a, b, t) {
+      const ah = parseInt(a.replace('#', ''), 16), bh = parseInt(b.replace('#', ''), 16);
+      const ar = (ah >> 16) & 255, ag = (ah >> 8) & 255, ab = ah & 255;
+      const br = (bh >> 16) & 255, bg = (bh >> 8) & 255, bb = bh & 255;
+      return `rgb(${Math.round(ar + (br - ar) * t)}, ${Math.round(ag + (bg - ag) * t)}, ${Math.round(ab + (bb - ab) * t)})`;
+    }
+
+    function drawButterflyGraphic(ctx, x, y, scale = 1, flap = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * flap, scale);
+      const grad = ctx.createLinearGradient(-12, 0, 12, 0);
+      grad.addColorStop(0, '#3BB273');
+      grad.addColorStop(0.5, '#2E939E');
+      grad.addColorStop(1, '#2E58A6');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-1, 0);
+      ctx.bezierCurveTo(-11, -11, -15, -1, -7, 3);
+      ctx.bezierCurveTo(-13, 8, -7, 13, -1, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(1, 0);
+      ctx.bezierCurveTo(11, -11, 15, -1, 7, 3);
+      ctx.bezierCurveTo(13, 8, 7, 13, 1, 4);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLineGps(coords, width, color, dash = []) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      coords.forEach(([lat, lng], i) => {
+        const p = gpsToWorld(lat, lng);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawWorld() {
+      const c = state.displayClarity;
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Base Central Valley Ground
+      ctx.fillStyle = lerpColor('#4a5d56', '#699257', c);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.translate(-state.camera.x, -state.camera.y);
+
+      // Parks
+      const gp = gpsToWorld(37.6485, -120.9905);
+      ctx.fillStyle = lerpColor('#52715e', '#4b8a53', c);
+      ctx.beginPath(); ctx.roundRect(gp.x - 130, gp.y - 110, 260, 220, 28); ctx.fill();
+
+      // Waterways: Tuolumne River & Dry Creek (GPS Projected)
+      const riverColor = lerpColor('#4a6c7d', '#38bdf8', c);
+      const riverBank = lerpColor('#3c5968', '#0284c7', c);
+      const trrpGreen = lerpColor('#476758', '#427f4e', c);
+
+      const tuolumnePts = [
+        [37.6285, -121.065], [37.6280, -121.035], [37.6295, -121.010],
+        [37.6285, -120.992], [37.6270, -120.975], [37.6285, -120.960]
+      ];
+      drawLineGps(tuolumnePts, 145, trrpGreen);
+      drawLineGps(tuolumnePts, 76, riverBank);
+      drawLineGps(tuolumnePts, 58, riverColor);
+
+      const dryCreekPts = [
+        [37.6560, -120.960], [37.6490, -120.974], [37.6420, -120.981],
+        [37.6340, -120.986], [37.6285, -120.992]
+      ];
+      drawLineGps(dryCreekPts, 42, riverBank);
+      drawLineGps(dryCreekPts, 28, riverColor);
+
+      // Real Modesto Road Network (GPS Projected)
+      const roadColor = lerpColor('#3f4854', '#475569', c);
+      const hwyColor = lerpColor('#2d3642', '#334155', c);
+
+      // East-West Arterials
+      drawLineGps([[37.6895, -121.058], [37.6895, -120.965]], 28, roadColor); // Standiford Ave
+      drawLineGps([[37.6675, -121.055], [37.6675, -120.965]], 26, roadColor); // Briggsmore Ave
+      drawLineGps([[37.6530, -121.040], [37.6530, -120.965]], 22, roadColor); // Orangeburg Ave
+      drawLineGps([[37.6460, -121.015], [37.6460, -120.988], [37.6505, -120.962]], 22, roadColor); // Needham St -> Scenic Dr
+      drawLineGps([[37.6380, -120.992], [37.6380, -120.960]], 24, roadColor); // Yosemite Blvd / Hwy 132
+      drawLineGps([[37.6305, -121.045], [37.6305, -120.992]], 24, roadColor); // Tuolumne Blvd
+
+      // North-South Arterials
+      drawLineGps([[37.698, -121.054], [37.672, -121.054]], 24, roadColor); // Dale Rd / Sisk Rd
+      drawLineGps([[37.698, -121.023], [37.642, -121.023]], 22, roadColor); // Carver Rd
+      drawLineGps([[37.698, -121.012], [37.646, -121.012]], 22, roadColor); // Tully Rd
+      drawLineGps([[37.692, -121.008], [37.646, -121.008]], 20, roadColor); // College Ave
+      drawLineGps([[37.698, -120.9935], [37.644, -120.9935]], 28, roadColor); // McHenry Ave
+      drawLineGps([[37.698, -120.975], [37.638, -120.975]], 24, roadColor); // Coffee Rd
+
+      // Virginia Corridor Trail (Linear N-S Green Parkway at lng -121.0031)
+      drawLineGps([[37.692, -121.0031], [37.646, -121.0031]], 22, lerpColor('#4e755b', '#4d9257', c));
+      drawLineGps([[37.692, -121.0031], [37.646, -121.0031]], 10, '#e2e8f0');
+
+      // Downtown Modesto 45-Degree Tilted Street Grid (centered at 37.6395, -120.9965)
+      const dtCenter = gpsToWorld(37.6395, -120.9965);
+      ctx.save();
+      ctx.translate(dtCenter.x, dtCenter.y);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = lerpColor('#52615c', '#637869', c);
+      ctx.fillRect(-195, -165, 390, 330);
+      ctx.strokeStyle = roadColor;
+      ctx.lineWidth = 15;
+      [-130, -65, 25, 115].forEach(x => { ctx.beginPath(); ctx.moveTo(x, -165); ctx.lineTo(x, 165); ctx.stroke(); });
+      [-90, -25, 40, 105].forEach(y => { ctx.beginPath(); ctx.moveTo(-195, y); ctx.lineTo(195, y); ctx.stroke(); });
+      // 10th Street Plaza Fountain
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(-40, -55, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(248,250,252,0.85)';
+      ctx.font = '700 9.5px Quicksand, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('9TH ST', -130, -138); ctx.fillText('10TH ST', -65, -138);
+      ctx.fillText('13TH ST', 25, -138); ctx.fillText('15TH ST', 115, -138);
+      ctx.fillText('H ST', 155, -86); ctx.fillText('I ST', 155, -21);
+      ctx.fillText('J ST', 155, 44); ctx.fillText('K ST', 155, 109);
+      ctx.restore();
+
+      // Highway 99 Diagonal Freeway
+      const h99Start = gpsToWorld(37.700, -121.058);
+      const h99End = gpsToWorld(37.615, -120.985);
+      drawLineGps([[37.700, -121.058], [37.615, -120.985]], 46, hwyColor);
+      drawLineGps([[37.700, -121.058], [37.615, -120.985]], 3, '#fbbf24', [16, 16]);
+
+      // Animated Cars on Hwy 99
+      HWY_CARS.forEach(car => {
+        const cx = h99Start.x + (h99End.x - h99Start.x) * car.t + (car.dir > 0 ? 10 : -10);
+        const cy = h99Start.y + (h99End.y - h99Start.y) * car.t;
+        ctx.fillStyle = car.color;
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Hwy 99 Shields
+      [0.2, 0.55, 0.85].forEach(t => {
+        const sx = h99Start.x + (h99End.x - h99Start.x) * t;
+        const sy = h99Start.y + (h99End.y - h99Start.y) * t;
+        ctx.fillStyle = '#047857';
+        ctx.beginPath(); ctx.roundRect(sx - 14, sy - 12, 28, 24, 6); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 11px Quicksand, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('99', sx, sy + 4);
+      });
+
+      // Street Labels (GPS Projected)
+      const streetLabels = [
+        ['STANDIFORD AVE', 37.6895, -121.032], ['STANDIFORD AVE', 37.6895, -120.984],
+        ['BRIGGSMORE AVE', 37.6675, -120.984], ['ORANGEBURG AVE', 37.6530, -121.018],
+        ['NEEDHAM ST', 37.6460, -121.005], ['SCENIC DR', 37.6490, -120.982],
+        ['YOSEMITE BLVD (132)', 37.6380, -120.976], ['TUOLUMNE BLVD', 37.6305, -121.018],
+        ['McHENRY AVE', 37.6780, -120.992], ['COFFEE RD', 37.6780, -120.9735],
+        ['TULLY RD', 37.6780, -121.0105], ['CARVER RD', 37.6780, -121.0215],
+        ['DALE RD', 37.6820, -121.0525], ['VIRGINIA CORRIDOR TRAIL', 37.6790, -121.002],
+        ['Tuolumne River', 37.6285, -121.022], ['Dry Creek', 37.6435, -120.979]
+      ];
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.88)';
+      ctx.font = '700 11px Quicksand, sans-serif';
+      ctx.textAlign = 'center';
+      streetLabels.forEach(([txt, lat, lng]) => {
+        const p = gpsToWorld(lat, lng);
+        ctx.fillText(txt, p.x, p.y + 4);
+      });
+
+      // Landmarks, Trees, NPCs, Butterflies, Player
+      drawLandmarks(c);
+      drawTrees(c);
+
+      if (state.player.targetX !== null) {
+        ctx.strokeStyle = 'rgba(59, 178, 115, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(state.player.targetX, state.player.targetY, 10 + Math.sin(state.time * 6) * 3, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      drawNPCs();
+      const hub = LANDMARKS[0];
+      HOPE_BUTTERFLIES.forEach(b => {
+        const bx = hub.x + Math.cos(b.angle) * b.radius;
+        const by = hub.y + Math.sin(b.angle * 1.3) * (b.radius * 0.72);
+        drawButterflyGraphic(ctx, bx, by, 0.85, 0.7 + 0.3 * Math.abs(Math.sin(state.time * 7 + b.angle)));
+      });
+
+      drawPlayer();
+      drawButterflyGraphic(ctx, state.companion.x, state.companion.y, 0.75 + c * 0.3, 0.65 + 0.35 * Math.abs(Math.sin(state.time * 8)));
+
+      // Floating Almond Petals
+      ALMOND_PETALS.forEach(p => {
+        ctx.fillStyle = p.pink ? 'rgba(251, 207, 232, 0.75)' : 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 3, 1.8, state.time + p.phase, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.restore();
+
+      // Tule Fog -> Golden Hour Atmosphere
+      const fogAlpha = Math.max(0, 0.42 * (1 - c));
+      if (fogAlpha > 0.01) {
+        const fogGrad = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.14, canvas.width / 2, canvas.height / 2, canvas.width * 0.78);
+        fogGrad.addColorStop(0, `rgba(203, 213, 225, ${fogAlpha * 0.4})`);
+        fogGrad.addColorStop(1, `rgba(148, 163, 184, ${fogAlpha})`);
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      if (c > 0.1) {
+        const sunGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        sunGrad.addColorStop(0, `rgba(251, 191, 36, ${0.15 * c})`);
+        sunGrad.addColorStop(0.55, `rgba(249, 115, 22, ${0.07 * c})`);
+        sunGrad.addColorStop(1, `rgba(59, 178, 115, ${0.05 * c})`);
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      drawMiniMap();
+    }
+
+    function drawLandmarks(c) {
+      LANDMARKS.forEach(lm => {
+        ctx.save();
+        ctx.translate(lm.x, lm.y);
+
+        const pulse = 0.65 + 0.35 * Math.sin(state.time * 3);
+        const auraR = lm.isHub ? 86 : (lm.completed ? 62 : 46);
+        const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, auraR);
+        if (lm.isHub || lm.completed) {
+          grad.addColorStop(0, `rgba(59, 178, 115, ${0.42 * pulse})`);
+          grad.addColorStop(0.55, `rgba(46, 147, 158, ${0.22 * pulse})`);
+          grad.addColorStop(1, 'rgba(46, 88, 166, 0)');
+        } else {
+          grad.addColorStop(0, `rgba(148, 163, 184, ${0.28 * pulse})`);
+          grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 0, auraR, 0, Math.PI * 2); ctx.fill();
+
+        if (lm.id === 'mhm_hub') {
+          // 1101 Standiford Ave Plaza: Two clearly labeled suites (MHM Ste D4 & AFRS Ste B6) + Butterfly Courtyard
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath(); ctx.roundRect(-84, -46, 168, 92, 18); ctx.fill();
+          ctx.strokeStyle = '#2E58A6'; ctx.lineWidth = 3; ctx.stroke();
+
+          // Suite D4 (MHM) Left Wing
+          ctx.fillStyle = '#2E58A6';
+          ctx.beginPath(); ctx.roundRect(-76, -38, 64, 34, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '700 8px Quicksand, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('MHM STE D4', -44, -18);
+
+          // Suite B6 (AFRS) Right Wing
+          ctx.fillStyle = '#2E939E';
+          ctx.beginPath(); ctx.roundRect(12, -38, 64, 34, 8); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('AFRS STE B6', 44, -18);
+
+          // Central Butterfly Sanctuary Mosaic
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 18, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#3BB273'; ctx.lineWidth = 2.5; ctx.stroke();
+          drawButterflyGraphic(ctx, 0, 18, 1.15, 1);
+        } else if (lm.id === 'vintage_faire') {
+          ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.roundRect(-48, -28, 96, 56, 10); ctx.fill();
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(-36, -16, 72, 32);
+          ctx.fillStyle = '#fde68a'; ctx.font = '700 8px Quicksand, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('VINTAGE FAIRE', 0, 3);
+        } else if (lm.id === 'arch') {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(-44, -20, 10, 40); ctx.fillRect(34, -20, 10, 40);
+          ctx.strokeStyle = lm.completed ? '#fbbf24' : '#94a3b8'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(-42, -14); ctx.quadraticCurveTo(0, -36, 42, -14); ctx.stroke();
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(-38, -22, 76, 13);
+          ctx.fillStyle = '#fde68a'; ctx.font = '700 6.5px Quicksand, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('MODESTO ARCH', 0, -13);
+        } else if (lm.id === 'thurman') {
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(18, 3); ctx.lineTo(0, 21); ctx.lineTo(-18, 3); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(11, 3); ctx.lineTo(0, 14); ctx.lineTo(-11, 3); ctx.closePath(); ctx.fill();
+        } else if (lm.id === 'gallo') {
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-34, -24, 68, 48);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(-28, -18, 56, 22);
+          ctx.fillStyle = '#3BB273'; ctx.fillRect(-22, 10, 44, 8);
+        } else if (lm.id === 'graceada') {
+          ctx.fillStyle = '#d6d3d1'; ctx.beginPath(); ctx.arc(-14, 4, 20, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(18, -4, 19, 0, Math.PI * 2); ctx.fill();
+        } else if (lm.id === 'mchenry_mansion') {
+          ctx.fillStyle = '#fef3c7'; ctx.fillRect(-28, -22, 56, 44);
+          ctx.fillStyle = '#b45309'; ctx.fillRect(-32, -26, 64, 11);
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(-16, 16, 5, 0, Math.PI * 2); ctx.arc(16, 16, 5, 0, Math.PI * 2); ctx.fill();
+        } else if (lm.id === 'state_theatre') {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(-32, -16, 64, 32);
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5; ctx.strokeRect(-32, -16, 64, 32);
+          ctx.fillStyle = '#fde047'; ctx.font = '700 7.5px Quicksand, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('STATE THEATRE', 0, 3);
+        } else if (lm.id === 'virginia') {
+          ctx.fillStyle = '#92400e'; ctx.fillRect(14, -8, 18, 7);
+          ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(-18, -8, 14, 0, Math.PI * 2); ctx.fill();
+        } else if (lm.id === 'drycreek') {
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Label Pill
+        ctx.font = '700 11.5px Quicksand, sans-serif';
+        ctx.textAlign = 'center';
+        const label = lm.isHub ? '🦋 1101 Standiford: MHM & AFRS' : (lm.completed ? `✓ ${lm.name}` : lm.name);
+        const w = ctx.measureText(label).width + 18;
+        const yOff = lm.isHub ? 54 : 38;
+        ctx.fillStyle = lm.isHub ? 'rgba(46, 88, 166, 0.94)' : (lm.completed ? 'rgba(6, 78, 59, 0.92)' : 'rgba(15, 23, 42, 0.86)');
+        ctx.beginPath(); ctx.roundRect(-w / 2, yOff, w, 22, 11); ctx.fill();
+        ctx.strokeStyle = lm.isHub || lm.completed ? 'rgba(59, 178, 115, 0.75)' : 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, 0, yOff + 15);
+        ctx.restore();
+      });
+    }
+
+    function drawTrees(c) {
+      TREES.forEach(t => {
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath(); ctx.ellipse(4, 6, t.size * 0.9, t.size * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+        if (t.isAlmond) {
+          ctx.fillStyle = lerpColor('#d8b4c8', '#fbcfe8', c);
+          ctx.beginPath(); ctx.arc(0, 0, t.size, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = lerpColor('#365347', '#2f6f44', c);
+          ctx.beginPath(); ctx.arc(0, 0, t.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    function drawNPCs() {
+      NPCS.forEach(npc => {
+        ctx.save();
+        ctx.translate(npc.x, npc.y);
+        const bob = Math.sin(state.time * 2.5 + npc.x) * 2;
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(0, 12, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = npc.color;
+        ctx.beginPath(); ctx.roundRect(-8, -4 + bob, 16, 15, 6); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(0, -10 + bob, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '700 10px Quicksand, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillText(npc.name.split(',')[0], 0, -22 + bob);
+        ctx.restore();
+      });
+    }
+
+    function drawPlayer() {
+      const p = state.player;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const bob = Math.abs(Math.sin(p.walkCycle)) * 3;
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.beginPath(); ctx.ellipse(0, 13, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2E58A6';
+      ctx.beginPath(); ctx.roundRect(-9, -4 - bob, 18, 16, 7); ctx.fill();
+      ctx.fillStyle = '#3BB273';
+      ctx.fillRect(-8, -4 - bob, 16, 4);
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath(); ctx.arc(0, -11 - bob, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(0, -13 - bob, 8.2, Math.PI, 0); ctx.fill();
+      ctx.restore();
+    }
+
+    function getMiniMapBounds() {
+      const isSmall = canvas.width < 640;
+      const w = isSmall ? 142 : 206;
+      const h = Math.round(w * (WORLD_H / WORLD_W));
+      return { x: canvas.width - w - 14, y: canvas.height - h - 14, w, h };
+    }
+
+    function drawMiniMap() {
+      const { x, y, w, h } = getMiniMapBounds();
+      const sx = w / WORLD_W, sy = h / WORLD_H;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(59, 178, 115, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
+
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.clip();
+
+      // Mini Tuolumne River
+      const r1 = gpsToWorld(37.6285, -121.065), r2 = gpsToWorld(37.6285, -120.960);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + r1.x * sx, y + r1.y * sy); ctx.lineTo(x + r2.x * sx, y + r2.y * sy); ctx.stroke();
+
+      // Mini Hwy 99, Standiford Ave, McHenry Ave, Virginia Corridor
+      const h1 = gpsToWorld(37.700, -121.058), h2 = gpsToWorld(37.615, -120.985);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + h1.x * sx, y + h1.y * sy); ctx.lineTo(x + h2.x * sx, y + h2.y * sy); ctx.stroke();
+
+      const s1 = gpsToWorld(37.6895, -121.058), s2 = gpsToWorld(37.6895, -120.965);
+      const m1 = gpsToWorld(37.698, -120.9935), m2 = gpsToWorld(37.644, -120.9935);
+      const v1 = gpsToWorld(37.692, -121.0031), v2 = gpsToWorld(37.646, -121.0031);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x + s1.x * sx, y + s1.y * sy); ctx.lineTo(x + s2.x * sx, y + s2.y * sy);
+      ctx.moveTo(x + m1.x * sx, y + m1.y * sy); ctx.lineTo(x + m2.x * sx, y + m2.y * sy);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(59, 178, 115, 0.7)';
+      ctx.beginPath(); ctx.moveTo(x + v1.x * sx, y + v1.y * sy); ctx.lineTo(x + v2.x * sx, y + v2.y * sy); ctx.stroke();
+
+      // Landmark Pins
+      LANDMARKS.forEach(lm => {
+        ctx.fillStyle = lm.isHub ? '#3BB273' : (lm.completed ? '#fde047' : '#94a3b8');
+        ctx.beginPath(); ctx.arc(x + lm.x * sx, y + lm.y * sy, lm.isHub ? 4.2 : 3, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Player Pin
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x + state.player.x * sx, y + state.player.y * sy, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3BB273'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.9)';
+      ctx.font = '700 9px Quicksand, sans-serif';
+      ctx.fillText('MODESTO GPS MAP (Click: Fast Travel)', x + 8, y + 14);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 10. INTERACTIONS, FAST TRAVEL DIRECTORY, HUB & ACTIVITIES
+    // =========================================================================
+    function triggerInteraction(target) {
+      audio.init();
+      if (target.type === 'npc') showNpcDialog(target.data);
+      else if (target.type === 'landmark') {
+        if (target.data.isHub) openHubModal('program');
+        else openLandmarkActivity(target.data);
+      }
+    }
+
+    function showNpcDialog(npc) {
+      audio.playChime(2);
+      state.activeNpc = npc;
+      document.getElementById('npcAvatar').textContent = npc.avatar;
+      document.getElementById('npcName').textContent = npc.name;
+      document.getElementById('npcRole').textContent = npc.role;
+      document.getElementById('npcText').textContent = `"${npc.lines[npc.lineIdx % npc.lines.length]}"`;
+      document.getElementById('npcDialog').classList.remove('hidden');
+    }
+
+    function hideNpcDialog() {
+      state.activeNpc = null;
+      document.getElementById('npcDialog').classList.add('hidden');
+    }
+
+    function completeLandmark(landmarkId) {
+      const lm = LANDMARKS.find(l => l.id === landmarkId);
+      if (!lm) return;
+      const wasNew = !lm.completed;
+      lm.completed = true;
+
+      if (wasNew && !lm.isBonus) {
+        HOPE_BUTTERFLIES.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 34 + Math.random() * 48,
+          speed: 0.014 + Math.random() * 0.012
+        });
+      }
+
+      const coreLandmarks = LANDMARKS.filter(l => !l.isBonus);
+      state.completedCount = coreLandmarks.filter(l => l.completed).length;
+      state.clarity = state.completedCount / coreLandmarks.length;
+
+      updateHUD();
+      audio.playCompletionChord();
+      showToast(wasNew ? `Hope Butterfly released from ${lm.name}!` : `Peaceful practice at ${lm.name}.`);
+      closeAllModals();
+
+      if (state.completedCount === coreLandmarks.length && !state.finaleShown) {
+        state.finaleShown = true;
+        setTimeout(() => {
+          state.activeModal = 'finale';
+          document.getElementById('finaleModal').classList.remove('hidden');
+          document.getElementById('finaleModal').classList.add('flex');
+          audio.playCompletionChord();
+        }, 850);
+      }
+    }
+
+    function updateHUD() {
+      const total = 9;
+      document.getElementById('clarityText').textContent = `${state.completedCount}/${total}`;
+      document.getElementById('clarityBar').style.width = `${Math.round((state.completedCount / total) * 100)}%`;
+      [1, 3, 6, 9].forEach((t, idx) => {
+        const el = document.getElementById(`arch-word-${idx}`);
+        if (el && state.completedCount >= t) el.classList.add('lit');
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0'); toast.classList.add('opacity-100');
+      setTimeout(() => { toast.classList.remove('opacity-100'); toast.classList.add('opacity-0'); }, 3400);
+    }
+
+    let activeCleanup = null;
+    function closeAllModals() {
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+      state.activeModal = null;
+      ['activityModal', 'finaleModal'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden'); el.classList.remove('flex');
+      });
+    }
+
+    // FAST TRAVEL / MODESTO DIRECTORY MODAL
+    function openDirectoryModal() {
+      hideNpcDialog();
+      state.activeModal = 'directory';
+      document.getElementById('actSubtitle').textContent = '📍 GPS-Projected Modesto, CA';
+      document.getElementById('actTitle').textContent = 'Fast Travel & Modesto Directory';
+      const body = document.getElementById('actBody');
+      body.innerHTML = `
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">Click any Modesto landmark below to fast-travel there immediately, or walk/bike (hold <strong>Shift</strong>) along real Modesto streets.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${LANDMARKS.map(lm => `
+            <button data-id="${lm.id}" class="ft-btn text-left p-3 rounded-xl border transition flex items-start justify-between gap-2 ${
+              lm.completed ? 'bg-emerald-500/15 border-emerald-400/45 hover:bg-emerald-500/25' : 'bg-white/5 border-white/10 hover:bg-white/10'
+            }">
+              <div>
+                <div class="font-bold text-sm text-white">${lm.icon} ${lm.name}</div>
+                <div class="text-[11px] text-slate-400">${lm.address}</div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${lm.completed ? 'bg-emerald-400/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}">
+                ${lm.completed ? '✓ Done' : 'Go →'}
+              </span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      body.querySelectorAll('.ft-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lm = LANDMARKS.find(l => l.id === btn.dataset.id);
+          if (lm) {
+            state.player.x = lm.x;
+            state.player.y = lm.y + 52;
+            state.player.targetX = null; state.player.targetY = null;
+            audio.playChime(3);
+            showToast(`Fast-traveled to ${lm.name}`);
+            closeAllModals();
+          }
+        });
+      });
+      const modal = document.getElementById('activityModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    // MENTAL HEALTH MODESTO & AFRS HUB / PROGRAM GUIDE / JOURNAL MODAL
+    function openHubModal(defaultTab = 'program') {
+      hideNpcDialog();
+      state.activeModal = 'hub';
+      document.getElementById('actSubtitle').textContent = '1101 Standiford Ave • Ste D4 (MHM) & Ste B6 (AFRS)';
+      document.getElementById('actTitle').textContent = 'Mental Health Modesto & AFRS Hub';
+
+      const body = document.getElementById('actBody');
+      body.innerHTML = `
+        <div class="flex flex-col items-center mb-4">
+          <div class="bg-white rounded-2xl px-5 py-2.5 shadow-md mb-3 max-w-xs w-full">${renderMHMLogo('w-full h-auto')}</div>
+          <div class="flex flex-wrap justify-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10">
+            <button data-tab="program" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">📋 MHM / AFRS Program Guide</button>
+            <button data-tab="checkin" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">🦋 Daily Check-In</button>
+            <button data-tab="journal" class="hub-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">📖 Wellness Journal</button>
+          </div>
+        </div>
+        <div id="hubTabContent"></div>
+      `;
+
+      function renderTab(tab) {
+        body.querySelectorAll('.hub-tab').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = `hub-tab px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            active ? 'bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950' : 'text-slate-300 hover:text-white'
+          }`;
+        });
+
+        const content = body.querySelector('#hubTabContent');
+        if (tab === 'program') {
+          content.innerHTML = `
+            <div class="space-y-3 text-xs sm:text-sm text-slate-200">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-400/30">
+                  <div class="font-bold text-sky-300">Mental Health Modesto (MHM)</div>
+                  <div>1101 Standiford Ave, Ste D4, Modesto, CA 95356</div>
+                  <div class="font-semibold text-white mt-0.5">📞 (209) 247-1675</div>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-500/10 border border-teal-400/30">
+                  <div class="font-bold text-emerald-300">Addiction Free Recovery Services (AFRS)</div>
+                  <div>1101 Standiford Ave, Ste B6, Modesto, CA 95350</div>
+                  <div class="font-semibold text-white mt-0.5">📞 (209) 502-2206</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                <div><strong class="text-emerald-300">• PHP (Partial Hospitalization):</strong> 6 hrs/day, 5 days/week — Group 1 (8:30 AM – 11:30 AM) &amp; Group 2 (12:00 PM – 3:00 PM).</div>
+                <div><strong class="text-emerald-300">• Lunch Break (11:30 AM – 12:00 PM):</strong> Snacks are provided; clients may bring their own food or visit local Standiford Ave restaurants.</div>
+                <div><strong class="text-emerald-300">• IOP (Intensive Outpatient):</strong> 3 hrs/day, either 5 or 3 days/week.</div>
+                <div><strong class="text-emerald-300">• Clinical &amp; Medication Support:</strong> Weekly provider visits for medication services + weekly individual therapist appointments.</div>
+                <div><strong class="text-emerald-300">• Case Management:</strong> Includes EDD paperwork assistance for SDI or unemployment income so clients can focus fully on treatment.</div>
+                <div><strong class="text-emerald-300">• Alumni &amp; Family Support:</strong> Alumni program with monthly meetings + weekly virtual family support group for loved ones.</div>
+                <div><strong class="text-emerald-300">• Admission Criteria:</strong> Age 18+, accepts most major private insurances, appropriate for PHP/IOP level of care.</div>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'checkin') {
+          const moods = [
+            { label: 'Calm & Grounded', icon: '🌿' },
+            { label: 'Hopeful', icon: '🌅' },
+            { label: 'A Little Overwhelmed', icon: '🌧️' },
+            { label: 'Tired / Low Energy', icon: '🌙' },
+            { label: 'Ready to Connect', icon: '🤝' }
+          ];
+          content.innerHTML = `
+            <p class="text-sm text-slate-300 mb-3">How are you arriving today? Checking in with yourself is the first step in every MHM &amp; AFRS group.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+              ${moods.map(m => `
+                <button data-mood="${m.label}" class="mood-btn p-3 rounded-xl border text-left text-sm font-semibold transition ${
+                  state.moodCheckIn === m.label ? 'bg-emerald-500/20 border-emerald-400 text-white' : 'bg-white/5 border-white/10 text-slate-200 hover:bg-white/10'
+                }">${m.icon} ${m.label}</button>
+              `).join('')}
+            </div>
+            <div id="checkinResult" class="text-center">
+              ${state.moodCheckIn ? `<p class="text-xs text-emerald-300 mb-3">Thank you for checking in as <strong>${state.moodCheckIn}</strong>. Whatever you're feeling today is welcome here.</p>
+              <button id="btnCompleteHub" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-sm">Release Sanctuary Hope Butterfly 🦋</button>` : ''}
+            </div>
+          `;
+          content.querySelectorAll('.mood-btn').forEach(b => b.addEventListener('click', () => {
+            state.moodCheckIn = b.dataset.mood;
+            audio.playChime(4);
+            renderTab('checkin');
+          }));
+          const doneBtn = content.querySelector('#btnCompleteHub');
+          if (doneBtn) doneBtn.addEventListener('click', () => completeLandmark('mhm_hub'));
+        } else if (tab === 'journal') {
+          content.innerHTML = `
+            <div class="space-y-2">
+              ${LANDMARKS.filter(l => !l.isBonus).map(lm => `
+                <div class="p-3 rounded-xl border ${lm.completed ? 'bg-teal-500/10 border-teal-400/40' : 'bg-white/5 border-white/10 opacity-70'}">
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span class="font-bold text-sm text-white">${lm.icon} ${lm.name}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${lm.completed ? 'bg-emerald-400/20 text-emerald-300' : 'bg-slate-700 text-slate-400'}">
+                      ${lm.completed ? '🦋 Restored' : 'Unvisited'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-300">${lm.completed ? lm.copingTool : lm.address}</p>
+                </div>
+              `).join('')}
+              ${state.gratitudeNotes.length ? `
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35">
+                  <div class="font-bold text-xs text-amber-300 mb-1">🌊 Dry Creek Gratitude Notes</div>
+                  <ul class="text-xs text-slate-200 list-disc list-inside">${state.gratitudeNotes.map(n => `<li>${n}</li>`).join('')}</ul>
+                </div>` : ''}
+            </div>
+          `;
+        }
+      }
+
+      body.querySelectorAll('.hub-tab').forEach(btn => btn.addEventListener('click', () => renderTab(btn.dataset.tab)));
+      renderTab(defaultTab);
+
+      const modal = document.getElementById('activityModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    // LANDMARK ACTIVITIES ROUTER
+    function openLandmarkActivity(lm) {
+      hideNpcDialog();
+      state.activeModal = 'activity';
+      document.getElementById('actSubtitle').textContent = `${lm.icon} ${lm.name} • ${lm.address}`;
+      document.getElementById('actTitle').textContent = lm.activityTitle;
+
+      const body = document.getElementById('actBody');
+      body.innerHTML = '';
+      const modal = document.getElementById('activityModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      if (lm.id === 'vintage_faire') renderVintageFaireActivity(body);
+      else if (lm.id === 'arch') renderArchActivity(body);
+      else if (lm.id === 'virginia') renderVirginiaActivity(body);
+      else if (lm.id === 'thurman') renderThurmanActivity(body);
+      else if (lm.id === 'graceada') renderGraceadaActivity(body);
+      else if (lm.id === 'gallo') renderGalloActivity(body);
+      else if (lm.id === 'drycreek') renderDryCreekActivity(body);
+      else if (lm.id === 'mchenry_mansion') renderMcHenryActivity(body);
+      else if (lm.id === 'state_theatre') renderStateTheatreBonus(body);
+    }
+
+    // 2. VINTAGE FAIRE MALL — Mindful Pause in the Crowd
+    function renderVintageFaireActivity(container) {
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-4">Even in a bustling place like Vintage Faire Mall, you can tune into a steady inner rhythm. Tap the calm anchor orb <strong>5 times</strong> as it pulses to quiet the background noise.</p>
+        <div class="flex flex-col items-center py-4">
+          <button id="vfOrb" class="w-32 h-32 rounded-full bg-gradient-to-br from-[#3BB273] via-[#2E939E] to-[#2E58A6] text-white font-bold text-sm shadow-xl animate-pulse-soft active:scale-95 transition flex flex-col items-center justify-center">
+            <span class="text-2xl mb-1">🧘</span>
+            <span>Tap to Anchor</span>
+          </button>
+          <div class="mt-4 text-xs text-slate-300">Steady Anchors: <strong id="vfCnt" class="text-emerald-300">0 / 5</strong></div>
+        </div>
+      `;
+      let cnt = 0;
+      const btn = container.querySelector('#vfOrb');
+      btn.addEventListener('click', () => {
+        cnt++;
+        audio.playChime(cnt);
+        container.querySelector('#vfCnt').textContent = `${Math.min(cnt, 5)} / 5`;
+        if (cnt >= 5) completeLandmark('vintage_faire');
+      });
+    }
+
+    // 3. THE MODESTO ARCH — Thought Reframing
+    function renderArchActivity(container) {
+      const thoughts = [
+        { worry: "“I'm falling behind everyone else.”", good: "Everyone moves at their own pace, and I am allowed to grow at mine.", bad: "I'll never catch up, so why try?", tag: "My Own Pace" },
+        { worry: "“I have to carry all of this alone.”", good: "Asking for support is a strength—my Modesto community is here.", bad: "I shouldn't bother anyone with how I feel.", tag: "Community Support" },
+        { worry: "“What if I fail?”", good: "Mistakes are how I learn; I can treat myself with patience.", bad: "If it isn't perfect, it doesn't count.", tag: "Self-Compassion" }
+      ];
+      let done = [false, false, false], selected = null;
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-4">Click each worry cloud under the Modesto Arch and choose a grounded reframe to turn it into a warm golden lantern.</p>
+        <div id="archGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div>
+        <div id="archBox" class="bg-white/5 border border-white/10 rounded-2xl p-4 min-h-[120px] flex flex-col items-center justify-center text-center">
+          <p class="text-xs text-slate-400">Select a worry cloud above to gently reframe it.</p>
+        </div>
+      `;
+      function refresh() {
+        const grid = container.querySelector('#archGrid');
+        grid.innerHTML = thoughts.map((t, i) => `
+          <button data-i="${i}" class="p-4 rounded-2xl border transition flex flex-col items-center gap-1.5 ${
+            done[i] ? 'bg-amber-500/20 border-amber-400/60 text-amber-100' :
+            selected === i ? 'bg-slate-700 border-sky-400 text-white' : 'bg-slate-800/80 border-white/10 text-slate-300'
+          }">
+            <span class="text-3xl">${done[i] ? '🏮' : '🌧️'}</span>
+            <span class="text-xs font-bold">${done[i] ? t.tag : 'Worry Cloud #' + (i + 1)}</span>
+          </button>
+        `).join('');
+        grid.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.i);
+          if (done[i]) return;
+          selected = i; audio.playChime(i); showQ(i); refresh();
+        }));
+        if (done.every(Boolean)) {
+          container.querySelector('#archBox').innerHTML = `
+            <div class="text-amber-300 font-bold mb-2">🏮 All worry clouds reframed into golden lanterns!</div>
+            <button id="btnDoneArch" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-sm">Restore The Modesto Arch 🦋</button>
+          `;
+          container.querySelector('#btnDoneArch').addEventListener('click', () => completeLandmark('arch'));
+        }
+      }
+      function showQ(i) {
+        const t = thoughts[i], box = container.querySelector('#archBox');
+        box.innerHTML = `
+          <div class="font-serif-cozy italic text-white text-sm mb-3">${t.worry}</div>
+          <div class="w-full space-y-2">
+            <button data-g="1" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/20 border border-white/10 text-xs sm:text-sm text-slate-100">${t.good}</button>
+            <button data-g="0" class="w-full text-left px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-sm text-slate-100">${t.bad}</button>
+          </div>
+          <div id="archErr" class="text-xs text-amber-300 mt-2 h-4"></div>
+        `;
+        box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          if (b.dataset.g === '1') {
+            done[i] = true; selected = null; audio.playChime(5); refresh();
+            if (!done.every(Boolean)) box.innerHTML = `<p class="text-emerald-300 text-sm">🏮 Reframed! Choose another cloud.</p>`;
+          } else {
+            box.querySelector('#archErr').textContent = "Try the gentler, more compassionate perspective.";
+          }
+        }));
+      }
+      refresh();
+    }
+
+    // 4. VIRGINIA CORRIDOR TRAIL — 4-4-4-4 Box Breathing
+    function renderVirginiaActivity(container) {
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-4">Follow the 4-4-4-4 Box Breathing pacer along the Virginia Corridor Trail (2 calm cycles).</p>
+        <div class="flex flex-col items-center py-3">
+          <div class="w-44 h-44 flex items-center justify-center mb-4">
+            <div id="breathOrb" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#3BB273]/50 via-[#2E939E]/50 to-[#2E58A6]/50 border-2 border-emerald-300 flex flex-col items-center justify-center transition-all duration-1000">
+              <span id="bPhase" class="text-sm font-bold text-white">Ready</span>
+              <span id="bSec" class="text-xs text-emerald-200">4s</span>
+            </div>
+          </div>
+          <div class="text-xs text-slate-300 mb-4">Cycles Completed: <strong id="bCycles" class="text-emerald-300">0 / 2</strong></div>
+          <button id="btnBreath" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-sm">Start Guided Breathing</button>
+        </div>
+      `;
+      const phases = [{ name: 'Inhale', s: 1.55 }, { name: 'Hold', s: 1.55 }, { name: 'Exhale', s: 0.95 }, { name: 'Hold', s: 0.95 }];
+      let pi = 0, sec = 4, cycles = 0, timer = null;
+      const orb = container.querySelector('#breathOrb'), btn = container.querySelector('#btnBreath');
+      function tick() {
+        container.querySelector('#bPhase').textContent = phases[pi].name;
+        container.querySelector('#bSec').textContent = `${sec}s`;
+        orb.style.transform = `scale(${phases[pi].s})`;
+        if (sec === 4) audio.playBreathTone(pi);
+        sec--;
+        if (sec < 1) {
+          sec = 4; pi = (pi + 1) % 4;
+          if (pi === 0) {
+            cycles++;
+            container.querySelector('#bCycles').textContent = `${cycles} / 2`;
+            if (cycles >= 2) {
+              clearInterval(timer);
+              container.querySelector('#bPhase').textContent = 'Calm';
+              container.querySelector('#bSec').textContent = '🦋';
+              btn.disabled = false; btn.classList.remove('opacity-60');
+              btn.textContent = 'Restore Virginia Corridor 🦋';
+              btn.onclick = () => completeLandmark('virginia');
+            }
+          }
+        }
+      }
+      btn.addEventListener('click', () => {
+        if (timer) return;
+        btn.disabled = true; btn.classList.add('opacity-60'); btn.textContent = 'Breathing...';
+        tick(); timer = setInterval(tick, 1000);
+      });
+      activeCleanup = () => { if (timer) clearInterval(timer); };
+    }
+
+    // 5. JOHN THURMAN FIELD — Release & Grounding
+    function renderThurmanActivity(container) {
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-3">Tap <strong>Launch Stress-Orb</strong> to send tension soaring into stadium fireworks over John Thurman Field (4 releases).</p>
+        <div class="bg-slate-900 rounded-2xl border border-white/10 overflow-hidden mb-4">
+          <canvas id="thurmanC" width="560" height="210" class="w-full h-48 block"></canvas>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-300">Fireworks: <strong id="tCount" class="text-emerald-300">0 / 4</strong></span>
+          <button id="btnLaunch" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-sm">Launch Stress-Orb ⚾</button>
+        </div>
+      `;
+      const tc = container.querySelector('#thurmanC'), tctx = tc.getContext('2d');
+      let launches = 0, particles = [], raf = null;
+      function burst(x, y) {
+        const cols = ['#3BB273', '#2E939E', '#60A5FA', '#fde047'];
+        for (let i = 0; i < 28; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3.5;
+          particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: cols[i % 4] });
+        }
+      }
+      function loop() {
+        tctx.fillStyle = '#0f172a'; tctx.fillRect(0, 0, tc.width, tc.height);
+        tctx.fillStyle = '#14532d'; tctx.beginPath(); tctx.ellipse(tc.width / 2, tc.height + 40, 320, 90, 0, Math.PI, 0); tctx.fill();
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.02;
+          if (p.life > 0) { tctx.globalAlpha = p.life; tctx.fillStyle = p.c; tctx.beginPath(); tctx.arc(p.x, p.y, 3, 0, Math.PI * 2); tctx.fill(); tctx.globalAlpha = 1; }
+        });
+        particles = particles.filter(p => p.life > 0);
+        raf = requestAnimationFrame(loop);
+      }
+      loop();
+      const btn = container.querySelector('#btnLaunch');
+      btn.addEventListener('click', () => {
+        if (launches >= 4) { completeLandmark('thurman'); return; }
+        launches++; audio.playFirework();
+        burst(100 + Math.random() * 360, 45 + Math.random() * 65);
+        container.querySelector('#tCount').textContent = `${launches} / 4`;
+        if (launches >= 4) btn.textContent = 'Restore John Thurman Field 🦋';
+      });
+      activeCleanup = () => { if (raf) cancelAnimationFrame(raf); };
+    }
+
+    // 6. GRACEADA PARK — 5-4-3-2-1 Sensory Grounding
+    function renderGraceadaActivity(container) {
+      const senses = [
+        { id: 0, label: '5 • Sight', desc: 'Sunlight filtering through the towering Bunya-Bunya trees.', x: '22%', y: '30%', icon: '👁️' },
+        { id: 1, label: '4 • Feel', desc: 'Cool park bench wood and steady grass beneath your feet.', x: '75%', y: '30%', icon: '✋' },
+        { id: 2, label: '3 • Hear', desc: 'Gentle breeze echoing near historic Mancini Bowl.', x: '50%', y: '66%', icon: '👂' },
+        { id: 3, label: '2 • Smell', desc: 'Fresh Central Valley pine and watered lawn.', x: '24%', y: '72%', icon: '🌿' },
+        { id: 4, label: '1 • Breath', desc: 'One slow, grounding breath right here in Graceada Park.', x: '76%', y: '70%', icon: '🌬️' }
+      ];
+      const found = new Set();
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-3">Tap all 5 glowing sensory anchors in Graceada Park to ground yourself in the present moment.</p>
+        <div class="relative h-52 rounded-2xl bg-gradient-to-b from-emerald-950 via-teal-950/80 to-slate-900 border border-emerald-400/25 overflow-hidden mb-4">
+          ${senses.map(s => `<button data-id="${s.id}" style="left:${s.x};top:${s.y};" class="s-btn -translate-x-1/2 -translate-y-1/2 absolute px-3 py-1.5 rounded-full bg-slate-900/85 border border-emerald-300/60 text-xs font-bold text-emerald-100 animate-pulse-soft">${s.icon} ${s.label}</button>`).join('')}
+        </div>
+        <div id="sNote" class="bg-white/5 rounded-xl p-3.5 text-sm text-slate-200 min-h-[54px] flex items-center justify-between gap-3"><span>Tap a sensory anchor above...</span></div>
+      `;
+      container.querySelectorAll('.s-btn').forEach(btn => btn.addEventListener('click', () => {
+        const s = senses[Number(btn.dataset.id)]; found.add(s.id); audio.playChime(s.id);
+        btn.classList.remove('animate-pulse-soft'); btn.classList.add('bg-emerald-500/35', 'border-emerald-300');
+        const note = container.querySelector('#sNote');
+        if (found.size === 5) {
+          note.innerHTML = `<span class="text-emerald-300 font-bold">🦋 Grounded in the present!</span><button id="btnDoneG" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Restore Graceada Park</button>`;
+          note.querySelector('#btnDoneG').addEventListener('click', () => completeLandmark('graceada'));
+        } else note.innerHTML = `<span><strong>${s.label}:</strong> ${s.desc} (${found.size}/5)</span>`;
+      }));
+    }
+
+    // 7. GALLO CENTER — Mood Harmony Composer
+    function renderGalloActivity(container) {
+      const pads = [
+        { note: 'C', col: 'from-[#3BB273] to-emerald-500', idx: 0 },
+        { note: 'D', col: 'from-teal-400 to-[#2E939E]', idx: 1 },
+        { note: 'E', col: 'from-sky-400 to-[#2E58A6]', idx: 2 },
+        { note: 'G', col: 'from-indigo-400 to-purple-500', idx: 3 },
+        { note: 'A', col: 'from-amber-300 to-orange-400', idx: 4 }
+      ];
+      let count = 0;
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-4">Tap the 5 pentatonic stage chimes at the Gallo Center to compose a soothing 8-note melody.</p>
+        <div id="gNotes" class="h-18 rounded-2xl bg-slate-900/80 border border-white/10 mb-4 py-4 flex items-center justify-center gap-2 text-2xl px-4"><span class="text-slate-500 text-xs">Tap the glowing chimes below...</span></div>
+        <div class="grid grid-cols-5 gap-2.5 mb-4">
+          ${pads.map(p => `<button data-i="${p.idx}" class="g-pad h-20 rounded-2xl bg-gradient-to-br ${p.col} text-slate-950 font-bold text-lg shadow-lg active:scale-90 transition flex flex-col items-center justify-center"><span>♪</span><span class="text-xs">${p.note}</span></button>`).join('')}
+        </div>
+        <div id="gFoot" class="flex items-center justify-between text-xs text-slate-300"><span>Notes Played: <strong id="gCnt" class="text-emerald-300">0 / 8</strong></span></div>
+      `;
+      const area = container.querySelector('#gNotes');
+      container.querySelectorAll('.g-pad').forEach(b => b.addEventListener('click', () => {
+        audio.playChime(Number(b.dataset.i));
+        if (count === 0) area.innerHTML = '';
+        count++;
+        const s = document.createElement('span'); s.textContent = ['🎵', '🎶', '🦋'][count % 3]; area.appendChild(s);
+        container.querySelector('#gCnt').textContent = `${Math.min(count, 8)} / 8`;
+        if (count === 8) {
+          const btn = document.createElement('button');
+          btn.className = 'px-5 py-2 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-xs';
+          btn.textContent = 'Restore Gallo Center 🦋';
+          btn.onclick = () => completeLandmark('gallo');
+          container.querySelector('#gFoot').appendChild(btn);
+        }
+      }));
+    }
+
+    // 8. DRY CREEK — Gratitude Ripples
+    function renderDryCreekActivity(container) {
+      const presets = ["Sunlight through the La Loma oaks", "A kind conversation with a friend", "My own resilience today"];
+      let placed = 0;
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-3">Tap Dry Creek to skip 3 gratitude stones across the water (or type your own note to save in your Journal).</p>
+        <input id="gratInput" type="text" maxlength="60" placeholder="Optional: Type a short gratitude note..." class="w-full mb-3 bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        <div id="creekBox" class="relative h-44 rounded-2xl bg-gradient-to-r from-sky-900 via-teal-800 to-cyan-900 border border-teal-300/30 overflow-hidden cursor-pointer mb-3 flex items-center justify-center">
+          <span id="cHint" class="text-sky-200/75 text-xs pointer-events-none">Tap the water to skip a gratitude stone...</span>
+        </div>
+        <div id="cFoot" class="flex items-center justify-between text-xs text-slate-300 min-h-[36px]"><span id="cTxt">Stones Skipped: <strong class="text-emerald-300">0 / 3</strong></span></div>
+      `;
+      const box = container.querySelector('#creekBox');
+      box.addEventListener('click', (e) => {
+        if (placed >= 3) return;
+        const rect = box.getBoundingClientRect();
+        audio.playRipple();
+        const hint = container.querySelector('#cHint'); if (hint) hint.remove();
+        const stone = document.createElement('div');
+        stone.style.left = `${e.clientX - rect.left}px`; stone.style.top = `${e.clientY - rect.top}px`;
+        stone.className = 'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-stone-200 text-slate-900 text-[11px] font-bold shadow';
+        stone.textContent = `🪨 #${placed + 1}`;
+        box.appendChild(stone);
+        const input = container.querySelector('#gratInput');
+        const note = input.value.trim() || presets[placed]; input.value = '';
+        if (!state.gratitudeNotes.includes(note)) state.gratitudeNotes.push(note);
+        placed++;
+        container.querySelector('#cTxt').innerHTML = `<span class="text-emerald-200 italic">"${note}"</span> (${placed}/3)`;
+        if (placed === 3) {
+          const btn = document.createElement('button');
+          btn.className = 'shrink-0 ml-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-xs';
+          btn.textContent = 'Restore Dry Creek 🦋';
+          btn.onclick = () => completeLandmark('drycreek');
+          container.querySelector('#cFoot').appendChild(btn);
+        }
+      });
+    }
+
+    // 9. McHENRY MANSION — Roots & Gratitude Reflection
+    function renderMcHenryActivity(container) {
+      const items = [
+        { id: 0, name: 'Stained Glass', desc: 'Strength: Finding color and beauty even on cloudy days.', x: '25%', y: '28%', icon: '🪟' },
+        { id: 1, name: 'Rose Garden', desc: 'Gratitude: Appreciating the people who help us grow.', x: '74%', y: '34%', icon: '🌹' },
+        { id: 2, name: 'Porch Swing', desc: 'Rest: Giving yourself permission to pause and breathe.', x: '30%', y: '72%', icon: '🪑' },
+        { id: 3, name: 'Warm Lantern', desc: 'Hope: Knowing a welcoming light is always ahead.', x: '72%', y: '72%', icon: '🏮' }
+      ];
+      const found = new Set();
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-3">Explore 4 historic details at the 1883 McHenry Mansion to reflect on your personal roots and strengths.</p>
+        <div class="relative h-52 rounded-2xl bg-gradient-to-b from-amber-950/80 via-stone-900 to-slate-900 border border-amber-300/25 overflow-hidden mb-4">
+          ${items.map(it => `<button data-id="${it.id}" style="left:${it.x};top:${it.y};" class="m-btn -translate-x-1/2 -translate-y-1/2 absolute px-3 py-1.5 rounded-full bg-slate-900/85 border border-amber-300/50 text-xs font-bold text-amber-100 animate-pulse-soft">${it.icon} ${it.name}</button>`).join('')}
+        </div>
+        <div id="mNote" class="bg-white/5 rounded-xl p-3.5 text-sm text-slate-200 min-h-[54px] flex items-center justify-between gap-3"><span>Tap a detail above to reflect...</span></div>
+      `;
+      container.querySelectorAll('.m-btn').forEach(b => b.addEventListener('click', () => {
+        const it = items[Number(b.dataset.id)]; found.add(it.id); audio.playChime(it.id + 1);
+        b.classList.remove('animate-pulse-soft'); b.classList.add('bg-emerald-500/35', 'border-emerald-300');
+        const note = container.querySelector('#mNote');
+        if (found.size === 4) {
+          note.innerHTML = `<span class="text-emerald-300 font-bold">🦋 Beautiful reflection!</span><button id="btnDoneM" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Restore McHenry Mansion</button>`;
+          note.querySelector('#btnDoneM').addEventListener('click', () => completeLandmark('mchenry_mansion'));
+        } else note.innerHTML = `<span><strong>${it.name}:</strong> ${it.desc} (${found.size}/4)</span>`;
+      }));
+    }
+
+    // 10. BONUS: STATE THEATRE MARQUEE
+    function renderStateTheatreBonus(container) {
+      container.innerHTML = `
+        <p class="text-sm text-slate-300 mb-4">Light up the State Theatre's vintage J Street neon marquee with a positive affirmation for Downtown Modesto!</p>
+        <div class="rounded-2xl bg-slate-950 border-2 border-pink-400/70 p-5 text-center shadow-lg shadow-pink-500/20 mb-4">
+          <div class="text-[10px] tracking-[0.3em] text-pink-300 font-bold mb-1">★ STATE THEATRE OF MODESTO • 1307 J ST ★</div>
+          <div id="marqueePreview" class="text-lg sm:text-xl font-bold text-amber-300 tracking-wider uppercase">${state.marqueeText}</div>
+        </div>
+        <div class="flex gap-2">
+          <input id="marqueeInput" type="text" maxlength="44" value="${state.marqueeText}" class="flex-1 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400" />
+          <button id="btnSaveMarquee" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#3BB273] to-[#2E939E] text-slate-950 font-bold text-sm">Illuminate ✨</button>
+        </div>
+      `;
+      container.querySelector('#btnSaveMarquee').addEventListener('click', () => {
+        const val = container.querySelector('#marqueeInput').value.trim();
+        if (val) state.marqueeText = val.toUpperCase();
+        audio.playCompletionChord();
+        showToast('State Theatre Marquee illuminated!');
+        closeAllModals();
+      });
+    }
+
+    // =========================================================================
+    // 11. BUTTON WIRING & MAIN ANIMATION LOOP
+    // =========================================================================
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      audio.init(); audio.playChime(0); state.started = true;
+      document.getElementById('welcomeModal').classList.add('hidden');
+    });
+    document.getElementById('hudBrandBadge').addEventListener('click', () => { if (state.started) openHubModal('program'); });
+    document.getElementById('btnDirectory').addEventListener('click', () => { if (state.started) openDirectoryModal(); });
+    document.getElementById('btnJournal').addEventListener('click', () => { if (state.started) openHubModal('journal'); });
+    document.getElementById('btnInteract').addEventListener('click', () => { if (state.nearbyTarget) triggerInteraction(state.nearbyTarget); });
+    document.getElementById('btnCloseActivity').addEventListener('click', closeAllModals);
+    document.getElementById('btnContinueExplore').addEventListener('click', closeAllModals);
+    document.getElementById('btnCloseNpc').addEventListener('click', hideNpcDialog);
+    document.getElementById('btnNextNpc').addEventListener('click', () => {
+      if (state.activeNpc) {
+        state.activeNpc.lineIdx = (state.activeNpc.lineIdx + 1) % state.activeNpc.lines.length;
+        showNpcDialog(state.activeNpc);
+      }
+    });
+    document.getElementById('btnAudio').addEventListener('click', () => {
+      audio.init();
+      document.getElementById('audioIcon').textContent = audio.toggleMute() ? '🔇' : '🔊';
+    });
+
+    function gameLoop() {
+      update();
+      drawWorld();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      updateHUD();
+      gameLoop();
+    };
+  </script>
+</body>
+</html>
