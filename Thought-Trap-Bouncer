@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thought Trap Bouncer — MY TEEN MENTAL HEALTH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mt-blue: #5272AC;
+      --mt-mint: #75BD91;
+      --stamp-color: #e11d48;
+      --desk-bg: #f1f5f9;
+      --desk-dot: #cbd5e1;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--desk-bg);
+      background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.35s ease;
+    }
+    .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+
+    /* Tactile Arcade Buttons */
+    .arcade-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+    }
+    .arcade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* Card Animations */
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(-18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter { animation: cardEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .card-shake { animation: cardShake 0.32s ease; }
+
+    /* Rubber Stamp Pop */
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-14deg); }
+      65% { opacity: 1; transform: translate(-50%, -50%) scale(0.94) rotate(-8deg); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-8deg); }
+    }
+    .stamp-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      pointer-events: none;
+      border: 4px solid var(--stamp-color);
+      color: var(--stamp-color);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 1.15rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      animation: stampSlam 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 20;
+    }
+
+    /* Flow State Aura */
+    @keyframes flowGlow {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(117, 189, 145, 0.45), 0 12px 32px rgba(82, 114, 172, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(82, 114, 172, 0.45), 0 16px 38px rgba(117, 189, 145, 0.32); }
+    }
+    .flow-aura { animation: flowGlow 1.6s ease-in-out infinite; }
+
+    /* Calm Wave Ripple */
+    @keyframes calmRipple {
+      0% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+    }
+    .calm-wave-ring {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      border-radius: 9999px;
+      border: 8px solid #75BD91;
+      background: radial-gradient(circle, rgba(117, 189, 145, 0.28), transparent 70%);
+      pointer-events: none;
+      z-index: 60;
+      animation: calmRipple 0.9s ease-out forwards;
+    }
+
+    /* Anxiety Danger Pulse */
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+    }
+    .anxiety-danger { animation: dangerPulse 1s infinite; }
+
+    /* Toggle Switch */
+    .switch-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .switch-on .switch-thumb { transform: translateX(20px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-5 select-none">
+
+  <!-- CALM WAVE CONTAINER -->
+  <div id="calmWaveHost" class="pointer-events-none fixed inset-0 z-50"></div>
+
+  <!-- FLOATING "WHY?" QUICK-TIP PILL -->
+  <div id="whyTipPill" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-2xl border border-slate-700 flex items-center gap-2.5">
+    <span class="text-amber-300 text-base shrink-0">💡</span>
+    <span id="whyTipText" class="leading-snug">Tip goes here</span>
+  </div>
+
+  <!-- ==================== 1. START SCREEN ==================== -->
+  <main id="startScreen" class="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200/90 p-5 sm:p-7">
+    <!-- Brand Header -->
+    <div class="flex flex-col items-center text-center mb-5">
+      <!-- Inline SVG: MY TEEN MENTAL HEALTH Logo -->
+      <div class="flex items-center gap-3.5 mb-3">
+        <svg width="64" height="64" viewBox="0 0 100 100" fill="none" aria-label="My Teen Mental Health Logo">
+          <defs>
+            <linearGradient id="mtGradMain" x1="50" y1="4" x2="50" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5272AC" />
+              <stop offset="100%" stop-color="#75BD91" />
+            </linearGradient>
+          </defs>
+          <!-- Concentric Double Rings -->
+          <circle cx="50" cy="50" r="45" stroke="url(#mtGradMain)" stroke-width="4.5" />
+          <circle cx="50" cy="50" r="35" stroke="url(#mtGradMain)" stroke-width="3.2" />
+          <!-- Left & Right '=' Side Bars -->
+          <line x1="15" y1="46.5" x2="25" y2="46.5" stroke="url(#mtGradMain)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="15" y1="53.5" x2="25" y2="53.5" stroke="url(#mtGradMain)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="75" y1="46.5" x2="85" y2="46.5" stroke="url(#mtGradMain)" stroke-width="3.2" stroke-linecap="round" />
+          <line x1="75" y1="53.5" x2="85" y2="53.5" stroke="url(#mtGradMain)" stroke-width="3.2" stroke-linecap="round" />
+          <!-- Geometric MT Monogram -->
+          <path d="M29 66V34L42 51L55 34V66" stroke="url(#mtGradMain)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M58 34H73M65.5 34V66" stroke="url(#mtGradMain)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="text-left leading-none">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl tracking-[0.06em] text-slate-950">MY TEEN</div>
+          <div class="font-display font-semibold text-[11px] sm:text-xs tracking-[0.26em] text-slate-700 mt-1">MENTAL HEALTH</div>
+        </div>
+      </div>
+
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Thought Trap Bouncer</h1>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md">
+        Spot cognitive distortions, swap in realistic reframes, and swipe right on balanced thoughts before the Anxiety Meter maxes out.
+      </p>
+
+      <!-- Live Stats & Deck Badge -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">
+          🏆 Best: <span id="startHighScore">0</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+          🔥 Streak: <span id="startBestStreak">0</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold">
+          ⭐ Lifetime: <span id="startLifetimeScore">0</span>
+        </span>
+        <span id="deckCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#5272AC] text-xs font-bold">
+          🃏 59 Cards Ready
+        </span>
+      </div>
+    </div>
+
+    <!-- Roster & Practice Mode Toggles -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+      <button id="advancedToggleBtn" type="button" class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-slate-50 text-left transition">
+        <div>
+          <div class="text-xs font-extrabold text-slate-800">Advanced Shift <span class="text-[#5272AC]">(1.5x pts)</span></div>
+          <div class="text-[11px] text-slate-500 leading-tight mt-0.5">+ Shoulds, Emotional Reasoning, Personalization</div>
+        </div>
+        <div id="advancedSwitch" class="switch-track bg-slate-300"><div class="switch-thumb"></div></div>
+      </button>
+
+      <button id="practiceToggleBtn" type="button" class="flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-slate-50 text-left transition">
+        <div>
+          <div class="text-xs font-extrabold text-slate-800">Therapist / Practice</div>
+          <div class="text-[11px] text-slate-500 leading-tight mt-0.5">No timer, no anxiety bar, CBT notes shown</div>
+        </div>
+        <div id="practiceSwitch" class="switch-track bg-slate-300"><div class="switch-thumb"></div></div>
+      </button>
+    </div>
+
+    <!-- Shift Duration Selector -->
+    <div id="durationSection" class="mb-5">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Shift Duration</div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-seconds="60" class="dur-btn arcade-btn py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm">60s Blitz</button>
+        <button type="button" data-seconds="75" class="dur-btn arcade-btn py-2.5 rounded-xl border-2 border-[#5272AC] bg-blue-50/80 text-[#3c5788] font-bold text-xs sm:text-sm">75s Shift</button>
+        <button type="button" data-seconds="90" class="dur-btn arcade-btn py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm">90s Marathon</button>
+      </div>
+    </div>
+
+    <!-- Primary Actions -->
+    <div class="flex gap-2.5">
+      <button id="startBtn" type="button" class="arcade-btn flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#5272AC] to-[#75BD91] text-white font-display font-bold text-base sm:text-lg shadow-lg">
+        <span id="startBtnText">Start Shift →</span>
+      </button>
+      <button id="openLockerBtn" type="button" class="arcade-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-sm">
+        🎨 Locker
+      </button>
+    </div>
+
+    <!-- Keyboard Shortcut Hint -->
+    <p class="text-center text-[11px] text-slate-400 mt-3.5">
+      Keys: <span class="font-bold text-slate-600">1–6</span> Tag Distortion · <span class="font-bold text-slate-600">→ / Space</span> Approve Balanced · <span class="font-bold text-slate-600">A / B</span> Reframe
+    </p>
+  </main>
+
+  <!-- ==================== 2. GAMEPLAY SCREEN ==================== -->
+  <section id="gameScreen" class="hidden w-full max-w-2xl flex flex-col gap-3">
+    <!-- Top Compact HUD -->
+    <header class="bg-white rounded-2xl shadow-md border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <!-- Mini Inline SVG Logo -->
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mtGradMini" x1="50" y1="4" x2="50" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5272AC" />
+              <stop offset="100%" stop-color="#75BD91" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="45" stroke="url(#mtGradMini)" stroke-width="5" />
+          <circle cx="50" cy="50" r="35" stroke="url(#mtGradMini)" stroke-width="3.5" />
+          <path d="M29 66V34L42 51L55 34V66" stroke="url(#mtGradMini)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M58 34H73M65.5 34V66" stroke="url(#mtGradMini)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-xs tracking-[0.1em] text-slate-900">MY TEEN</div>
+          <div id="hudModeLabel" class="text-[10px] font-semibold text-slate-500">Core Shift · 59 Cards</div>
+        </div>
+      </div>
+
+      <!-- Score, Streak & Timer -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="flowBadge" class="hidden px-2.5 py-1 rounded-full bg-gradient-to-r from-[#5272AC] to-[#75BD91] text-white text-[10px] font-extrabold tracking-wider uppercase shadow">
+          FLOW 3x
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-bold uppercase text-slate-400 leading-none">Score</div>
+          <div id="hudScore" class="font-display font-extrabold text-base sm:text-lg text-slate-900 leading-tight">0</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-bold uppercase text-slate-400 leading-none">Streak</div>
+          <div id="hudStreak" class="font-display font-extrabold text-base sm:text-lg text-emerald-600 leading-tight">0</div>
+        </div>
+        <div id="timerBox" class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-center min-w-[54px]">
+          <div class="text-[9px] font-bold uppercase text-slate-400 leading-none">Time</div>
+          <div id="hudTimer" class="font-display font-extrabold text-sm sm:text-base text-slate-900 leading-tight">75s</div>
+        </div>
+      </div>
+
+      <!-- Audio, Haptics & Quit -->
+      <div class="flex items-center gap-1.5">
+        <button id="soundToggleBtn" type="button" title="Toggle Sound" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm">🔊</button>
+        <button id="hapticToggleBtn" type="button" title="Toggle Haptics" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm">📳</button>
+        <button id="quitBtn" type="button" title="End Shift" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+    </header>
+
+    <!-- Anxiety Meter (Hidden in Practice Mode) -->
+    <div id="anxietyBarWrap" class="bg-white rounded-2xl shadow-sm border border-slate-200 px-3.5 py-2">
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+        <span class="text-slate-600">Anxiety Meter</span>
+        <span id="anxietyPctText" class="text-slate-700">20%</span>
+      </div>
+      <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+        <div id="anxietyFill" class="h-full rounded-full transition-all duration-200 bg-gradient-to-r from-[#75BD91] via-amber-400 to-rose-500" style="width: 20%;"></div>
+      </div>
+    </div>
+
+    <!-- Active Thought Card Arena -->
+    <div id="cardArena" class="relative min-h-[210px] sm:min-h-[230px] flex items-center justify-center">
+      <div id="thoughtCard" class="w-full bg-white rounded-3xl shadow-lg border-2 border-slate-200 p-5 sm:p-6 relative touch-pan-y cursor-grab active:cursor-grabbing">
+        <!-- Card Patience Bar (Timed Mode) -->
+        <div id="patienceWrap" class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+          <div id="patienceFill" class="h-full bg-[#5272AC] transition-all duration-75" style="width: 100%;"></div>
+        </div>
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+            💭 Incoming Thought
+          </span>
+          <span id="deckRemainingText" class="text-[11px] font-semibold text-slate-400">Deck: 58 left</span>
+        </div>
+        <p id="cardText" class="font-display text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-3">
+          “Loading thought...”
+        </p>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 pt-2.5 border-t border-slate-100">
+          <span>Tag the trap below</span>
+          <span class="text-emerald-600">Swipe right to Approve →</span>
+        </div>
+        <!-- Stamp Overlay Host -->
+        <div id="stampHost"></div>
+      </div>
+    </div>
+
+    <!-- Step 1: Sort Controls (Distortion Stamps + Approve Balanced) -->
+    <div id="sortControls" class="flex flex-col gap-2.5">
+      <div id="distortionGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+      <button id="approveBtn" type="button" class="arcade-btn w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+        <span>✓ Approve Balanced Thought</span>
+        <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-md font-sans">→ / Space</span>
+      </button>
+    </div>
+
+    <!-- Step 2: Quick Reframe Swap Controls -->
+    <div id="reframeControls" class="hidden flex flex-col gap-2.5 bg-white rounded-2xl p-4 border-2 border-[#5272AC]/30 shadow-md">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#5272AC]">⚡ Swap in the Realistic Reframe</span>
+        <span class="text-[11px] font-semibold text-slate-400">Keys A / B</span>
+      </div>
+      <button id="reframeBtnA" type="button" class="arcade-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-[#5272AC] hover:bg-blue-50/40 text-xs sm:text-sm font-semibold text-slate-800 flex items-start gap-2.5">
+        <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-extrabold text-xs shrink-0">A</span>
+        <span id="reframeTextA" class="leading-snug"></span>
+      </button>
+      <button id="reframeBtnB" type="button" class="arcade-btn text-left p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-[#5272AC] hover:bg-blue-50/40 text-xs sm:text-sm font-semibold text-slate-800 flex items-start gap-2.5">
+        <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-extrabold text-xs shrink-0">B</span>
+        <span id="reframeTextB" class="leading-snug"></span>
+      </button>
+    </div>
+
+    <!-- Therapist / Practice Mode Review Panel -->
+    <div id="practiceReviewPanel" class="hidden bg-indigo-50/90 rounded-2xl p-4 border-2 border-indigo-200 shadow-sm flex flex-col gap-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">🩺 CBT Discussion Note</span>
+        <span id="practiceOutcomeBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">Reviewed</span>
+      </div>
+      <p id="practiceNoteText" class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium"></p>
+      <button id="practiceNextBtn" type="button" class="arcade-btn self-end px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm">
+        Next Thought →
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. RESULTS SCREEN ==================== -->
+  <section id="resultsScreen" class="hidden w-full max-w-xl bg-white rounded-3xl shadow-xl border border-slate-200 p-5 sm:p-7">
+    <div class="text-center mb-4">
+      <div id="resultIcon" class="text-4xl mb-1">🛡️</div>
+      <h2 id="resultHeadline" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Shift Complete!</h2>
+      <p id="resultSubtext" class="text-xs sm:text-sm text-slate-500 mt-1">Great job keeping the feed grounded.</p>
+      <div class="inline-flex items-center gap-2 mt-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#5272AC]/15 to-[#75BD91]/20 border border-[#5272AC]/30">
+        <span id="resultRankIcon" class="text-base">✨</span>
+        <span id="resultRankTitle" class="font-display font-bold text-sm text-slate-900">Vibe Protector</span>
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="grid grid-cols-3 gap-2.5 mb-5">
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Score</div>
+        <div id="resScore" class="font-display font-extrabold text-xl text-slate-900">0</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Accuracy</div>
+        <div id="resAccuracy" class="font-display font-extrabold text-xl text-emerald-600">0%</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+        <div class="text-[10px] font-bold uppercase text-slate-400">Best Streak</div>
+        <div id="resStreak" class="font-display font-extrabold text-xl text-[#5272AC]">0</div>
+      </div>
+    </div>
+
+    <!-- Highlight Reel -->
+    <div class="mb-5">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Bouncer's Highlight Reel</div>
+      <div id="highlightReel" class="max-h-56 overflow-y-auto flex flex-col gap-2 pr-1"></div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-2.5">
+      <button id="playAgainBtn" type="button" class="arcade-btn flex-1 py-3 rounded-2xl bg-gradient-to-r from-[#5272AC] to-[#75BD91] text-white font-display font-bold text-sm sm:text-base">
+        Play Again ↻
+      </button>
+      <button id="backHomeBtn" type="button" class="arcade-btn py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-sm">
+        Menu
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. LOCKER MODAL ==================== -->
+  <div id="lockerModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900">🎨 Bouncer Locker</h3>
+          <p class="text-xs text-slate-500">Unlock stamp inks &amp; desk themes with lifetime points.</p>
+        </div>
+        <button id="closeLockerBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Stamp Ink Color</div>
+        <div id="stampInkList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="mb-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Desk Theme</div>
+        <div id="deskThemeList" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="text-center text-[11px] font-semibold text-slate-400">
+        Lifetime Score: <span id="lockerLifetime" class="text-slate-700 font-bold">0</span> pts
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      // =========================================================
+      // 1. SAFE STORAGE, AUDIO & HAPTICS WRAPPERS
+      // =========================================================
+      const STORAGE_KEY = 'mtmh_thought_trap_bouncer_v3';
+      let memoryProfile = {
+        highScore: 0,
+        bestStreak: 0,
+        lifetimeScore: 0,
+        soundOn: true,
+        hapticsOn: true,
+        stampId: 'crimson',
+        themeId: 'classic'
+      };
+
+      function loadProfile() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            memoryProfile = Object.assign({}, memoryProfile, parsed);
+          }
+        } catch (e) {
+          // Sandboxed iframe fallback: keep in-memory profile
+        }
+        return memoryProfile;
+      }
+
+      function saveProfile() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryProfile));
+        } catch (e) {
+          // Ignore storage errors in sandboxed preview
+        }
+      }
+
+      const profile = loadProfile();
+
+      // Safe Haptics
+      function vibrate(pattern) {
+        if (!profile.hapticsOn) return;
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
+      // Safe Web Audio Synthesizer + Dynamic Tension Heartbeat
+      const AudioFX = (() => {
+        let ctx = null;
+        let heartbeatTimer = null;
+        let isTense = false;
+
+        function getCtx() {
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) ctx = new AC();
+            }
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+            return ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+          if (!profile.soundOn) return;
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+            gain.gain.setValueAtTime(vol, c.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(c.currentTime + delay);
+            osc.stop(c.currentTime + delay + dur);
+          } catch (e) {}
+        }
+
+        function stamp() { tone(140, 0.09, 'triangle', 0.14); tone(95, 0.11, 'sine', 0.12, 0.02); }
+        function chime() { tone(523.25, 0.12, 'sine', 0.09); tone(659.25, 0.16, 'sine', 0.09, 0.07); }
+        function buzz() { tone(165, 0.18, 'sawtooth', 0.07); tone(130, 0.2, 'sawtooth', 0.06, 0.08); }
+        function calmChord() {
+          [261.63, 329.63, 392.0, 493.88].forEach((f, i) => tone(f, 0.55, 'sine', 0.06, i * 0.04));
+        }
+
+        function updateTension(anxietyPct, active) {
+          if (!active || !profile.soundOn) {
+            stopTension(false);
+            return;
+          }
+          if (anxietyPct > 75 && !isTense) {
+            isTense = true;
+            heartbeatTimer = setInterval(() => {
+              tone(72, 0.09, 'sine', 0.11);
+              tone(62, 0.11, 'sine', 0.08, 0.16);
+            }, 720);
+          } else if (anxietyPct <= 75 && isTense) {
+            stopTension(true);
+          }
+        }
+
+        function stopTension(playResolveChord) {
+          if (heartbeatTimer) {
+            clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+          }
+          if (isTense && playResolveChord) {
+            calmChord();
+          }
+          isTense = false;
+        }
+
+        return { stamp, chime, buzz, calmChord, updateTension, stopTension };
+      })();
+
+      // =========================================================
+      // 2. COSMETICS, RANKS & DISTORTION METADATA
+      // =========================================================
+      const STAMP_INKS = [
+        { id: 'crimson', name: 'Classic Red', color: '#e11d48', req: 0 },
+        { id: 'slate', name: 'MT Slate Blue', color: '#5272AC', req: 400 },
+        { id: 'mint', name: 'Sage Mint', color: '#10b981', req: 1000 },
+        { id: 'violet', name: 'Neon Violet', color: '#7c3aed', req: 2000 }
+      ];
+
+      const DESK_THEMES = [
+        { id: 'classic', name: 'Studio Light', bg: '#f1f5f9', dot: '#cbd5e1', req: 0 },
+        { id: 'mint', name: 'Calm Sage', bg: '#ecfdf5', dot: '#a7f3d0', req: 600 },
+        { id: 'sky', name: 'Blue Hour', bg: '#eff6ff', dot: '#bfdbfe', req: 1400 },
+        { id: 'warm', name: 'Warm Sand', bg: '#fffbeb', dot: '#fde68a', req: 2600 }
+      ];
+
+      const DISTORTIONS = [
+        { id: 'cat', label: 'Catastrophizing', short: 'Worst-case spiral', adv: false, color: 'border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 text-rose-900' },
+        { id: 'mr', label: 'Mind Reading', short: 'Assuming thoughts', adv: false, color: 'border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 text-amber-900' },
+        { id: 'aon', label: 'All-or-Nothing', short: 'Black & white', adv: false, color: 'border-sky-200 bg-sky-50/70 hover:bg-sky-100/80 text-sky-900' },
+        { id: 'sh', label: 'Should Statements', short: 'Rigid rules', adv: true, color: 'border-violet-200 bg-violet-50/70 hover:bg-violet-100/80 text-violet-900' },
+        { id: 'er', label: 'Emotional Reasoning', short: 'Feelings = facts', adv: true, color: 'border-fuchsia-200 bg-fuchsia-50/70 hover:bg-fuchsia-100/80 text-fuchsia-900' },
+        { id: 'pe', label: 'Personalization', short: 'All my fault', adv: true, color: 'border-teal-200 bg-teal-50/70 hover:bg-teal-100/80 text-teal-900' }
+      ];
+
+      function getRank(score) {
+        if (score >= 3000) return { title: 'Head Bouncer', icon: '👑' };
+        if (score >= 2000) return { title: 'Mindset Guardian', icon: '🛡️' };
+        if (score >= 1200) return { title: 'Calm Captain', icon: '🧭' };
+        if (score >= 500) return { title: 'Vibe Protector', icon: '✨' };
+        return { title: 'Rookie Doorcheck', icon: '🌱' };
+      }
+
+      function applyCosmetics() {
+        const ink = STAMP_INKS.find(i => i.id === profile.stampId) || STAMP_INKS[0];
+        const theme = DESK_THEMES.find(t => t.id === profile.themeId) || DESK_THEMES[0];
+        document.documentElement.style.setProperty('--stamp-color', ink.color);
+        document.documentElement.style.setProperty('--desk-bg', theme.bg);
+        document.documentElement.style.setProperty('--desk-dot', theme.dot);
+      }
+
+      // =========================================================
+      // 3. UNIFIED 80-CARD MASTER DECK
+      //    (15 cat, 15 mr, 15 aon, 7 sh, 7 er, 7 pe, 14 bal)
+      // =========================================================
+      const CARDS = [
+        // --- CATASTROPHIZING (15) ---
+        { id: "c01", c: "cat", t: "I bombed this algebra quiz. I am going to fail the class and never get into college.", r: "One tough quiz stings, but I can review the mistakes and raise my grade.", d: "Grades do not matter at all anyway, so I will just stop trying.", w: "Jumping from one quiz to ruining your whole future = Catastrophizing.", n: "Explore the realistic middle ground between acing every quiz and failing the year." },
+        { id: "c02", c: "cat", t: "I froze for five seconds during my presentation. Everyone will remember how awkward I was forever.", r: "Pausing felt huge to me, but most classmates will forget by next period.", d: "Nobody noticed because I am literally the best speaker in the school.", w: "Predicting a brief pause will be remembered forever = Catastrophizing.", n: "Discuss the spotlight effect: we notice our slip-ups far more than others do." },
+        { id: "c03", c: "cat", t: "Coach sighed when I missed that layup. I am definitely getting cut from the team this week.", r: "Coaches react to missed plays all the time; one shot does not decide my roster spot.", d: "I should quit right now before Coach has a chance to cut me.", w: "Turning one sigh into getting cut = Catastrophizing.", n: "Notice how anxiety turns a small moment of feedback into a worst-case outcome." },
+        { id: "c04", c: "cat", t: "I have a mild headache before the game. I must be getting super sick and I will ruin the tournament.", r: "I might just be dehydrated or nervous. I will drink water and see how I feel.", d: "I will just ignore it completely even if I feel awful.", w: "Escalating a mild headache into ruining the tournament = Catastrophizing.", n: "Physical stress symptoms like headaches often trigger worst-case spirals." },
+        { id: "c05", c: "cat", t: "I got a B- on my history midterm. My transcript is wrecked and my parents will lose all trust in me.", r: "A B- is not my goal, but I have half the semester left to bring it up.", d: "A B- is basically an A+ in disguise, nothing to even think about!", w: "Treating a B- as a wrecked transcript = Catastrophizing.", n: "Separate one midterm grade from overall worth and family trust." },
+        { id: "c06", c: "cat", t: "I tripped on the stairs in front of the juniors. I will be the laughingstock of the school until graduation.", r: "That was embarrassing for ten seconds, but everyone trips and people move on fast.", d: "I need to switch to online school so nobody sees me again.", w: "Magnifying a quick stumble into until graduation = Catastrophizing.", n: "Ask: Do you still think about the last time you saw someone else trip?" },
+        { id: "c07", c: "cat", t: "My voice cracked while reading out loud in English. Nobody will ever take me seriously again.", r: "Voice cracks happen to everyone in high school and people quickly move on.", d: "I am never speaking out loud in class again.", w: "One voice crack leading to never taken seriously = Catastrophizing.", n: "Practice shrinking forever predictions down to realistic timeframes." },
+        { id: "c08", c: "cat", t: "My photo only got 12 likes in an hour. My social life is officially over.", r: "Likes depend on timing and algorithms, not my real-life friendships.", d: "Likes are pointless because I am way cooler than everyone on that app.", w: "Equating low likes with social life is over = Catastrophizing.", n: "Talk about how social media metrics can hijack our sense of belonging." },
+        { id: "c09", c: "cat", t: "We had one awkward disagreement at lunch. Our friendship is over and I will end up totally alone.", r: "Arguments feel rough, but real friends can talk things out once emotions cool.", d: "I will just agree with everything they say from now on.", w: "One disagreement spiraling into totally alone = Catastrophizing.", n: "Healthy friendships survive repairable conflict." },
+        { id: "c10", c: "cat", t: "I am four minutes late to first period. I will get detention and my whole semester is ruined.", r: "Being late is stressful, so I will grab a pass, sit down, and catch up.", d: "I might as well skip the rest of the day since it is already ruined.", w: "Four minutes late = whole semester ruined is Catastrophizing.", n: "Practice de-catastrophizing by checking the actual school policy." },
+        { id: "c11", c: "cat", t: "It is 2 AM and I am still awake. Tomorrow will be a total disaster and I will mess up everything.", r: "I will probably feel tired tomorrow, but I have gotten through tired days before.", d: "I will just stay up all night and drink four energy drinks.", w: "One rough night = mess up everything is Catastrophizing.", n: "Worrying about not sleeping actually keeps the brain more alert." },
+        { id: "c12", c: "cat", t: "What if I stall during my driving test? I will fail and be stuck at home all summer.", r: "Even if I do not pass the first time, lots of people retake it a few weeks later.", d: "I am definitely going to ace it without even practicing.", w: "Spiraling a what-if into stuck all summer = Catastrophizing.", n: "Ask: Even if you had to retake the test, how bad would it really be?" },
+        { id: "c13", c: "cat", t: "I accidentally liked my crush's photo from two years ago! I have to transfer schools.", r: "That is a little awkward for a minute, but accidental double-taps happen all the time.", d: "I am deleting all my accounts and never making eye contact again.", w: "Blowing a tiny slip into transfer schools = Catastrophizing.", n: "Humor is a great CBT tool for spotting when our brain is being dramatic." },
+        { id: "c14", c: "cat", t: "If I hit one wrong chord at the showcase, everyone will boo and I will never play music again.", r: "Most people will not even notice one wrong chord, and even pros make mistakes live.", d: "I will fake being sick so I do not have to go on stage.", w: "One wrong chord = never play music again is Catastrophizing.", n: "Avoidance reinforces fear, while showing up builds real confidence." },
+        { id: "c15", c: "cat", t: "I forgot to text my friend good luck before their game. Now they are going to hate me forever.", r: "I can text them now and ask how it went; one forgotten text will not end our friendship.", d: "I am the worst friend on earth and do not deserve friends.", w: "One forgotten text = hate me forever is Catastrophizing.", n: "Ask: Would you hate your friend forever if they forgot one text?" },
+
+        // --- MIND READING (15) ---
+        { id: "m01", c: "mr", t: "My friend left me on read for two hours. They are definitely mad at me.", r: "They might be at practice, doing chores, or distracted. Silence is not proof they are mad.", d: "They are ignoring me on purpose, so I will leave them on read for three days.", w: "Assuming someone is mad without proof = Mind Reading.", n: "Brainstorm five normal reasons someone takes two hours to reply." },
+        { id: "m02", c: "mr", t: "That table laughed right as I walked past. They are obviously making fun of my outfit.", r: "They were probably laughing at a joke or video; it likely has nothing to do with me.", d: "Everyone is always judging me, so I will eat alone in the library.", w: "Assuming strangers' laughter is about you = Mind Reading.", n: "Check the evidence: did you actually hear them mention you?" },
+        { id: "m03", c: "mr", t: "My teacher replied with just 'Got it, thanks.' That short email means they hated my essay.", r: "Teachers answer dozens of emails a day; short replies are normal, not disappointment.", d: "I should rewrite the whole essay tonight just in case.", w: "Reading anger into a brief neutral email = Mind Reading.", n: "Text and email lack tone of voice, so anxiety fills in a negative tone." },
+        { id: "m04", c: "mr", t: "My crush did not wave back in the hallway. That proves they think I am super weird.", r: "The hallway is crowded; they probably did not see me or were rushing to class.", d: "I will avoid that hallway for the rest of the semester.", w: "Assuming they think you are weird from a missed wave = Mind Reading.", n: "Have you ever walked past someone you liked without noticing them?" },
+        { id: "m05", c: "mr", t: "The group chat went quiet right after I texted. Everyone must think what I said was cringey.", r: "Group chats go quiet all the time when people get busy with homework or dinner.", d: "I am leaving the chat right now before they make one without me.", w: "Guessing everyone thinks you are cringey from silence = Mind Reading.", n: "Silence is ambiguous; it is not evidence of rejection." },
+        { id: "m06", c: "mr", t: "Someone in biology glanced at my new jacket and looked away. They definitely think it looks awful.", r: "People glance around class all the time without judging; they might even like it.", d: "I am never wearing this jacket to school again.", w: "Deciding what someone thinks from a 1-second glance = Mind Reading.", n: "We do not have psychic powers to know what a classmate thought in half a second." },
+        { id: "m07", c: "mr", t: "My friend canceled weekend plans for family stuff. That is just an excuse because they do not like me.", r: "Family plans come up all the time. I can take their word for it and reschedule.", d: "I will stop inviting them anywhere since they clearly do not care.", w: "Assuming a hidden excuse without evidence = Mind Reading.", n: "Practice taking friends at their word unless there is clear evidence otherwise." },
+        { id: "m08", c: "mr", t: "My friend walked past with headphones on and did not say hi. They must be secretly annoyed with me.", r: "They had headphones on and were probably zoned out. I can text them later.", d: "They are definitely mad, so I will give them the cold shoulder all week.", w: "Assuming secret annoyance without asking = Mind Reading.", n: "Mind reading can create real drama if we react with the cold shoulder." },
+        { id: "m09", c: "mr", t: "My teacher looked tired when I asked a question. She definitely thinks I am not smart enough.", r: "She has been teaching all day and is probably just tired. Questions help me learn.", d: "I will never raise my hand again so she does not know I am confused.", w: "Assuming a tired look means she doubts you = Mind Reading.", n: "Separate someone's facial expression from their opinion of you." },
+        { id: "m10", c: "mr", t: "Someone from geometry unfollowed me. They must be talking bad about me to their whole group.", r: "People clean out their following list all the time; I do not know why they unfollowed.", d: "I should confront them tomorrow because they clearly hate me.", w: "Inventing a gossip story from an unfollow = Mind Reading.", n: "List three non-personal reasons someone unfollows an account." },
+        { id: "m11", c: "mr", t: "Everyone from 8th grade definitely still thinks about that awkward joke I told.", r: "Everyone is busy worrying about their own awkward moments, not mine from years ago.", d: "I need to replay that memory for an hour so it never happens again.", w: "Assuming everyone still remembers and judges you = Mind Reading.", n: "Can you remember an awkward joke a classmate told two years ago?" },
+        { id: "m12", c: "mr", t: "My friends started a game without me. They obviously think I am terrible and do not want me there.", r: "The lobby might have been full or they did not see me online. I can ask to join next.", d: "I am uninstalling the game tonight since nobody wants to play with me.", w: "Assuming rejection instead of checking = Mind Reading.", n: "A quick message beats hours of anxious guessing." },
+        { id: "m13", c: "mr", t: "Everyone in the weight room is staring at me and thinking I have no idea what I am doing.", r: "Most people at the gym are focused on their own sets and playlists, not grading me.", d: "I will never go to the gym until I am already super strong.", w: "Assuming everyone is silently judging you = Mind Reading.", n: "Self-consciousness makes neutral glances feel like harsh judgment." },
+        { id: "m14", c: "mr", t: "If I ask to sit with that group at lunch, they will secretly wish I had not come over.", r: "I cannot know what they think until I try; most people are welcoming.", d: "I will just skip lunch so I do not bother anyone.", w: "Predicting secret rejection before even trying = Mind Reading.", n: "Notice how mind reading can talk us out of making new friends." },
+        { id: "m15", c: "mr", t: "The drama teacher wrote a note while I sang. She was definitely writing that I am off-key.", r: "Directors take notes on everyone; it could easily be about casting fit or a strength.", d: "I will walk out of the audition so I do not embarrass myself more.", w: "Assuming private notes must be negative = Mind Reading.", n: "Practice tolerating uncertainty when we cannot see someone's thoughts." },
+
+        // --- ALL-OR-NOTHING (15) ---
+        { id: "a01", c: "aon", t: "I missed one workout today. My whole fitness routine is ruined, so I might as well quit.", r: "Missing one day does not erase my progress. I can pick it back up tomorrow.", d: "If I cannot do it 365 days straight, it does not count at all.", w: "One missed day = whole routine ruined is All-or-Nothing.", n: "Black-and-white thinking turns a tiny slip into giving up completely." },
+        { id: "a02", c: "aon", t: "I made one grammar mistake on page one of my essay. The whole paper is total garbage.", r: "One typo is a tiny part of my essay; my main ideas are still solid.", d: "My essay is actually a masterpiece with zero flaws.", w: "One mistake = total garbage is All-or-Nothing.", n: "Would you throw away a whole pizza because one crust was slightly burnt?" },
+        { id: "a03", c: "aon", t: "I did not get invited to that hangout on Friday. That means I have zero real friends.", r: "Feeling left out hurts, but missing one hangout does not erase my real friends.", d: "I do not need friends anyway; I am better off completely alone.", w: "One missed invite = zero real friends is All-or-Nothing.", n: "Watch for extreme words like zero, always, never, or total." },
+        { id: "a04", c: "aon", t: "I broke my 14-day study streak because I was sick. I am a complete failure at discipline.", r: "Fourteen days of studying still happened! Resting when sick is smart.", d: "I should have forced myself to study with a fever.", w: "Calling yourself a complete failure for one break = All-or-Nothing.", n: "14 out of 15 days is 93%—progress is not pass/fail." },
+        { id: "a05", c: "aon", t: "I got an 85% on the science test instead of 100%. I totally bombed it.", r: "85% is a solid B; I understood most of it and only need to review a few questions.", d: "Anything less than 100% is basically the same as a 0%.", w: "Calling an 85% totally bombed = All-or-Nothing.", n: "Explore perfectionism: where is the gray area between 100% and bombing?" },
+        { id: "a06", c: "aon", t: "I had one bad soccer practice today. I am terrible at this sport and should bench myself.", r: "Even pro athletes have off days. One rough practice does not erase my skills.", d: "I am actually the best player on the field every single day.", w: "One bad practice = terrible at this sport is All-or-Nothing.", n: "Compare today's rough practice against all the good ones you have had." },
+        { id: "a07", c: "aon", t: "One person left a rude comment on my video. My whole account is cringe and I should delete it.", r: "One rude comment stings, but lots of people liked it; I can block them and keep going.", d: "Everyone online is always 100% supportive if you are good enough.", w: "One rude comment = whole account is cringe is All-or-Nothing.", n: "Black-and-white thinking ignores all the positive or neutral responses." },
+        { id: "a08", c: "aon", t: "My hair looks weird in this group photo. Now the entire picture is completely ruined.", r: "My hair is not perfect in it, but we all look happy and it is a fun memory.", d: "I look totally flawless in every photo I have ever taken.", w: "One small flaw = completely ruined is All-or-Nothing.", n: "Zoom out to see the whole picture instead of one tiny detail." },
+        { id: "a09", c: "aon", t: "I felt awkward for ten minutes at the party. I am ALWAYS awkward and terrible with people.", r: "Everyone feels awkward sometimes. I still had a couple of good conversations.", d: "I am just never going to hang out with anyone again.", w: "Extreme words like ALWAYS and terrible = All-or-Nothing.", n: "Challenge always statements by finding one counter-example from the same night." },
+        { id: "a10", c: "aon", t: "My drawing did not turn out how I pictured it. I have zero talent and will never be good.", r: "Every artist makes pieces they do not love; that is how skills grow.", d: "I am throwing away all my sketchbooks tonight.", w: "Zero talent and never be good = All-or-Nothing.", n: "Skills live on a spectrum, not an on/off switch." },
+        { id: "a11", c: "aon", t: "I cannot deep-clean my entire bedroom tonight, so there is no point picking up anything.", r: "Even five minutes clearing my desk or laundry makes a real difference.", d: "I will stay up until 3 AM scrubbing the baseboards.", w: "Skipping a small step because you cannot do 100% = All-or-Nothing.", n: "Doing something halfway is still way better than not starting." },
+        { id: "a12", c: "aon", t: "I ate a bunch of chips after school. I blew my healthy eating plan, so I will eat junk all week.", r: "One snack does not ruin anything; I can enjoy it and still have a balanced dinner.", d: "I should never eat a single chip ever again.", w: "One snack = blew the whole week is All-or-Nothing.", n: "Balanced habits always have room for flexibility." },
+        { id: "a13", c: "aon", t: "I messed up one measure of my piano piece. Since it was not perfect, practice was a total waste.", r: "I nailed 90% of the piece and found the exact measure to practice tomorrow.", d: "I am never touching the piano again until I can play it flawlessly.", w: "Not perfect = total waste is All-or-Nothing.", n: "Finding the tricky spot is the whole purpose of practicing." },
+        { id: "a14", c: "aon", t: "I got stuck on two of the ten physics problems. I am completely hopeless at science.", r: "I solved eight out of ten! Getting stuck on two shows me what to ask in class.", d: "I should drop out of science and never take a STEM class again.", w: "Ignoring the 8 solved and saying hopeless = All-or-Nothing.", n: "Use numbers to break black-and-white thinking: 8/10 is 80%, not 0%." },
+        { id: "a15", c: "aon", t: "I accidentally interrupted my friend. I am a completely selfish, awful listener.", r: "I got excited and cut them off, so I can just say sorry and let them finish.", d: "I will stay silent for the rest of the hangout so I never interrupt.", w: "One slip = completely selfish, awful is All-or-Nothing.", n: "Separate a single fixable behavior from a permanent character label." },
+
+        // --- SHOULD STATEMENTS (7 — Advanced) ---
+        { id: "s01", c: "sh", t: "I should never feel anxious before a test. Feeling nervous means I am not prepared.", r: "It is normal to feel nervous before something that matters; nerves do not mean unprepared.", d: "I must eliminate all stress from my body before walking into class.", w: "Rigid rule 'I should never feel anxious' = Should Statements.", n: "Telling ourselves we shouldn't feel anxious usually makes us anxious about being anxious." },
+        { id: "s02", c: "sh", t: "I should always know the exact right thing to say so there is never an awkward pause.", r: "Nobody has a script for every chat. A brief pause is normal.", d: "I must memorize ten funny stories before every hangout.", w: "Perfectionist 'I should always know' = Should Statements.", n: "Try swapping 'I should' for 'It would be nice if' to lower the pressure." },
+        { id: "s03", c: "sh", t: "I should not need help with math. Needing tutoring means I am not smart.", r: "Everyone hits tough topics; asking for help is a smart way to learn faster.", d: "I will struggle alone until 2 AM so nobody knows I am stuck.", w: "Harsh 'I should not need help' rule = Should Statements.", n: "Even top students and athletes use coaches and tutors." },
+        { id: "s04", c: "sh", t: "I should look as put-together as influencers every single day, otherwise I am slacking.", r: "Social feeds are edited highlight reels. Low-energy days are completely normal.", d: "I must wake up at 5 AM every day so I can finally be perfect.", w: "Unrealistic 'I should look put-together every day' = Should Statements.", n: "Discuss how comparison creates impossible daily rules." },
+        { id: "s05", c: "sh", t: "I should always say yes when friends ask for favors, even when I am exhausted.", r: "Good friends understand when I need rest. Saying not tonight is okay.", d: "I must drop everything for everyone or nobody will like me.", w: "'I should always say yes' = Should Statements.", n: "Healthy boundaries help you show up better for friends." },
+        { id: "s06", c: "sh", t: "I should already know my exact career path by now. Something is wrong with me.", r: "Most teens and plenty of adults are still figuring it out. Exploring is normal.", d: "I must decide my entire life tonight before going to sleep.", w: "'I should already know my whole future' = Should Statements.", n: "Curiosity and experimenting are the actual job of adolescence." },
+        { id: "s07", c: "sh", t: "I should not feel stressed when other people have much bigger problems than me.", r: "My feelings are still valid even if others have different struggles.", d: "I will just bottle everything up and pretend I am fine.", w: "'I should not feel stressed' = Should Statements.", n: "Stress is not a competition; you are allowed to care for your own feelings." },
+
+        // --- EMOTIONAL REASONING (7 — Advanced) ---
+        { id: "e01", c: "er", t: "I feel like a total loser today, so I must actually be one.", r: "Feeling low is a temporary mood, not a fact about who I am.", d: "I will force myself to smile and pretend I am the happiest person alive!", w: "Treating a feeling ('I feel like a loser') as a fact = Emotional Reasoning.", n: "Key CBT mantra: feelings are real, but feelings are not always facts." },
+        { id: "e02", c: "er", t: "I feel super nervous about this party, which proves something bad is going to happen.", r: "Nervousness just means I am stepping into something new, not a warning of disaster.", d: "I will cancel right now because my gut is never wrong.", w: "Using nervousness as proof of danger = Emotional Reasoning.", n: "Distinguish between real danger and everyday social jitters." },
+        { id: "e03", c: "er", t: "I feel guilty for telling my friend I cannot hang out tonight, so I must be selfish.", r: "Guilt often shows up when setting a new boundary; it does not mean I am selfish.", d: "I will text them and say I will come over even though I am exhausted.", w: "'I feel guilty, so I must be selfish' = Emotional Reasoning.", n: "Guilt can appear when learning healthy boundaries, not because you did wrong." },
+        { id: "e04", c: "er", t: "I feel anxious walking into this chemistry test, which proves I am going to bomb it.", r: "Test nerves are just adrenaline; they do not erase all the studying I did.", d: "I will pretend I am not nervous at all and magically get 100%.", w: "Treating test anxiety as proof of failure = Emotional Reasoning.", n: "Ask: Have you ever felt nervous before a test and still done fine?" },
+        { id: "e05", c: "er", t: "I feel insecure after scrolling Instagram, so everyone else must have a better life than me.", r: "Feeling insecure after scrolling is common, but it does not prove others do not struggle.", d: "If I just stop having feelings about social media, I will never be sad.", w: "Using insecurity as proof others have better lives = Emotional Reasoning.", n: "The feeling says more about the algorithm than about your real life." },
+        { id: "e06", c: "er", t: "I feel like a burden tonight, so that means I actually am a burden to my family.", r: "Late-night exhaustion makes heavy feelings louder, but feeling like a burden does not make it true.", d: "I should just isolate myself so nobody has to deal with me.", w: "Treating a heavy late-night feeling as truth = Emotional Reasoning.", n: "Encourage checking in with a trusted adult or friend when heavy thoughts get loud." },
+        { id: "e07", c: "er", t: "I feel completely overwhelmed by homework, which means it is impossible to finish.", r: "Feeling overwhelmed means the pile looks big right now, not impossible. I can start with one step.", d: "I will close my laptop and ignore it until Monday.", w: "'I feel overwhelmed, so it is impossible' = Emotional Reasoning.", n: "Starting with just five minutes proves the task is not impossible." },
+
+        // --- PERSONALIZATION (7 — Advanced) ---
+        { id: "p01", c: "pe", t: "My friend is in a bad mood today; it must be something I did to upset them.", r: "They might be stressed about sleep, home, or a test; their mood is not automatically about me.", d: "I will apologize ten times just in case I ruined their day.", w: "Assuming someone's bad mood is your fault = Personalization.", n: "Other people have whole inner worlds that have nothing to do with us." },
+        { id: "p02", c: "pe", t: "Our group project got a B because Jake forgot his slides, so it is totally my fault.", r: "I did my section well. I am not responsible for someone else forgetting their part.", d: "I am never working with anyone again because people always fail me.", w: "Taking blame for a teammate's mistake = Personalization.", n: "Draw a pie chart of responsibility to see what is actually yours." },
+        { id: "p03", c: "pe", t: "My parents seemed stressed about bills at dinner. It is probably my fault for needing sneakers.", r: "Adult finances are complex and not caused by me needing basic shoes.", d: "I will never ask for anything again so they do not get stressed.", w: "Blaming yourself for adult financial stress = Personalization.", n: "Adult financial responsibilities belong to adults, not to teens." },
+        { id: "p04", c: "pe", t: "It poured rain during the beach trip I suggested. I totally ruined everyone's weekend.", r: "I cannot control the weather! We can still have fun hanging out indoors.", d: "I will never suggest a hangout idea ever again.", w: "Blaming yourself for the weather = Personalization.", n: "Classic personalization: taking responsibility for things no human can control." },
+        { id: "p05", c: "pe", t: "Our team lost by two points. Even though everyone missed shots, the loss is 100% on me.", r: "Sports are team games with dozens of plays; one person never decides the whole outcome.", d: "It was actually all the referee's fault; I played flawlessly.", w: "Putting an entire team's loss 100% on yourself = Personalization.", n: "Contrast healthy accountability with unfair self-blame." },
+        { id: "p06", c: "pe", t: "People left the hangout a little early. I must be a boring host and nobody had fun.", r: "People have curfews, homework, or early mornings; leaving early does not mean bored.", d: "I am never hosting anything at my house again.", w: "Taking curfews or early departures personally = Personalization.", n: "List three logistical reasons people leave a hangout early." },
+        { id: "p07", c: "pe", t: "Coach gave the whole team a tough lecture today. He was definitely aiming it just at me.", r: "A team-wide talk is for the whole group to sharpen up, not a secret attack on me.", d: "I will hide in the back so he does not notice me.", w: "Assuming a group message is aimed only at you = Personalization.", n: "Personalization puts us at the center of every negative event." },
+
+        // --- BALANCED THOUGHTS (14) ---
+        { id: "b01", c: "bal", t: "That presentation was a little bumpy, but I got through it and know what to tweak next time.", w: "Honest about bumps while staying grounded = Balanced Thought.", n: "Balanced thoughts are not fake positivity; they hold both reality and progress." },
+        { id: "b02", c: "bal", t: "They have not texted back yet; they are probably just busy with practice or homework.", w: "Leaving room for normal explanations = Balanced Thought.", n: "Opposite of Mind Reading: choosing the calmest, most likely explanation." },
+        { id: "b03", c: "bal", t: "I did not ace the quiz, which stings, but one grade does not define my whole semester.", w: "Acknowledging disappointment without spiraling = Balanced Thought.", n: "It is okay to feel bummed without catastrophizing." },
+        { id: "b04", c: "bal", t: "Scrolling is making me compare myself, so I will put my phone down and listen to music.", w: "Noticing a trigger and making a healthy choice = Balanced Thought.", n: "Self-awareness helps catch comparison loops early." },
+        { id: "b05", c: "bal", t: "I have a lot of homework tonight, so I will start with the easiest worksheet for 15 minutes.", w: "Breaking a big task into a realistic step = Balanced Thought.", n: "Starting small builds momentum better than waiting for motivation." },
+        { id: "b06", c: "bal", t: "I care about my friend, and I can let them know I am too tired to talk tonight.", w: "Kind, realistic boundary = Balanced Thought.", n: "You can care about someone AND honor your own energy." },
+        { id: "b07", c: "bal", t: "That text sounded short, so instead of guessing, I will just ask if everything is okay.", w: "Checking facts instead of Mind Reading = Balanced Thought.", n: "Direct, calm communication prevents most texting misunderstandings." },
+        { id: "b08", c: "bal", t: "My brain is racing at 2 AM, so I will do slow breathing and let tomorrow's worries wait.", w: "Grounding yourself instead of spiraling = Balanced Thought.", n: "Physical calming helps quiet racing late-night thoughts." },
+        { id: "b09", c: "bal", t: "I am nervous about tryouts tomorrow, so I will practice for 20 minutes and get good sleep.", w: "Accepting nerves + making a grounded plan = Balanced Thought.", n: "Channeling normal nerves into a simple plan is healthy coping." },
+        { id: "b10", c: "bal", t: "I am bummed I was not invited, so I will text another friend or do something fun myself.", w: "Healthy coping with disappointment = Balanced Thought.", n: "Validates the sting of FOMO without jumping to nobody likes me." },
+        { id: "b11", c: "bal", t: "Even if I do not fall asleep right away, resting quietly in the dark still helps my body.", w: "Realistic, pressure-free mindset = Balanced Thought.", n: "Removing the pressure to fall asleep often helps sleep come faster." },
+        { id: "b12", c: "bal", t: "I wish my post got more likes, and that stings a bit, but I posted it because I liked it.", w: "Grounded self-worth beyond likes = Balanced Thought.", n: "Notice the 'and/but' structure: holding two true things at once." },
+        { id: "b13", c: "bal", t: "I am stressing about my week, so I will write my tasks on paper and tackle one after breakfast.", w: "Practical, calm coping step = Balanced Thought.", n: "Getting worries out of your head and onto paper reduces overload." },
+        { id: "b14", c: "bal", t: "We did not see eye to eye today, and that is awkward, but we can talk once we cool off.", w: "Calm, repair-focused mindset = Balanced Thought.", n: "Taking a breather before talking things out is a strong relationship skill." }
+      ];
+
+      // =========================================================
+      // 4. DOM REFERENCES (100% VERIFIED)
+      // =========================================================
+      const el = {
+        startScreen: document.getElementById('startScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        resultsScreen: document.getElementById('resultsScreen'),
+        lockerModal: document.getElementById('lockerModal'),
+        calmWaveHost: document.getElementById('calmWaveHost'),
+        whyTipPill: document.getElementById('whyTipPill'),
+        whyTipText: document.getElementById('whyTipText'),
+
+        startHighScore: document.getElementById('startHighScore'),
+        startBestStreak: document.getElementById('startBestStreak'),
+        startLifetimeScore: document.getElementById('startLifetimeScore'),
+        deckCountBadge: document.getElementById('deckCountBadge'),
+        advancedToggleBtn: document.getElementById('advancedToggleBtn'),
+        advancedSwitch: document.getElementById('advancedSwitch'),
+        practiceToggleBtn: document.getElementById('practiceToggleBtn'),
+        practiceSwitch: document.getElementById('practiceSwitch'),
+        durationSection: document.getElementById('durationSection'),
+        startBtn: document.getElementById('startBtn'),
+        startBtnText: document.getElementById('startBtnText'),
+        openLockerBtn: document.getElementById('openLockerBtn'),
+
+        hudModeLabel: document.getElementById('hudModeLabel'),
+        flowBadge: document.getElementById('flowBadge'),
+        hudScore: document.getElementById('hudScore'),
+        hudStreak: document.getElementById('hudStreak'),
+        timerBox: document.getElementById('timerBox'),
+        hudTimer: document.getElementById('hudTimer'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        hapticToggleBtn: document.getElementById('hapticToggleBtn'),
+        quitBtn: document.getElementById('quitBtn'),
+
+        anxietyBarWrap: document.getElementById('anxietyBarWrap'),
+        anxietyPctText: document.getElementById('anxietyPctText'),
+        anxietyFill: document.getElementById('anxietyFill'),
+
+        thoughtCard: document.getElementById('thoughtCard'),
+        patienceWrap: document.getElementById('patienceWrap'),
+        patienceFill: document.getElementById('patienceFill'),
+        deckRemainingText: document.getElementById('deckRemainingText'),
+        cardText: document.getElementById('cardText'),
+        stampHost: document.getElementById('stampHost'),
+
+        sortControls: document.getElementById('sortControls'),
+        distortionGrid: document.getElementById('distortionGrid'),
+        approveBtn: document.getElementById('approveBtn'),
+
+        reframeControls: document.getElementById('reframeControls'),
+        reframeBtnA: document.getElementById('reframeBtnA'),
+        reframeBtnB: document.getElementById('reframeBtnB'),
+        reframeTextA: document.getElementById('reframeTextA'),
+        reframeTextB: document.getElementById('reframeTextB'),
+
+        practiceReviewPanel: document.getElementById('practiceReviewPanel'),
+        practiceOutcomeBadge: document.getElementById('practiceOutcomeBadge'),
+        practiceNoteText: document.getElementById('practiceNoteText'),
+        practiceNextBtn: document.getElementById('practiceNextBtn'),
+
+        resultIcon: document.getElementById('resultIcon'),
+        resultHeadline: document.getElementById('resultHeadline'),
+        resultSubtext: document.getElementById('resultSubtext'),
+        resultRankIcon: document.getElementById('resultRankIcon'),
+        resultRankTitle: document.getElementById('resultRankTitle'),
+        resScore: document.getElementById('resScore'),
+        resAccuracy: document.getElementById('resAccuracy'),
+        resStreak: document.getElementById('resStreak'),
+        highlightReel: document.getElementById('highlightReel'),
+        playAgainBtn: document.getElementById('playAgainBtn'),
+        backHomeBtn: document.getElementById('backHomeBtn'),
+
+        closeLockerBtn: document.getElementById('closeLockerBtn'),
+        stampInkList: document.getElementById('stampInkList'),
+        deskThemeList: document.getElementById('deskThemeList'),
+        lockerLifetime: document.getElementById('lockerLifetime')
+      };
+
+      // =========================================================
+      // 5. GAME STATE & PERSISTENT ANTI-REPEAT SHOE
+      // =========================================================
+      const state = {
+        advanced: false,
+        practice: false,
+        duration: 75,
+        timeLeft: 75,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        anxiety: 20,
+        totalActions: 0,
+        correctActions: 0,
+        phase: 'idle', // idle | sort | reframe | practice-review | transition | ended
+        shoe: [],
+        shoeKey: null,
+        card: null,
+        reframeChoices: [],
+        patienceMs: 9500,
+        patienceLeftMs: 9500,
+        lastTick: 0,
+        rafId: null,
+        tipTimeout: null,
+        history: []
+      };
+
+      function getActiveDistortions() {
+        return state.advanced ? DISTORTIONS : DISTORTIONS.filter(d => !d.adv);
+      }
+
+      function getActivePool() {
+        const allowed = new Set(['bal', ...getActiveDistortions().map(d => d.id)]);
+        return CARDS.filter(c => allowed.has(c.c));
+      }
+
+      function refillShoe(lastId) {
+        const arr = [...getActivePool()];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        if (lastId && arr.length > 1 && arr[arr.length - 1].id === lastId) {
+          [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
+        }
+        state.shoe = arr;
+        state.shoeKey = state.advanced ? 'adv' : 'core';
+      }
+
+      function drawCard() {
+        const key = state.advanced ? 'adv' : 'core';
+        if (state.shoeKey !== key || state.shoe.length === 0) {
+          refillShoe(state.card ? state.card.id : null);
+        }
+        return state.shoe.pop();
+      }
+
+      // =========================================================
+      // 6. UI HELPERS
+      // =========================================================
+      function refreshStartUI() {
+        el.startHighScore.textContent = profile.highScore.toLocaleString();
+        el.startBestStreak.textContent = profile.bestStreak;
+        el.startLifetimeScore.textContent = profile.lifetimeScore.toLocaleString();
+        el.deckCountBadge.textContent = `🃏 ${getActivePool().length} Cards Ready`;
+        el.soundToggleBtn.textContent = profile.soundOn ? '🔊' : '🔇';
+        el.hapticToggleBtn.textContent = profile.hapticsOn ? '📳' : '📴';
+      }
+
+      function showWhyTip(text) {
+        if (state.tipTimeout) clearTimeout(state.tipTimeout);
+        el.whyTipText.textContent = text;
+        el.whyTipPill.classList.remove('hidden');
+        state.tipTimeout = setTimeout(() => {
+          el.whyTipPill.classList.add('hidden');
+        }, 2800);
+      }
+
+      function triggerCalmWave() {
+        const ring = document.createElement('div');
+        ring.className = 'calm-wave-ring';
+        el.calmWaveHost.appendChild(ring);
+        setTimeout(() => ring.remove(), 950);
+        AudioFX.calmChord();
+        vibrate([25, 35, 45]);
+        if (!state.practice) {
+          state.anxiety = Math.max(0, state.anxiety - 12);
+        }
+      }
+
+      function showStamp(label) {
+        el.stampHost.innerHTML = `<div class="stamp-overlay">${label}</div>`;
+      }
+
+      function updateHUD() {
+        el.hudScore.textContent = state.score.toLocaleString();
+        el.hudStreak.textContent = state.streak;
+        el.hudTimer.textContent = `${Math.ceil(state.timeLeft)}s`;
+
+        const inFlow = state.streak >= 10;
+        el.flowBadge.classList.toggle('hidden', !inFlow);
+        el.thoughtCard.classList.toggle('flow-aura', inFlow);
+
+        if (!state.practice) {
+          const pct = Math.round(state.anxiety);
+          el.anxietyPctText.textContent = `${pct}%`;
+          el.anxietyFill.style.width = `${pct}%`;
+          el.anxietyBarWrap.classList.toggle('anxiety-danger', pct > 75);
+          AudioFX.updateTension(pct, state.phase !== 'idle' && state.phase !== 'ended');
+        }
+      }
+
+      function renderDistortionButtons() {
+        const list = getActiveDistortions();
+        el.distortionGrid.className = list.length > 3
+          ? 'grid grid-cols-2 sm:grid-cols-3 gap-2'
+          : 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+        el.distortionGrid.innerHTML = list.map((d, i) => `
+          <button type="button" data-dist="${d.id}" class="dist-btn arcade-btn p-3 rounded-2xl border-2 ${d.color} text-left flex items-center justify-between gap-2">
+            <div>
+              <div class="font-display font-bold text-xs sm:text-sm leading-tight">${d.label}</div>
+              <div class="text-[10px] opacity-75 mt-0.5">${d.short}</div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/75 text-[10px] font-extrabold shrink-0">${i + 1}</span>
+          </button>
+        `).join('');
+
+        el.distortionGrid.querySelectorAll('.dist-btn').forEach(btn => {
+          btn.addEventListener('click', () => handleSort(btn.dataset.dist));
+        });
+      }
+
+      // =========================================================
+      // 7. CORE GAMEPLAY LOOP
+      // =========================================================
+      function startGame() {
+        state.timeLeft = state.duration;
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.anxiety = 20;
+        state.totalActions = 0;
+        state.correctActions = 0;
+        state.history = [];
+        state.card = null;
+        state.phase = 'sort';
+
+        const key = state.advanced ? 'adv' : 'core';
+        if (state.shoeKey !== key || state.shoe.length === 0) refillShoe();
+
+        renderDistortionButtons();
+        el.hudModeLabel.textContent = `${state.advanced ? 'Advanced' : 'Core'} · ${getActivePool().length} Cards`;
+        el.timerBox.classList.toggle('hidden', state.practice);
+        el.anxietyBarWrap.classList.toggle('hidden', state.practice);
+        el.patienceWrap.classList.toggle('hidden', state.practice);
+
+        el.startScreen.classList.add('hidden');
+        el.resultsScreen.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+
+        spawnCard();
+        updateHUD();
+
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.lastTick = performance.now();
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function gameLoop(now) {
+        if (state.phase === 'ended' || state.phase === 'idle') return;
+        const dt = Math.min(100, now - state.lastTick);
+        state.lastTick = now;
+
+        if (!state.practice) {
+          state.timeLeft -= dt / 1000;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            endGame(true);
+            return;
+          }
+
+          if (state.phase === 'sort' || state.phase === 'reframe') {
+            state.anxiety = Math.min(100, state.anxiety + (dt / 1000) * 0.9);
+            if (state.anxiety >= 100) {
+              endGame(false);
+              return;
+            }
+          }
+
+          if (state.phase === 'sort') {
+            state.patienceLeftMs -= dt;
+            const pct = Math.max(0, (state.patienceLeftMs / state.patienceMs) * 100);
+            el.patienceFill.style.width = `${pct}%`;
+            if (state.patienceLeftMs <= 0) {
+              state.totalActions++;
+              handleMistake(state.card, `Timed out! ${state.card.w}`);
+            }
+          }
+          updateHUD();
+        }
+
+        state.rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function spawnCard() {
+        const c = drawCard();
+        state.card = c;
+        state.phase = 'sort';
+        state.patienceMs = Math.max(6200, 9600 - state.streak * 140);
+        state.patienceLeftMs = state.patienceMs;
+
+        el.stampHost.innerHTML = '';
+        el.cardText.textContent = `“${c.t}”`;
+        el.deckRemainingText.textContent = `Deck: ${state.shoe.length} left`;
+        el.patienceFill.style.width = '100%';
+
+        el.thoughtCard.style.transform = '';
+        el.thoughtCard.classList.remove('card-enter', 'card-shake');
+        void el.thoughtCard.offsetWidth;
+        el.thoughtCard.classList.add('card-enter');
+
+        el.sortControls.classList.remove('hidden');
+        el.reframeControls.classList.add('hidden');
+        el.practiceReviewPanel.classList.add('hidden');
+      }
+
+      function awardPoints(base) {
+        const mult = state.streak >= 10 ? 3 : (state.streak >= 5 ? 2 : 1);
+        const advBonus = state.advanced ? 1.5 : 1;
+        state.score += Math.round(base * mult * advBonus);
+      }
+
+      function incrementStreak() {
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        if (state.streak > 0 && state.streak % 5 === 0) {
+          triggerCalmWave();
+        }
+      }
+
+      function handleSort(choiceId) {
+        if (state.phase !== 'sort' || !state.card) return;
+        const c = state.card;
+        state.totalActions++;
+
+        if (choiceId === c.c) {
+          state.correctActions++;
+          if (c.c === 'bal') {
+            AudioFX.chime();
+            vibrate(25);
+            showStamp('APPROVED ✓');
+            incrementStreak();
+            awardPoints(90);
+            if (!state.practice) state.anxiety = Math.max(0, state.anxiety - 5);
+            state.history.push({ card: c, ok: true });
+            updateHUD();
+            if (state.practice) {
+              showPracticeReview(c, true);
+            } else {
+              state.phase = 'transition';
+              setTimeout(() => { if (state.phase === 'transition') spawnCard(); }, 340);
+            }
+          } else {
+            AudioFX.stamp();
+            vibrate(35);
+            const meta = DISTORTIONS.find(d => d.id === c.c);
+            showStamp(meta ? meta.label : 'BOUNCED');
+            openReframeStep(c);
+          }
+        } else {
+          handleMistake(c, c.w);
+        }
+      }
+
+      function openReframeStep(c) {
+        state.phase = 'reframe';
+        el.sortControls.classList.add('hidden');
+        el.reframeControls.classList.remove('hidden');
+
+        const swap = Math.random() < 0.5;
+        state.reframeChoices = swap
+          ? [{ text: c.r, ok: true }, { text: c.d, ok: false }]
+          : [{ text: c.d, ok: false }, { text: c.r, ok: true }];
+
+        el.reframeTextA.textContent = state.reframeChoices[0].text;
+        el.reframeTextB.textContent = state.reframeChoices[1].text;
+      }
+
+      function handleReframe(idx) {
+        if (state.phase !== 'reframe' || !state.card) return;
+        const c = state.card;
+        const picked = state.reframeChoices[idx];
+        state.totalActions++;
+
+        if (picked && picked.ok) {
+          state.correctActions++;
+          AudioFX.chime();
+          vibrate(25);
+          incrementStreak();
+          awardPoints(120);
+          if (!state.practice) state.anxiety = Math.max(0, state.anxiety - 7);
+          state.history.push({ card: c, ok: true });
+          updateHUD();
+          if (state.practice) {
+            showPracticeReview(c, true);
+          } else {
+            state.phase = 'transition';
+            setTimeout(() => { if (state.phase === 'transition') spawnCard(); }, 260);
+          }
+        } else {
+          handleMistake(c, `Watch out for toxic positivity or extremes! ${c.w}`);
+        }
+      }
+
+      function handleMistake(c, tip) {
+        AudioFX.buzz();
+        vibrate([45, 35, 45]);
+        state.streak = 0;
+        if (!state.practice) {
+          state.anxiety = Math.min(100, state.anxiety + 14);
+        }
+        state.history.push({ card: c, ok: false });
+        showWhyTip(tip);
+
+        el.thoughtCard.classList.remove('card-shake');
+        void el.thoughtCard.offsetWidth;
+        el.thoughtCard.classList.add('card-shake');
+        updateHUD();
+
+        if (!state.practice && state.anxiety >= 100) {
+          endGame(false);
+          return;
+        }
+
+        if (state.practice) {
+          showPracticeReview(c, false);
+        } else {
+          state.phase = 'transition';
+          setTimeout(() => { if (state.phase === 'transition') spawnCard(); }, 460);
+        }
+      }
+
+      function showPracticeReview(c, wasOk) {
+        state.phase = 'practice-review';
+        el.sortControls.classList.add('hidden');
+        el.reframeControls.classList.add('hidden');
+        el.practiceReviewPanel.classList.remove('hidden');
+        el.practiceOutcomeBadge.textContent = wasOk ? 'Nice Catch ✓' : 'Let’s Review';
+        const reframePart = c.r ? ` Realistic Reframe: “${c.r}”` : '';
+        el.practiceNoteText.textContent = `${c.n}${reframePart}`;
+      }
+
+      function endGame(survived) {
+        state.phase = 'ended';
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        AudioFX.stopTension(false);
+
+        const acc = state.totalActions > 0 ? Math.round((state.correctActions / state.totalActions) * 100) : 0;
+        const rank = getRank(state.score);
+
+        if (!state.practice) {
+          profile.lifetimeScore += state.score;
+          if (state.score > profile.highScore) profile.highScore = state.score;
+          if (state.bestStreak > profile.bestStreak) profile.bestStreak = state.bestStreak;
+          saveProfile();
+        }
+
+        el.resultIcon.textContent = state.practice ? '🩺' : (survived ? '🎉' : '😮‍💨');
+        el.resultHeadline.textContent = state.practice ? 'Practice Complete' : (survived ? 'Shift Complete!' : 'Anxiety Maxed Out');
+        el.resultSubtext.textContent = state.practice
+          ? 'Great CBT reflection session.'
+          : (survived ? 'You kept the thought feed grounded!' : 'Take a breath and try another shift.');
+        el.resultRankIcon.textContent = rank.icon;
+        el.resultRankTitle.textContent = rank.title;
+        el.resScore.textContent = state.score.toLocaleString();
+        el.resAccuracy.textContent = `${acc}%`;
+        el.resStreak.textContent = state.bestStreak;
+
+        const items = state.history.slice(-8).reverse();
+        el.highlightReel.innerHTML = items.length === 0
+          ? `<div class="text-xs text-slate-400 text-center py-4">No thoughts reviewed this shift.</div>`
+          : items.map(({ card, ok }) => {
+              const label = card.c === 'bal' ? 'Balanced' : (DISTORTIONS.find(d => d.id === card.c)?.label || card.c);
+              const pill = ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+              const extra = card.r
+                ? `<div class="text-[11px] text-emerald-800 bg-emerald-50 rounded-lg p-2 mt-1.5"><strong>Reframe:</strong> “${card.r}”</div>`
+                : `<div class="text-[11px] text-slate-600 mt-1">${card.w}</div>`;
+              return `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-extrabold text-[#5272AC]">${label}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pill}">${ok ? 'Caught ✓' : 'Missed'}</span>
+                  </div>
+                  <div class="text-xs text-slate-700 italic">“${card.t}”</div>
+                  ${extra}
+                </div>
+              `;
+            }).join('');
+
+        el.gameScreen.classList.add('hidden');
+        el.resultsScreen.classList.remove('hidden');
+        refreshStartUI();
+      }
+
+      // =========================================================
+      // 8. LOCKER MODAL
+      // =========================================================
+      function renderLocker() {
+        el.lockerLifetime.textContent = profile.lifetimeScore.toLocaleString();
+
+        el.stampInkList.innerHTML = STAMP_INKS.map(ink => {
+          const unlocked = profile.lifetimeScore >= ink.req;
+          const active = profile.stampId === ink.id;
+          return `
+            <button type="button" data-ink="${ink.id}" ${unlocked ? '' : 'disabled'} class="p-2.5 rounded-xl border-2 text-left flex items-center gap-2.5 ${active ? 'border-[#5272AC] bg-blue-50/60' : 'border-slate-200 bg-slate-50'} ${unlocked ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}">
+              <span class="w-5 h-5 rounded-full shrink-0" style="background:${ink.color}"></span>
+              <div class="leading-tight">
+                <div class="text-xs font-bold text-slate-800">${ink.name}</div>
+                <div class="text-[10px] text-slate-500">${unlocked ? (active ? 'Equipped' : 'Tap to equip') : `${ink.req} pts`}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        el.deskThemeList.innerHTML = DESK_THEMES.map(th => {
+          const unlocked = profile.lifetimeScore >= th.req;
+          const active = profile.themeId === th.id;
+          return `
+            <button type="button" data-theme="${th.id}" ${unlocked ? '' : 'disabled'} class="p-2.5 rounded-xl border-2 text-left flex items-center gap-2.5 ${active ? 'border-[#5272AC] bg-blue-50/60' : 'border-slate-200 bg-slate-50'} ${unlocked ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}">
+              <span class="w-5 h-5 rounded-full border border-slate-300 shrink-0" style="background:${th.bg}"></span>
+              <div class="leading-tight">
+                <div class="text-xs font-bold text-slate-800">${th.name}</div>
+                <div class="text-[10px] text-slate-500">${unlocked ? (active ? 'Equipped' : 'Tap to equip') : `${th.req} pts`}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        el.stampInkList.querySelectorAll('button[data-ink]').forEach(b => {
+          b.addEventListener('click', () => {
+            profile.stampId = b.dataset.ink;
+            saveProfile();
+            applyCosmetics();
+            renderLocker();
+          });
+        });
+        el.deskThemeList.querySelectorAll('button[data-theme]').forEach(b => {
+          b.addEventListener('click', () => {
+            profile.themeId = b.dataset.theme;
+            saveProfile();
+            applyCosmetics();
+            renderLocker();
+          });
+        });
+      }
+
+      // =========================================================
+      // 9. EVENT LISTENERS (BUTTONS, SWIPE & KEYBOARD)
+      // =========================================================
+      el.advancedToggleBtn.addEventListener('click', () => {
+        state.advanced = !state.advanced;
+        el.advancedSwitch.classList.toggle('switch-on', state.advanced);
+        el.advancedSwitch.classList.toggle('bg-[#5272AC]', state.advanced);
+        el.advancedSwitch.classList.toggle('bg-slate-300', !state.advanced);
+        refreshStartUI();
+      });
+
+      el.practiceToggleBtn.addEventListener('click', () => {
+        state.practice = !state.practice;
+        el.practiceSwitch.classList.toggle('switch-on', state.practice);
+        el.practiceSwitch.classList.toggle('bg-[#75BD91]', state.practice);
+        el.practiceSwitch.classList.toggle('bg-slate-300', !state.practice);
+        el.durationSection.classList.toggle('hidden', state.practice);
+        el.startBtnText.textContent = state.practice ? 'Start Practice Session →' : 'Start Shift →';
+      });
+
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.duration = parseInt(btn.dataset.seconds, 10);
+          document.querySelectorAll('.dur-btn').forEach(b => {
+            b.className = 'dur-btn arcade-btn py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm';
+          });
+          btn.className = 'dur-btn arcade-btn py-2.5 rounded-xl border-2 border-[#5272AC] bg-blue-50/80 text-[#3c5788] font-bold text-xs sm:text-sm';
+        });
+      });
+
+      el.startBtn.addEventListener('click', startGame);
+      el.playAgainBtn.addEventListener('click', startGame);
+      el.backHomeBtn.addEventListener('click', () => {
+        el.resultsScreen.classList.add('hidden');
+        el.startScreen.classList.remove('hidden');
+        refreshStartUI();
+      });
+      el.quitBtn.addEventListener('click', () => endGame(true));
+
+      el.approveBtn.addEventListener('click', () => handleSort('bal'));
+      el.reframeBtnA.addEventListener('click', () => handleReframe(0));
+      el.reframeBtnB.addEventListener('click', () => handleReframe(1));
+      el.practiceNextBtn.addEventListener('click', () => {
+        if (state.phase === 'practice-review') spawnCard();
+      });
+
+      el.soundToggleBtn.addEventListener('click', () => {
+        profile.soundOn = !profile.soundOn;
+        if (!profile.soundOn) AudioFX.stopTension(false);
+        saveProfile();
+        refreshStartUI();
+      });
+
+      el.hapticToggleBtn.addEventListener('click', () => {
+        profile.hapticsOn = !profile.hapticsOn;
+        saveProfile();
+        refreshStartUI();
+      });
+
+      el.openLockerBtn.addEventListener('click', () => {
+        renderLocker();
+        el.lockerModal.classList.remove('hidden');
+      });
+      el.closeLockerBtn.addEventListener('click', () => el.lockerModal.classList.add('hidden'));
+
+      // Swipe-Right Gesture on Card (Touch & Mouse)
+      let dragStartX = null;
+      let dragDx = 0;
+
+      function onDragStart(x) {
+        if (state.phase !== 'sort') return;
+        dragStartX = x;
+        dragDx = 0;
+      }
+      function onDragMove(x) {
+        if (dragStartX === null || state.phase !== 'sort') return;
+        dragDx = x - dragStartX;
+        if (dragDx > 0) {
+          el.thoughtCard.style.transform = `translateX(${Math.min(dragDx, 130)}px) rotate(${Math.min(dragDx * 0.05, 7)}deg)`;
+        }
+      }
+      function onDragEnd() {
+        if (dragStartX === null) return;
+        if (dragDx > 75 && state.phase === 'sort') {
+          el.thoughtCard.style.transform = '';
+          handleSort('bal');
+        } else {
+          el.thoughtCard.style.transform = '';
+        }
+        dragStartX = null;
+        dragDx = 0;
+      }
+
+      el.thoughtCard.addEventListener('mousedown', e => onDragStart(e.clientX));
+      window.addEventListener('mousemove', e => onDragMove(e.clientX));
+      window.addEventListener('mouseup', onDragEnd);
+      el.thoughtCard.addEventListener('touchstart', e => onDragStart(e.touches[0].clientX), { passive: true });
+      el.thoughtCard.addEventListener('touchmove', e => onDragMove(e.touches[0].clientX), { passive: true });
+      el.thoughtCard.addEventListener('touchend', onDragEnd);
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', e => {
+        if (state.phase === 'sort') {
+          const list = getActiveDistortions();
+          const num = parseInt(e.key, 10);
+          if (num >= 1 && num <= list.length) {
+            handleSort(list[num - 1].id);
+          } else if (e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            handleSort('bal');
+          }
+        } else if (state.phase === 'reframe') {
+          if (e.key.toLowerCase() === 'a') handleReframe(0);
+          if (e.key.toLowerCase() === 'b') handleReframe(1);
+        } else if (state.phase === 'practice-review') {
+          if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') {
+            e.preventDefault();
+            spawnCard();
+          }
+        }
+      });
+
+      // Initialize
+      applyCosmetics();
+      refreshStartUI();
+    });
+  </script>
+</body>
+</html>
