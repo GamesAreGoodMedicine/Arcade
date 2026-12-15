@@ -665,4 +665,1130 @@
       const PEG_RADIUS = 9;
       const PEG_COOLDOWN_MS = 72;
       const MAX_POLYPHONY = 16;
-// ... existing code ... -->
+
+      // D Major Pentatonic across ~2.5 octaves (low -> high)
+      const PENTATONIC_FREQS = [
+        293.66, // D4
+        329.63, // E4
+        369.99, // F#4
+        440.00, // A4
+        493.88, // B4
+        587.33, // D5
+        659.25, // E5
+        739.99, // F#5
+        880.00, // A5
+        987.77, // B5
+        1174.66, // D6
+        1318.51, // E6
+        1479.98  // F#6
+      ];
+
+      // Curated luminous hues for random-colored Chime Pegs
+      const PEG_COLORS = [
+        { hex: '#7dd3fc', rgb: '125, 211, 252' }, // Electric Sky
+        { hex: '#6ee7b7', rgb: '110, 231, 183' }, // Mint Aura
+        { hex: '#fde68a', rgb: '253, 230, 138' }, // Champagne Gold
+        { hex: '#c4b5fd', rgb: '196, 181, 253' }, // Soft Amethyst
+        { hex: '#f9a8d4', rgb: '249, 168, 212' }, // Rose Quartz
+        { hex: '#5eead4', rgb: '94, 234, 212'  }, // Bioluminescent Teal
+        { hex: '#fdba74', rgb: '253, 186, 116' }, // Warm Peach
+        { hex: '#93c5fd', rgb: '147, 197, 253' }  // Sapphire Glow
+      ];
+
+      // Material sprite palettes
+      const PALETTES = {
+        stardust: [
+          '255, 244, 206', // Warm Champagne
+          '255, 224, 145', // Starlight Gold
+          '196, 238, 255', // Celestial Cyan
+          '232, 224, 255'  // Moonlit Lavender
+        ],
+        embers: [
+          '255, 245, 214', // White-Gold Core
+          '255, 178, 72',  // Glowing Amber
+          '255, 108, 52',  // Fiery Tangerine
+          '214, 48, 49'    // Deep Crimson
+        ],
+        liquid: [
+          '0, 245, 212',   // Electric Cyan
+          '72, 198, 255',  // Luminous Azure
+          '167, 139, 250', // Bioluminescent Violet
+          '244, 114, 182'  // Neon Magenta
+        ],
+        mist: [
+          '168, 216, 234',
+          '186, 230, 214',
+          '203, 213, 225'
+        ]
+      };
+
+      /* ========================================================================
+         2. DOM References & Application State
+         ======================================================================== */
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const brandBadge = document.getElementById('brand-badge');
+      const btnHelp = document.getElementById('btn-help');
+      const splashOverlay = document.getElementById('splash-overlay');
+      const btnBegin = document.getElementById('btn-begin');
+      const btnClearPegs = document.getElementById('btn-clear-pegs');
+      const btnPegMode = document.getElementById('btn-peg-mode');
+      const btnAudio = document.getElementById('btn-audio');
+      const iconAudioOn = document.getElementById('icon-audio-on');
+      const iconAudioOff = document.getElementById('icon-audio-off');
+      const labelAudio = document.getElementById('label-audio');
+      const btnClear = document.getElementById('btn-clear');
+      const materialBtns = document.querySelectorAll('[data-material]');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      let currentMaterial = 'stardust';
+      let isPegMode = false;
+      let isSplashVisible = true;
+      let hasBegunOnce = false;
+
+      // Simulation pools
+      const particles = [];
+      const sparks = [];
+      const ripples = [];
+      const pegs = [];
+      let nextPegColorIdx = Math.floor(Math.random() * PEG_COLORS.length);
+
+      // Multi-touch pointer tracking
+      const activePointers = new Map();
+      let draggingPeg = null;
+      let draggingPegPointerId = null;
+      let dragOffsetX = 0;
+      let dragOffsetY = 0;
+      let lastTapTime = 0;
+      let lastTapPeg = null;
+
+      /* ========================================================================
+         3. Pre-Rendered Offscreen HDR Glow Sprites (Zero shadowBlur)
+         ======================================================================== */
+      function createGlowSprite(rgb, size, coreBoost = 1) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const half = size / 2;
+
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0.0, `rgba(255, 255, 255, ${Math.min(1, 0.96 * coreBoost)})`);
+        grad.addColorStop(0.16, `rgba(${rgb}, ${Math.min(1, 0.92 * coreBoost)})`);
+        grad.addColorStop(0.42, `rgba(${rgb}, 0.36)`);
+        grad.addColorStop(0.72, `rgba(${rgb}, 0.09)`);
+        grad.addColorStop(1.0, `rgba(${rgb}, 0)`);
+
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+        return off;
+      }
+
+      function createStarGlintSprite(size) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const half = size / 2;
+
+        // Horizontal diffraction spike
+        const hGrad = octx.createLinearGradient(0, half, size, half);
+        hGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        hGrad.addColorStop(0.42, 'rgba(255,250,235,0.45)');
+        hGrad.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+        hGrad.addColorStop(0.58, 'rgba(255,250,235,0.45)');
+        hGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        octx.fillStyle = hGrad;
+        octx.fillRect(0, half - 1.2, size, 2.4);
+
+        // Vertical diffraction spike
+        const vGrad = octx.createLinearGradient(half, 0, half, size);
+        vGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        vGrad.addColorStop(0.42, 'rgba(255,250,235,0.45)');
+        vGrad.addColorStop(0.5, 'rgba(255,255,255,0.95)');
+        vGrad.addColorStop(0.58, 'rgba(255,250,235,0.45)');
+        vGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        octx.fillStyle = vGrad;
+        octx.fillRect(half - 1.2, 0, 2.4, size);
+
+        return off;
+      }
+
+      const SPRITES = {
+        stardust: PALETTES.stardust.map(rgb => createGlowSprite(rgb, 128, 1.0)),
+        embers: PALETTES.embers.map(rgb => createGlowSprite(rgb, 128, 1.05)),
+        liquid: PALETTES.liquid.map(rgb => createGlowSprite(rgb, 128, 1.0)),
+        mist: PALETTES.mist.map(rgb => createGlowSprite(rgb, 128, 0.55)),
+        pegAuras: PEG_COLORS.map(c => createGlowSprite(c.rgb, 128, 0.72)),
+        spark: createGlowSprite('255, 250, 235', 64, 1.0),
+        glint: createStarGlintSprite(96),
+        pointer: createGlowSprite('165, 243, 252', 128, 0.45)
+      };
+
+      /* ========================================================================
+         4. Pure Web Audio API Pentatonic Reverb Synthesizer
+         ======================================================================== */
+      class ChimeSynth {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.reverbNode = null;
+          this.isMuted = false;
+          this.activeVoices = 0;
+        }
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return;
+          }
+
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+
+            this.ctx = new AudioCtx();
+
+            // Dynamics compressor + master ceiling to prevent harsh clipping
+            const compressor = this.ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-22, this.ctx.currentTime);
+            compressor.knee.setValueAtTime(24, this.ctx.currentTime);
+            compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+            compressor.attack.setValueAtTime(0.006, this.ctx.currentTime);
+            compressor.release.setValueAtTime(0.22, this.ctx.currentTime);
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.48, this.ctx.currentTime);
+
+            // Procedurally generated lush stereo convolution reverb
+            this.reverbNode = this.ctx.createConvolver();
+            this.reverbNode.buffer = this.createImpulseResponse(2.7, 2.8);
+
+            const wetGain = this.ctx.createGain();
+            wetGain.gain.setValueAtTime(0.62, this.ctx.currentTime);
+
+            const dryGain = this.ctx.createGain();
+            dryGain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+
+            this.inputBus = this.ctx.createGain();
+            this.inputBus.connect(dryGain);
+            this.inputBus.connect(this.reverbNode);
+            this.reverbNode.connect(wetGain);
+
+            dryGain.connect(compressor);
+            wetGain.connect(compressor);
+            compressor.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+          } catch (err) {
+            // Fail gracefully if Web Audio is restricted
+          }
+        }
+
+        createImpulseResponse(durationSec, decay) {
+          const rate = this.ctx.sampleRate;
+          const length = Math.floor(rate * durationSec);
+          const buffer = this.ctx.createBuffer(2, length, rate);
+
+          for (let ch = 0; ch < 2; ch++) {
+            const data = buffer.getChannelData(ch);
+            let lastOut = 0;
+            for (let i = 0; i < length; i++) {
+              const t = i / length;
+              const env = Math.pow(1 - t, decay);
+              // Softly low-pass filtered noise for warm ambient tail
+              const white = Math.random() * 2 - 1;
+              lastOut = lastOut * 0.72 + white * 0.28;
+              data[i] = lastOut * env * 0.6;
+            }
+          }
+          return buffer;
+        }
+
+        setMuted(muted) {
+          this.isMuted = muted;
+          if (this.masterGain && this.ctx) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.48, now, 0.04);
+          }
+        }
+
+        getNoteIndexForY(y) {
+          const norm = 1 - Math.max(0, Math.min(1, y / Math.max(1, height)));
+          return Math.min(
+            PENTATONIC_FREQS.length - 1,
+            Math.max(0, Math.floor(norm * PENTATONIC_FREQS.length))
+          );
+        }
+
+        playChime(y, x = width * 0.5, velocity = 0.65) {
+          if (this.isMuted) return;
+          if (!this.ctx) this.init();
+          if (!this.ctx || this.ctx.state !== 'running') return;
+          if (this.activeVoices >= MAX_POLYPHONY) return;
+
+          const now = this.ctx.currentTime;
+          const idx = this.getNoteIndexForY(y);
+          const freq = PENTATONIC_FREQS[idx];
+          const clampedVel = Math.max(0.18, Math.min(1, velocity));
+          const peakGain = 0.13 * clampedVel;
+          const duration = 1.45 + (1 - idx / PENTATONIC_FREQS.length) * 0.65;
+
+          this.activeVoices++;
+
+          // Fundamental pure sine
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+
+          // Soft octave harmonic shimmer
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          // Delicate glass-harp overtone
+          const osc3 = this.ctx.createOscillator();
+          osc3.type = 'sine';
+          osc3.frequency.setValueAtTime(freq * 3, now);
+
+          const gain1 = this.ctx.createGain();
+          gain1.gain.setValueAtTime(0.0001, now);
+          gain1.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+          gain1.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          const gain2 = this.ctx.createGain();
+          gain2.gain.setValueAtTime(0.0001, now);
+          gain2.gain.linearRampToValueAtTime(peakGain * 0.22, now + 0.012);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+
+          const gain3 = this.ctx.createGain();
+          gain3.gain.setValueAtTime(0.0001, now);
+          gain3.gain.linearRampToValueAtTime(peakGain * 0.06, now + 0.01);
+          gain3.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.28);
+
+          // Spatial stereo panning based on X position
+          let voiceOut = this.inputBus;
+          if (typeof this.ctx.createStereoPanner === 'function') {
+            const panner = this.ctx.createStereoPanner();
+            const pan = Math.max(-0.75, Math.min(0.75, (x / Math.max(1, width)) * 2 - 1));
+            panner.pan.setValueAtTime(pan, now);
+            panner.connect(this.inputBus);
+            voiceOut = panner;
+          }
+
+          osc1.connect(gain1);
+          osc2.connect(gain2);
+          osc3.connect(gain3);
+          gain1.connect(voiceOut);
+          gain2.connect(voiceOut);
+          gain3.connect(voiceOut);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc3.start(now);
+
+          const stopTime = now + duration + 0.05;
+          osc1.stop(stopTime);
+          osc2.stop(stopTime);
+          osc3.stop(stopTime);
+
+          osc1.onended = () => {
+            this.activeVoices = Math.max(0, this.activeVoices - 1);
+            try {
+              osc1.disconnect();
+              osc2.disconnect();
+              osc3.disconnect();
+              gain1.disconnect();
+              gain2.disconnect();
+              gain3.disconnect();
+              if (voiceOut !== this.inputBus) voiceOut.disconnect();
+            } catch (e) {}
+          };
+        }
+
+        playWelcomeChord() {
+          if (this.isMuted) return;
+          this.init();
+          if (!this.ctx) return;
+          // Gentle ascending arpeggio on launch
+          const ys = [height * 0.62, height * 0.48, height * 0.34];
+          ys.forEach((yPos, i) => {
+            setTimeout(() => {
+              this.playChime(yPos, width * (0.35 + i * 0.15), 0.45);
+            }, i * 110);
+          });
+        }
+      }
+
+      const synth = new ChimeSynth();
+
+      /* ========================================================================
+         5. Canvas Sizing & Resize Handling
+         ======================================================================== */
+      function resizeCanvas() {
+        const prevW = width || window.innerWidth;
+        const prevH = height || window.innerHeight;
+
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        maxParticles = width < 768 ? 1150 : 1850;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Keep existing pegs proportionally positioned on orientation/window change
+        if (pegs.length > 0 && prevW > 0 && prevH > 0) {
+          const scaleX = width / prevW;
+          const scaleY = height / prevH;
+          for (let i = 0; i < pegs.length; i++) {
+            pegs[i].x = Math.max(24, Math.min(width - 24, pegs[i].x * scaleX));
+            pegs[i].y = Math.max(24, Math.min(height - 96, pegs[i].y * scaleY));
+          }
+        }
+
+        ctx.fillStyle = '#06070b';
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      /* ========================================================================
+         6. Particle, Spark & Peg Spawners
+         ======================================================================== */
+      function spawnParticle(x, y, vx, vy, material) {
+        // Recycle oldest particle if at capacity
+        let p;
+        if (particles.length >= maxParticles) {
+          p = particles.shift();
+        } else {
+          p = {};
+        }
+
+        p.x = x;
+        p.y = y;
+        p.material = material;
+        p.mist = false;
+        p.age = 0;
+        p.phase = Math.random() * Math.PI * 2;
+
+        if (material === 'stardust') {
+          p.vx = vx + (Math.random() - 0.5) * 1.4;
+          p.vy = vy + (Math.random() - 0.5) * 1.1;
+          p.radius = 5 + Math.random() * 6.5;
+          p.life = 220 + Math.random() * 170;
+          p.spriteIdx = Math.floor(Math.random() * SPRITES.stardust.length);
+          p.twinkle = Math.random() < 0.24;
+          p.alpha = 0.88;
+        } else if (material === 'embers') {
+          p.vx = vx * 0.65 + (Math.random() - 0.5) * 1.6;
+          p.vy = vy * 0.45 - (0.6 + Math.random() * 1.6);
+          p.radius = 6 + Math.random() * 7.5;
+          p.life = 150 + Math.random() * 120;
+          p.spriteIdx = 0; // Starts white-gold, shifts through amber -> crimson
+          p.twinkle = false;
+          p.alpha = 0.94;
+        } else {
+          // Liquid Light
+          p.vx = vx * 0.8 + (Math.random() - 0.5) * 1.1;
+          p.vy = vy * 0.8 + Math.random() * 0.9;
+          p.radius = 7 + Math.random() * 6.5;
+          p.life = 240 + Math.random() * 160;
+          p.spriteIdx = Math.floor(Math.random() * SPRITES.liquid.length);
+          p.twinkle = false;
+          p.alpha = 0.92;
+        }
+
+        particles.push(p);
+      }
+
+      function emitStreamForPointer(ptr) {
+        const dx = ptr.x - ptr.prevX;
+        const dy = ptr.y - ptr.prevY;
+        const dist = Math.hypot(dx, dy);
+
+        const baseCount = currentMaterial === 'liquid' ? 4 : 3;
+        const steps = Math.min(8, Math.max(baseCount, Math.ceil(dist / 10)));
+        const inheritVx = Math.max(-7, Math.min(7, ptr.vx * 0.26));
+        const inheritVy = Math.max(-7, Math.min(7, ptr.vy * 0.26));
+
+        for (let i = 0; i < steps; i++) {
+          const t = steps > 1 ? i / (steps - 1) : 1;
+          const px = ptr.prevX + dx * t + (Math.random() - 0.5) * 7;
+          const py = ptr.prevY + dy * t + (Math.random() - 0.5) * 7;
+          spawnParticle(px, py, inheritVx, inheritVy, currentMaterial);
+        }
+
+        ptr.prevX = ptr.x;
+        ptr.prevY = ptr.y;
+      }
+
+      function spawnImpactSparks(x, y, nx, ny, count = 4) {
+        if (sparks.length > 180) return;
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 1.4;
+          const speed = 1.4 + Math.random() * 2.6;
+          sparks.push({
+            x: x + nx * (PEG_RADIUS + 1),
+            y: y + ny * (PEG_RADIUS + 1),
+            vx: nx * speed + Math.cos(spread) * (Math.random() - 0.5) * 1.8,
+            vy: ny * speed + Math.sin(spread) * (Math.random() - 0.5) * 1.8,
+            size: 4 + Math.random() * 4.5,
+            life: 16 + Math.random() * 14,
+            age: 0
+          });
+        }
+      }
+
+      function addPeg(x, y) {
+        const clampedX = Math.max(24, Math.min(width - 24, x));
+        const clampedY = Math.max(24, Math.min(height - 96, y));
+        const colorIdx = nextPegColorIdx % PEG_COLORS.length;
+        nextPegColorIdx = (nextPegColorIdx + 1 + Math.floor(Math.random() * 3)) % PEG_COLORS.length;
+
+        const peg = {
+          x: clampedX,
+          y: clampedY,
+          radius: PEG_RADIUS,
+          colorIdx,
+          color: PEG_COLORS[colorIdx],
+          pulse: 1.0,
+          lastHit: 0,
+          phase: Math.random() * Math.PI * 2,
+          lastNoteIdx: synth.getNoteIndexForY(clampedY)
+        };
+
+        pegs.push(peg);
+        updateClearPegsVisibility();
+        triggerPegFeedback(peg, 0.72, false);
+        return peg;
+      }
+
+      function removePeg(peg) {
+        const idx = pegs.indexOf(peg);
+        if (idx !== -1) {
+          pegs.splice(idx, 1);
+          ripples.push({
+            x: peg.x,
+            y: peg.y,
+            radius: PEG_RADIUS,
+            maxRadius: PEG_RADIUS * 4.2,
+            alpha: 0.55,
+            rgb: peg.color.rgb,
+            secondary: false
+          });
+          updateClearPegsVisibility();
+        }
+      }
+
+      function findPegAt(x, y, hitRadius = 28) {
+        let closest = null;
+        let minDist = hitRadius;
+        for (let i = pegs.length - 1; i >= 0; i--) {
+          const d = Math.hypot(pegs[i].x - x, pegs[i].y - y);
+          if (d <= minDist) {
+            minDist = d;
+            closest = pegs[i];
+          }
+        }
+        return closest;
+      }
+
+      function triggerPegFeedback(peg, velocity, spawnSparksFlag = true, nx = 0, ny = -1) {
+        const now = performance.now();
+        peg.pulse = 1.0;
+
+        if (now - peg.lastHit >= PEG_COOLDOWN_MS) {
+          peg.lastHit = now;
+          synth.playChime(peg.y, peg.x, velocity);
+
+          // Primary + subtle secondary harmonic ripple
+          if (ripples.length < 48) {
+            ripples.push({
+              x: peg.x,
+              y: peg.y,
+              radius: peg.radius + 1,
+              maxRadius: peg.radius * 5.2,
+              alpha: 0.72,
+              rgb: peg.color.rgb,
+              secondary: false
+            });
+            ripples.push({
+              x: peg.x,
+              y: peg.y,
+              radius: peg.radius,
+              maxRadius: peg.radius * 3.4,
+              alpha: 0.42,
+              rgb: '255, 255, 255',
+              secondary: true
+            });
+          }
+
+          if (spawnSparksFlag) {
+            spawnImpactSparks(peg.x, peg.y, nx, ny, 3);
+          }
+        }
+      }
+
+      function dissolveToMist(alsoClearPegs = false) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (!p.mist) {
+            p.mist = true;
+            p.vx *= 0.28;
+            p.vy = -0.35 - Math.random() * 0.65;
+            p.age = 0;
+            p.life = 105 + Math.random() * 45; // ~2 seconds at 60fps
+            p.spriteIdx = Math.floor(Math.random() * SPRITES.mist.length);
+          }
+        }
+        if (alsoClearPegs && pegs.length > 0) {
+          for (let i = 0; i < pegs.length; i++) {
+            ripples.push({
+              x: pegs[i].x,
+              y: pegs[i].y,
+              radius: PEG_RADIUS,
+              maxRadius: PEG_RADIUS * 4.5,
+              alpha: 0.5,
+              rgb: pegs[i].color.rgb,
+              secondary: false
+            });
+          }
+          pegs.length = 0;
+          updateClearPegsVisibility();
+        }
+      }
+
+      function updateClearPegsVisibility() {
+        if (pegs.length > 0 && !isSplashVisible) {
+          btnClearPegs.classList.add('visible');
+        } else {
+          btnClearPegs.classList.remove('visible');
+        }
+      }
+
+      /* ========================================================================
+         7. UI & Splash Screen Controls
+         ======================================================================== */
+      function dismissSplash() {
+        if (!isSplashVisible) return;
+        isSplashVisible = false;
+        splashOverlay.classList.add('hidden');
+        brandBadge.classList.remove('hidden-behind-splash');
+        btnHelp.classList.remove('hidden-behind-splash');
+        updateClearPegsVisibility();
+
+        synth.init();
+        if (!hasBegunOnce) {
+          hasBegunOnce = true;
+          btnBegin.textContent = 'Resume';
+          synth.playWelcomeChord();
+        }
+      }
+
+      function showSplash() {
+        isSplashVisible = true;
+        splashOverlay.classList.remove('hidden');
+        brandBadge.classList.add('hidden-behind-splash');
+        btnHelp.classList.add('hidden-behind-splash');
+        btnClearPegs.classList.remove('visible');
+        activePointers.clear();
+        draggingPeg = null;
+        draggingPegPointerId = null;
+      }
+
+      btnBegin.addEventListener('click', dismissSplash);
+      btnHelp.addEventListener('click', showSplash);
+
+      materialBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          synth.init();
+          currentMaterial = btn.dataset.material;
+          isPegMode = false;
+          btnPegMode.classList.remove('active');
+          canvas.classList.remove('peg-mode');
+          materialBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      btnPegMode.addEventListener('click', () => {
+        synth.init();
+        isPegMode = !isPegMode;
+        btnPegMode.classList.toggle('active', isPegMode);
+        canvas.classList.toggle('peg-mode', isPegMode);
+      });
+
+      btnAudio.addEventListener('click', () => {
+        synth.init();
+        const nextMuted = !synth.isMuted;
+        synth.setMuted(nextMuted);
+        btnAudio.classList.toggle('muted', nextMuted);
+        iconAudioOn.style.display = nextMuted ? 'none' : 'block';
+        iconAudioOff.style.display = nextMuted ? 'block' : 'none';
+        labelAudio.textContent = nextMuted ? 'Muted' : 'Sound';
+      });
+
+      btnClear.addEventListener('click', (e) => {
+        synth.init();
+        dissolveToMist(e.shiftKey);
+      });
+
+      btnClearPegs.addEventListener('click', () => {
+        synth.init();
+        for (let i = 0; i < pegs.length; i++) {
+          ripples.push({
+            x: pegs[i].x,
+            y: pegs[i].y,
+            radius: PEG_RADIUS,
+            maxRadius: PEG_RADIUS * 4.5,
+            alpha: 0.5,
+            rgb: pegs[i].color.rgb,
+            secondary: false
+          });
+        }
+        pegs.length = 0;
+        updateClearPegsVisibility();
+      });
+
+      /* ========================================================================
+         8. Multi-Touch & Mouse Pointer Interaction
+         ======================================================================== */
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const hit = findPegAt(x, y, 28);
+        if (hit) removePeg(hit);
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (isSplashVisible) return;
+        if (e.button === 2) return; // Handled by contextmenu
+
+        synth.init();
+        canvas.setPointerCapture(e.pointerId);
+
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (isPegMode) {
+          const hit = findPegAt(x, y, 28);
+          const now = performance.now();
+
+          if (hit) {
+            // Double-tap / double-click removes peg
+            if (lastTapPeg === hit && now - lastTapTime < 340) {
+              removePeg(hit);
+              lastTapPeg = null;
+              lastTapTime = 0;
+              return;
+            }
+            lastTapPeg = hit;
+            lastTapTime = now;
+
+            draggingPeg = hit;
+            draggingPegPointerId = e.pointerId;
+            dragOffsetX = hit.x - x;
+            dragOffsetY = hit.y - y;
+            canvas.classList.add('dragging-peg');
+          } else {
+            lastTapPeg = null;
+            addPeg(x, y);
+          }
+          return;
+        }
+
+        // Pour mode: support multi-touch simultaneous streams
+        activePointers.set(e.pointerId, {
+          x,
+          y,
+          prevX: x,
+          prevY: y,
+          vx: 0,
+          vy: 0
+        });
+
+        // Immediate tactile burst on initial tap
+        for (let i = 0; i < 4; i++) {
+          spawnParticle(
+            x + (Math.random() - 0.5) * 10,
+            y + (Math.random() - 0.5) * 10,
+            (Math.random() - 0.5) * 1.2,
+            (Math.random() - 0.5) * 1.2,
+            currentMaterial
+          );
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (draggingPeg && e.pointerId === draggingPegPointerId) {
+          draggingPeg.x = Math.max(24, Math.min(width - 24, x + dragOffsetX));
+          draggingPeg.y = Math.max(24, Math.min(height - 96, y + dragOffsetY));
+
+          // Soft tuning chime when crossing a new pentatonic step while dragging
+          const noteIdx = synth.getNoteIndexForY(draggingPeg.y);
+          if (noteIdx !== draggingPeg.lastNoteIdx) {
+            draggingPeg.lastNoteIdx = noteIdx;
+            triggerPegFeedback(draggingPeg, 0.36, false);
+          }
+          return;
+        }
+
+        const ptr = activePointers.get(e.pointerId);
+        if (ptr) {
+          ptr.vx = x - ptr.x;
+          ptr.vy = y - ptr.y;
+          ptr.x = x;
+          ptr.y = y;
+        }
+      });
+
+      function endPointer(e) {
+        if (e.pointerId === draggingPegPointerId) {
+          draggingPeg = null;
+          draggingPegPointerId = null;
+          canvas.classList.remove('dragging-peg');
+        }
+        activePointers.delete(e.pointerId);
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+      canvas.addEventListener('lostpointercapture', endPointer);
+
+      /* ========================================================================
+         9. High-FPS Physics Update & Batched Rendering Loop
+         ======================================================================== */
+      let frameTime = 0;
+
+      function updateAndRender(ts) {
+        frameTime = ts * 0.001;
+
+        // 1. Gentle obsidian fade wash for silky motion trails
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(6, 7, 11, 0.21)';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Ambient particles while splash screen is visible
+        if (isSplashVisible && particles.length < 130 && Math.random() < 0.45) {
+          const isEmber = Math.random() < 0.4;
+          spawnParticle(
+            Math.random() * width,
+            isEmber ? height + 10 : -10,
+            (Math.random() - 0.5) * 0.7,
+            isEmber ? -1.2 : 0.9,
+            isEmber ? 'embers' : 'stardust'
+          );
+        }
+
+        // 3. Emit active multi-touch streams
+        if (activePointers.size > 0) {
+          activePointers.forEach(emitStreamForPointer);
+        }
+
+        // 4. Additive Pass: Particles, Sparks, Peg Auras & Pointer Glow
+        ctx.globalCompositeOperation = 'lighter';
+
+        const pegCount = pegs.length;
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.age++;
+
+          if (p.age >= p.life) {
+            // O(1) swap-and-pop removal
+            particles[i] = particles[particles.length - 1];
+            particles.pop();
+            continue;
+          }
+
+          const lifeFrac = p.age / p.life;
+
+          if (p.mist) {
+            // Dissolve to Mist physics
+            p.vy -= 0.008;
+            p.vx += Math.sin(frameTime * 2.2 + p.phase) * 0.018;
+            p.vx *= 0.985;
+            p.vy *= 0.988;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.radius += 0.11;
+
+            const mistAlpha = Math.sin((1 - lifeFrac) * Math.PI * 0.5) * 0.42;
+            const sprite = SPRITES.mist[p.spriteIdx];
+            const size = p.radius * 2.6;
+            ctx.globalAlpha = mistAlpha;
+            ctx.drawImage(sprite, p.x - size * 0.5, p.y - size * 0.5, size, size);
+            continue;
+          }
+
+          // Material-specific physics
+          let bounce = 0.65;
+          if (p.material === 'stardust') {
+            p.vy += 0.14;
+            p.vx *= 0.994;
+            p.vy *= 0.994;
+            bounce = 0.72;
+          } else if (p.material === 'embers') {
+            p.vy -= 0.048;
+            p.vx += Math.sin(frameTime * 3.4 + p.phase + p.y * 0.015) * 0.075;
+            p.vx *= 0.978;
+            p.vy *= 0.986;
+            bounce = 0.55;
+          } else {
+            // Liquid Light: heavier gravity, viscous damping, lateral cascade
+            p.vy += 0.24;
+            p.vx *= 0.982;
+            p.vy *= 0.988;
+            bounce = 0.34;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Viewport boundaries
+          if (p.x < 4) {
+            p.x = 4;
+            p.vx = Math.abs(p.vx) * 0.6;
+          } else if (p.x > width - 4) {
+            p.x = width - 4;
+            p.vx = -Math.abs(p.vx) * 0.6;
+          }
+
+          if (p.y > height - 4) {
+            p.y = height - 4;
+            if (p.material === 'liquid') {
+              p.vy = -Math.abs(p.vy) * 0.18;
+              p.vx += (Math.random() - 0.5) * 0.85;
+              p.vx *= 0.92;
+            } else if (p.material === 'stardust') {
+              p.vy = -Math.abs(p.vy) * 0.62;
+              p.vx *= 0.9;
+            }
+          } else if (p.y < -30 && p.material === 'embers') {
+            p.age = p.life;
+            continue;
+          }
+
+          // Chime Peg collisions
+          for (let j = 0; j < pegCount; j++) {
+            const peg = pegs[j];
+            const dx = p.x - peg.x;
+            const dy = p.y - peg.y;
+            const minDist = peg.radius + 3.5;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < minDist * minDist && distSq > 0.0001) {
+              const dist = Math.sqrt(distSq);
+              const nx = dx / dist;
+              const ny = dy / dist;
+
+              // Push particle outside peg boundary
+              p.x = peg.x + nx * minDist;
+              p.y = peg.y + ny * minDist;
+
+              const vn = p.vx * nx + p.vy * ny;
+              if (vn < 0) {
+                p.vx -= (1 + bounce) * vn * nx;
+                p.vy -= (1 + bounce) * vn * ny;
+
+                if (p.material === 'liquid') {
+                  // Viscous lateral cascade around pegs
+                  p.vx += (nx >= 0 ? 0.55 : -0.55);
+                }
+
+                const impactSpeed = Math.min(1, Math.abs(vn) / 7.5);
+                if (impactSpeed > 0.08) {
+                  triggerPegFeedback(peg, impactSpeed, true, nx, ny);
+                }
+              }
+            }
+          }
+
+          // Render particle
+          const fadeOut = lifeFrac > 0.72 ? (1 - lifeFrac) / 0.28 : 1;
+          const fadeIn = p.age < 8 ? p.age / 8 : 1;
+          let alpha = p.alpha * fadeOut * fadeIn;
+
+          if (p.material === 'stardust') {
+            const shimmer = 0.76 + 0.24 * Math.sin(frameTime * 9 + p.phase);
+            alpha *= shimmer;
+            const size = p.radius * 2.15;
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(SPRITES.stardust[p.spriteIdx], p.x - size * 0.5, p.y - size * 0.5, size, size);
+
+            // Subtle 4-point optical diffraction glint on bright stardust
+            if (p.twinkle && shimmer > 0.92 && fadeOut > 0.4) {
+              const glintSize = p.radius * 3.1;
+              ctx.globalAlpha = alpha * 0.78;
+              ctx.drawImage(SPRITES.glint, p.x - glintSize * 0.5, p.y - glintSize * 0.5, glintSize, glintSize);
+            }
+          } else if (p.material === 'embers') {
+            // Thermal shift: white-gold -> amber -> tangerine -> deep crimson
+            const idx = Math.min(
+              SPRITES.embers.length - 1,
+              Math.floor(lifeFrac * SPRITES.embers.length)
+            );
+            const flicker = 0.78 + 0.22 * Math.sin(frameTime * 15 + p.phase);
+            const size = p.radius * (2.25 - lifeFrac * 0.65);
+            ctx.globalAlpha = alpha * flicker;
+            ctx.drawImage(SPRITES.embers[idx], p.x - size * 0.5, p.y - size * 0.5, size, size);
+          } else {
+            // Liquid Light: velocity-stretched luminous droplets via direct matrix transform
+            const speedSq = p.vx * p.vx + p.vy * p.vy;
+            const size = p.radius * 2.2;
+            ctx.globalAlpha = alpha;
+
+            if (speedSq > 2.5) {
+              const speed = Math.sqrt(speedSq);
+              const cos = p.vx / speed;
+              const sin = p.vy / speed;
+              const stretch = Math.min(2.35, 1 + speed * 0.14);
+              const squash = 1 / Math.sqrt(stretch);
+
+              ctx.setTransform(
+                dpr * cos * stretch,
+                dpr * sin * stretch,
+                -dpr * sin * squash,
+                dpr * cos * squash,
+                dpr * p.x,
+                dpr * p.y
+              );
+              ctx.drawImage(SPRITES.liquid[p.spriteIdx], -size * 0.5, -size * 0.5, size, size);
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            } else {
+              ctx.drawImage(SPRITES.liquid[p.spriteIdx], p.x - size * 0.5, p.y - size * 0.5, size, size);
+            }
+          }
+        }
+
+        // Render impact micro-sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.age++;
+          if (s.age >= s.life) {
+            sparks[i] = sparks[sparks.length - 1];
+            sparks.pop();
+            continue;
+          }
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.93;
+          s.vy *= 0.93;
+
+          const a = 1 - s.age / s.life;
+          ctx.globalAlpha = a * 0.92;
+          const sz = s.size * (0.6 + a * 0.6);
+          ctx.drawImage(SPRITES.spark, s.x - sz * 0.5, s.y - sz * 0.5, sz, sz);
+        }
+
+        // Render soft pointer halo while pouring
+        if (activePointers.size > 0 && !isPegMode) {
+          ctx.globalAlpha = 0.35;
+          activePointers.forEach(ptr => {
+            ctx.drawImage(SPRITES.pointer, ptr.x - 36, ptr.y - 36, 72, 72);
+          });
+        }
+
+        // Render batched additive auras behind Chime Pegs
+        for (let i = 0; i < pegCount; i++) {
+          const peg = pegs[i];
+          peg.pulse *= 0.91;
+          const breathe = 0.5 + 0.5 * Math.sin(frameTime * 2.4 + peg.phase);
+          const auraSize = peg.radius * (5.6 + peg.pulse * 3.8 + breathe * 0.6);
+          ctx.globalAlpha = 0.34 + peg.pulse * 0.52 + breathe * 0.08;
+          ctx.drawImage(
+            SPRITES.pegAuras[peg.colorIdx],
+            peg.x - auraSize * 0.5,
+            peg.y - auraSize * 0.5,
+            auraSize,
+            auraSize
+          );
+        }
+
+        // 5. Crisp Native-Vector Pass: Ripples & Ultra-Sharp Light-Node Pegs
+        ctx.globalCompositeOperation = 'source-over';
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += r.secondary ? 1.05 : 1.45;
+          r.alpha *= r.secondary ? 0.91 : 0.93;
+
+          if (r.alpha < 0.015 || r.radius >= r.maxRadius) {
+            ripples[i] = ripples[ripples.length - 1];
+            ripples.pop();
+            continue;
+          }
+
+          ctx.globalAlpha = r.alpha;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgb(${r.rgb})`;
+          ctx.lineWidth = r.secondary ? 1.0 : 1.4;
+          ctx.stroke();
+        }
+
+        // Crisp native-vector Chime Pegs (dark glass core, luminous hairline rim, pinpoint center)
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < pegCount; i++) {
+          const peg = pegs[i];
+          const r = peg.radius + peg.pulse * 1.4;
+
+          // Dark translucent interior
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(8, 11, 18, ${0.78 - peg.pulse * 0.25})`;
+          ctx.fill();
+
+          // Subtle colored inner wash on impact
+          if (peg.pulse > 0.04) {
+            ctx.beginPath();
+            ctx.arc(peg.x, peg.y, r - 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${peg.color.rgb}, ${peg.pulse * 0.38})`;
+            ctx.fill();
+          }
+
+          // Razor-sharp hairline ring (flashes white on impact)
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, r, 0, Math.PI * 2);
+          ctx.lineWidth = 1.4 + peg.pulse * 0.6;
+          ctx.strokeStyle = peg.pulse > 0.45
+            ? `rgba(255, 255, 255, ${0.85 + peg.pulse * 0.15})`
+            : `rgba(${peg.color.rgb}, ${0.82 + peg.pulse * 0.18})`;
+          ctx.stroke();
+
+          // Pinpoint incandescent core
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, 1.8 + peg.pulse * 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = peg.pulse > 0.25 ? '#ffffff' : peg.color.hex;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(updateAndRender);
+      }
+
+      window.addEventListener('load', () => {
+        requestAnimationFrame(updateAndRender);
+      });
+      // Also start immediately if DOM is already loaded in preview iframe
+      if (document.readyState === 'complete') {
+        requestAnimationFrame(updateAndRender);
+      }
+    })();
+  </script>
+</body>
+</html>
