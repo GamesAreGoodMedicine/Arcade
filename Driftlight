@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Driftlight — My Teen Mental Health</title>
+  <style>
+    /* ==========================================================================
+       Base & Reset
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #06070b;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Fullscreen Interactive Canvas */
+    #canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    #canvas.peg-mode {
+      cursor: pointer;
+    }
+
+    #canvas.dragging-peg {
+      cursor: grabbing;
+    }
+
+    /* ==========================================================================
+       Brand Badge & Top Help Button (Safe-Area Aware)
+       ========================================================================== */
+    .brand-badge {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      left: max(14px, env(safe-area-inset-left, 14px));
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 14px 7px 9px;
+      background: rgba(14, 18, 28, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .brand-badge.hidden-behind-splash {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .brand-logo-svg {
+      display: block;
+      height: 30px;
+      width: auto;
+    }
+
+    .help-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      right: max(14px, env(safe-area-inset-right, 14px));
+      z-index: 25;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 18, 28, 0.66);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(241, 245, 249, 0.85);
+      font-size: 18px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: background 0.2s ease, transform 0.16s ease, opacity 0.3s ease;
+    }
+
+    .help-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .help-btn:active {
+      transform: scale(0.92);
+    }
+
+    .help-btn.hidden-behind-splash {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       Welcome Splash Screen & Instructions Modal
+       ========================================================================== */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top, 20px)) 18px max(20px, env(safe-area-inset-bottom, 20px));
+      background: rgba(6, 7, 11, 0.46);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+    }
+
+    .splash-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      padding: 28px 24px 24px;
+      border-radius: 26px;
+      background: rgba(12, 15, 24, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(0) scale(1);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-overlay.hidden .splash-card {
+      transform: translateY(14px) scale(0.97);
+    }
+
+    .splash-logo {
+      height: 44px;
+      width: auto;
+      margin-bottom: 16px;
+    }
+
+    .splash-title {
+      font-size: clamp(1.65rem, 5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .splash-subtitle {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: rgba(226, 232, 240, 0.72);
+      max-width: 320px;
+      margin-bottom: 22px;
+    }
+
+    .instructions-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .instruction-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .instruction-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(86, 114, 180, 0.25), rgba(118, 188, 150, 0.25));
+      border: 1px solid rgba(118, 188, 150, 0.25);
+      color: #a5f3fc;
+      margin-top: 1px;
+    }
+
+    .instruction-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .instruction-text {
+      font-size: 0.86rem;
+      line-height: 1.42;
+      color: rgba(226, 232, 240, 0.78);
+    }
+
+    .instruction-text strong {
+      display: block;
+      color: #f8fafc;
+      font-weight: 600;
+      margin-bottom: 2px;
+      font-size: 0.9rem;
+    }
+
+    .splash-cta {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #5672b4 0%, #5c8fa1 52%, #76bc96 100%);
+      color: #ffffff;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 10px 28px rgba(92, 143, 161, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .splash-cta:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 12px 32px rgba(118, 188, 150, 0.44);
+    }
+
+    .splash-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       Floating Glassmorphic Dock & Clear Pegs Pill
+       ========================================================================== */
+    .dock-wrapper {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      max-width: calc(100vw - 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .clear-pegs-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(118, 188, 150, 0.32);
+      background: rgba(14, 18, 28, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #c8f2dc;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, background 0.2s ease;
+    }
+
+    .clear-pegs-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .clear-pegs-pill:hover {
+      background: rgba(118, 188, 150, 0.18);
+    }
+
+    .clear-pegs-pill:active {
+      transform: scale(0.95);
+    }
+
+    .dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      background: rgba(14, 18, 28, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 46px;
+      height: 46px;
+      padding: 0 6px;
+      border-radius: 23px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(226, 234, 245, 0.7);
+      cursor: pointer;
+      outline: none;
+      transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.16s ease, box-shadow 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .dock-btn svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+
+    .dock-label {
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      opacity: 0.85;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Active Material & Mode Glows */
+    .dock-btn.active[data-material="stardust"] {
+      color: #ffe8a3;
+      background: rgba(255, 232, 163, 0.14);
+      border-color: rgba(255, 232, 163, 0.45);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.32);
+    }
+
+    .dock-btn.active[data-material="embers"] {
+      color: #ff9e3d;
+      background: rgba(255, 158, 61, 0.14);
+      border-color: rgba(255, 158, 61, 0.45);
+      box-shadow: 0 0 18px rgba(255, 130, 50, 0.35);
+    }
+
+    .dock-btn.active[data-material="liquid"] {
+      color: #00f5d4;
+      background: rgba(0, 245, 212, 0.13);
+      border-color: rgba(0, 245, 212, 0.45);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.32);
+    }
+
+    .dock-btn.active[data-action="peg-mode"] {
+      color: #76bc96;
+      background: rgba(118, 188, 150, 0.16);
+      border-color: rgba(118, 188, 150, 0.5);
+      box-shadow: 0 0 18px rgba(118, 188, 150, 0.35);
+    }
+
+    .dock-btn.muted {
+      color: rgba(226, 234, 245, 0.38);
+    }
+
+    /* Mobile Responsive Refinements */
+    @media (max-width: 480px) {
+      .brand-badge {
+        padding: 6px 11px 6px 7px;
+      }
+
+      .brand-logo-svg {
+        height: 25px;
+      }
+
+      .splash-card {
+        padding: 22px 18px 20px;
+      }
+
+      .splash-logo {
+        height: 36px;
+      }
+
+      .dock {
+        gap: 2px;
+        padding: 5px 6px;
+      }
+
+      .dock-btn {
+        min-width: 44px;
+        height: 44px;
+        padding: 0 4px;
+      }
+
+      .dock-label {
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Fullscreen Canvas -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Brand Badge: My Teen Mental Health (Compact Top-Left) -->
+  <div class="brand-badge hidden-behind-splash" id="brand-badge" aria-label="My Teen Mental Health">
+    <svg class="brand-logo-svg" viewBox="0 0 365 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Teen Mental Health Logo">
+      <defs>
+        <linearGradient id="mtmhGradBadge" x1="55" y1="6" x2="55" y2="104" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#5672b4" />
+          <stop offset="50%" stop-color="#5c8fa1" />
+          <stop offset="100%" stop-color="#76bc96" />
+        </linearGradient>
+      </defs>
+      <g fill="none">
+        <circle cx="55" cy="55" r="48" stroke="url(#mtmhGradBadge)" stroke-width="5.2" />
+        <circle cx="55" cy="55" r="38" stroke="url(#mtmhGradBadge)" stroke-width="3.2" />
+        <line x1="17" y1="50.5" x2="27.5" y2="50.5" stroke="url(#mtmhGradBadge)" stroke-width="3.2" stroke-linecap="butt" />
+        <line x1="17" y1="59.5" x2="27.5" y2="59.5" stroke="url(#mtmhGradBadge)" stroke-width="3.2" stroke-linecap="butt" />
+        <line x1="82.5" y1="50.5" x2="93" y2="50.5" stroke="url(#mtmhGradBadge)" stroke-width="3.2" stroke-linecap="butt" />
+        <line x1="82.5" y1="59.5" x2="93" y2="59.5" stroke="url(#mtmhGradBadge)" stroke-width="3.2" stroke-linecap="butt" />
+        <path d="M 33.5 73 L 33.5 38.5 L 47.5 55.5 L 61.5 38.5 L 61.5 73"
+              stroke="url(#mtmhGradBadge)" stroke-width="5.2" stroke-linejoin="miter" stroke-linecap="butt" />
+        <line x1="65.5" y1="39.5" x2="83.5" y2="39.5" stroke="url(#mtmhGradBadge)" stroke-width="5.2" stroke-linecap="butt" />
+        <line x1="74.5" y1="39.5" x2="74.5" y2="73" stroke="url(#mtmhGradBadge)" stroke-width="5.2" stroke-linecap="butt" />
+      </g>
+      <text x="122" y="61"
+            fill="#f1f5f9"
+            font-family="'Futura', 'Century Gothic', 'Avenir Next', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+            font-size="47"
+            font-weight="600"
+            letter-spacing="2.2">MY TEEN</text>
+      <text x="124" y="88"
+            fill="#f1f5f9"
+            font-family="'Futura', 'Century Gothic', 'Avenir Next', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+            font-size="21.5"
+            font-weight="500"
+            letter-spacing="4.6"
+            textLength="222"
+            lengthAdjust="spacing">MENTAL HEALTH</text>
+    </svg>
+  </div>
+
+  <!-- Top-Right Help / Info Button -->
+  <button class="help-btn hidden-behind-splash" id="btn-help" aria-label="Show Instructions" title="Instructions">?</button>
+
+  <!-- Welcome Splash Screen & Instructions Modal -->
+  <div class="splash-overlay" id="splash-overlay" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+    <div class="splash-card">
+      <svg class="splash-logo" viewBox="0 0 365 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="My Teen Mental Health">
+        <defs>
+          <linearGradient id="mtmhGradSplash" x1="55" y1="6" x2="55" y2="104" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5672b4" />
+            <stop offset="50%" stop-color="#5c8fa1" />
+            <stop offset="100%" stop-color="#76bc96" />
+          </linearGradient>
+        </defs>
+        <g fill="none">
+          <circle cx="55" cy="55" r="48" stroke="url(#mtmhGradSplash)" stroke-width="5.2" />
+          <circle cx="55" cy="55" r="38" stroke="url(#mtmhGradSplash)" stroke-width="3.2" />
+          <line x1="17" y1="50.5" x2="27.5" y2="50.5" stroke="url(#mtmhGradSplash)" stroke-width="3.2" stroke-linecap="butt" />
+          <line x1="17" y1="59.5" x2="27.5" y2="59.5" stroke="url(#mtmhGradSplash)" stroke-width="3.2" stroke-linecap="butt" />
+          <line x1="82.5" y1="50.5" x2="93" y2="50.5" stroke="url(#mtmhGradSplash)" stroke-width="3.2" stroke-linecap="butt" />
+          <line x1="82.5" y1="59.5" x2="93" y2="59.5" stroke="url(#mtmhGradSplash)" stroke-width="3.2" stroke-linecap="butt" />
+          <path d="M 33.5 73 L 33.5 38.5 L 47.5 55.5 L 61.5 38.5 L 61.5 73"
+                stroke="url(#mtmhGradSplash)" stroke-width="5.2" stroke-linejoin="miter" stroke-linecap="butt" />
+          <line x1="65.5" y1="39.5" x2="83.5" y2="39.5" stroke="url(#mtmhGradSplash)" stroke-width="5.2" stroke-linecap="butt" />
+          <line x1="74.5" y1="39.5" x2="74.5" y2="73" stroke="url(#mtmhGradSplash)" stroke-width="5.2" stroke-linecap="butt" />
+        </g>
+        <text x="122" y="61"
+              fill="#f1f5f9"
+              font-family="'Futura', 'Century Gothic', 'Avenir Next', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+              font-size="47"
+              font-weight="600"
+              letter-spacing="2.2">MY TEEN</text>
+        <text x="124" y="88"
+              fill="#f1f5f9"
+              font-family="'Futura', 'Century Gothic', 'Avenir Next', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+              font-size="21.5"
+              font-weight="500"
+              letter-spacing="4.6"
+              textLength="222"
+              lengthAdjust="spacing">MENTAL HEALTH</text>
+      </svg>
+
+      <h1 class="splash-title" id="splash-title">Driftlight</h1>
+      <p class="splash-subtitle">A calming space of light, motion, and soft chimes.</p>
+
+      <div class="instructions-list">
+        <div class="instruction-item">
+          <div class="instruction-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z" />
+            </svg>
+          </div>
+          <div class="instruction-text">
+            <strong>Pour &amp; Flow</strong>
+            Touch and drag anywhere (multi-touch supported) to pour Stardust, Embers, or Liquid Light.
+          </div>
+        </div>
+
+        <div class="instruction-item">
+          <div class="instruction-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4.2" />
+              <circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3.5" opacity="0.75" />
+            </svg>
+          </div>
+          <div class="instruction-text">
+            <strong>Chime Pegs</strong>
+            Switch to Peg mode to tap and place musical chimes. Drag to move; double-tap or right-click to remove.
+          </div>
+        </div>
+
+        <div class="instruction-item">
+          <div class="instruction-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15.5c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0c1-.7 2-1.1 2.8-1.1" />
+              <path d="M5 11c2-1.4 4-1.4 6 0s4 1.4 6 0" opacity="0.75" />
+            </svg>
+          </div>
+          <div class="instruction-text">
+            <strong>Dissolve to Mist</strong>
+            Tap Clear to gently turn particles into rising mist while keeping your chime layout.
+          </div>
+        </div>
+      </div>
+
+      <button class="splash-cta" id="btn-begin">Tap to Begin</button>
+    </div>
+  </div>
+
+  <!-- Floating Glassmorphic Dock & Clear Pegs Pill -->
+  <div class="dock-wrapper" id="dock-wrapper">
+    <button class="clear-pegs-pill" id="btn-clear-pegs" aria-label="Clear All Chime Pegs">
+      <span>Clear Pegs</span>
+    </button>
+
+    <nav class="dock" aria-label="Driftlight Controls">
+      <!-- Material 1: Falling Stardust -->
+      <button class="dock-btn active" data-material="stardust" aria-label="Falling Stardust">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z" />
+          <circle cx="18.5" cy="18.5" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="6" cy="18" r="1" fill="currentColor" stroke="none" />
+        </svg>
+        <span class="dock-label">Star</span>
+      </button>
+
+      <!-- Material 2: Floating Embers -->
+      <button class="dock-btn" data-material="embers" aria-label="Floating Embers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21c4 0 7-2.9 7-7 0-3.4-2.2-6.2-4.2-8.2-.4-.4-1.1-.1-1.1.5 0 1.4-.7 2.5-1.7 3.1-.3.2-.7 0-.7-.4 0-2.5-1.1-4.8-2.6-6.2-.4-.4-1.1-.1-1.1.5 0 2.8-2.6 5.2-2.6 10.7 0 4.1 3 7 7 7z" />
+        </svg>
+        <span class="dock-label">Ember</span>
+      </button>
+
+      <!-- Material 3: Liquid Light -->
+      <button class="dock-btn" data-material="liquid" aria-label="Liquid Light">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3.2C12 3.2 6 10.1 6 14.5a6 6 0 0 0 12 0C18 10.1 12 3.2 12 3.2z" />
+          <path d="M9.5 15.2a2.5 2.5 0 0 0 2.5 2.3" opacity="0.7" />
+        </svg>
+        <span class="dock-label">Liquid</span>
+      </button>
+
+      <!-- Chime Peg Mode Toggle -->
+      <button class="dock-btn" id="btn-peg-mode" data-action="peg-mode" aria-label="Toggle Chime Peg Mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.2" />
+          <circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3.5" opacity="0.7" />
+        </svg>
+        <span class="dock-label">Pegs</span>
+      </button>
+
+      <div class="dock-divider" aria-hidden="true"></div>
+
+      <!-- Audio Mute/Unmute Toggle -->
+      <button class="dock-btn" id="btn-audio" data-action="audio" aria-label="Toggle Audio">
+        <svg id="icon-audio-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.5a9.2 9.2 0 0 1 0 13" />
+        </svg>
+        <svg id="icon-audio-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </svg>
+        <span class="dock-label" id="label-audio">Sound</span>
+      </button>
+
+      <!-- Dissolve to Mist Clear Button -->
+      <button class="dock-btn" id="btn-clear" data-action="clear" aria-label="Dissolve to Mist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15.5c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0c1-.7 2-1.1 2.8-1.1" />
+          <path d="M5 11c2-1.4 4-1.4 6 0s4 1.4 6 0c.8-.5 1.6-.8 2.4-.8" opacity="0.75" />
+          <path d="M8 6.8c1.5-1 3-1 4.5 0s3 1 4.5 0" opacity="0.45" />
+        </svg>
+        <span class="dock-label">Clear</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. Configuration & Adaptive Mobile Limits
+         ======================================================================== */
+      let maxParticles = window.innerWidth < 768 ? 1400 : 2200;
+      const PEG_RADIUS = 14;
+      const PEG_COOLDOWN_MS = 75;
+      const MAX_POLYPHONY = 14;
+
+      // 2.5-octave D Major Pentatonic Scale (D4 -> F#6)
+      const PENTATONIC_FREQS = [
+        293.66, // D4
+        329.63, // E4
+        369.99, // F#4
+        440.00, // A4
+        493.88, // B4
+        587.33, // D5
+        659.25, // E5
+        739.99, // F#5
+        880.00, // A5
+        987.77, // B5
+        1174.66, // D6
+        1318.51, // E6
+        1479.98  // F#6
+      ];
+
+      // Material Color Palettes (pre-rendered into offscreen 64x64 radial glow sprites)
+      const PALETTES = {
+        stardust: ['#ffe8a3', '#ffd166', '#7ee8fa', '#a5f3fc'],
+        embers:   ['#fff4cc', '#ff9e3d', '#e63946'], // 0: hot core -> 1: amber -> 2: deep crimson
+        liquid:   ['#00f5d4', '#9b5de5', '#f15bb5']
+      };
+
+      /* ========================================================================
+         2. Offscreen Glow Sprite Pre-Renderer (Zero shadowBlur, Locked 60fps)
+         ======================================================================== */
+      function createGlowSprite(hexColor, size = 64, coreStrength = 0.95) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const half = size / 2;
+
+        // Parse hex to r,g,b
+        const num = parseInt(hexColor.slice(1), 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+
+        const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0.0, `rgba(255, 255, 255, ${coreStrength})`);
+        grad.addColorStop(0.18, `rgba(${r}, ${g}, ${b}, 0.92)`);
+        grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.35)`);
+        grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+        return off;
+      }
+
+      const SPRITES = {
+        stardust: PALETTES.stardust.map(c => createGlowSprite(c, 64, 0.98)),
+        embers:   PALETTES.embers.map(c => createGlowSprite(c, 64, 0.95)),
+        liquid:   PALETTES.liquid.map(c => createGlowSprite(c, 64, 0.92)),
+        mist:     createGlowSprite('#a5d8e8', 64, 0.35),
+        pegGlow:  createGlowSprite('#7ac28c', 96, 0.55)
+      };
+
+      /* ========================================================================
+         3. Ambient Pentatonic Web Audio Synthesizer (Zero External Files)
+         ======================================================================== */
+      class ChimeSynth {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.dryGain = null;
+          this.wetGain = null;
+          this.isMuted = false;
+          this.activeVoices = 0;
+        }
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            return;
+          }
+
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+
+            this.ctx = new AudioCtx();
+
+            // Dynamics Compressor to prevent clipping during dense cascades
+            const compressor = this.ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+            compressor.knee.setValueAtTime(24, this.ctx.currentTime);
+            compressor.ratio.setValueAtTime(6, this.ctx.currentTime);
+            compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
+            compressor.release.setValueAtTime(0.22, this.ctx.currentTime);
+
+            // Master Gain Ceiling (gentle, soothing volume)
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.42, this.ctx.currentTime);
+
+            // Dry / Wet buses
+            this.dryGain = this.ctx.createGain();
+            this.dryGain.gain.setValueAtTime(0.42, this.ctx.currentTime);
+
+            this.wetGain = this.ctx.createGain();
+            this.wetGain.gain.setValueAtTime(0.72, this.ctx.currentTime);
+
+            // Procedural Stereo Convolution Reverb (~2.4s warm exponential decay)
+            const convolver = this.ctx.createConvolver();
+            convolver.buffer = this._createReverbImpulse(2.4, 2.8);
+
+            // Warm low-pass filter on the reverb tail
+            const reverbFilter = this.ctx.createBiquadFilter();
+            reverbFilter.type = 'lowpass';
+            reverbFilter.frequency.setValueAtTime(2800, this.ctx.currentTime);
+
+            // Signal routing
+            this.dryGain.connect(compressor);
+            this.wetGain.connect(convolver);
+            convolver.connect(reverbFilter);
+            reverbFilter.connect(compressor);
+
+            compressor.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+          } catch (err) {
+            // Gracefully degrade if Web Audio is unavailable
+            this.ctx = null;
+          }
+        }
+
+        _createReverbImpulse(duration, decay) {
+          const sampleRate = this.ctx.sampleRate;
+          const length = Math.floor(sampleRate * duration);
+          const impulse = this.ctx.createBuffer(2, length, sampleRate);
+
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            let lastOut = 0;
+            for (let i = 0; i < length; i++) {
+              const t = i / length;
+              // Smooth envelope with slight pre-fade-in to avoid impulse click
+              const env = Math.pow(1 - t, decay) * Math.min(1, i / (sampleRate * 0.015));
+              const white = Math.random() * 2 - 1;
+              // Simple 1-pole low-pass for silky tail
+              lastOut = (lastOut + 0.35 * white) / 1.35;
+              data[i] = lastOut * env;
+            }
+          }
+          return impulse;
+        }
+
+        setMuted(muted) {
+          this.isMuted = muted;
+          if (this.ctx && this.masterGain) {
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.42, now, 0.04);
+          }
+        }
+
+        playChime(normalizedY, velocityMag = 1) {
+          if (this.isMuted || !this.ctx || this.ctx.state !== 'running') return;
+          if (this.activeVoices >= MAX_POLYPHONY) return;
+
+          // Higher on screen (smaller Y) = higher note
+          const clampedY = Math.max(0, Math.min(1, normalizedY));
+          const idx = Math.round((1 - clampedY) * (PENTATONIC_FREQS.length - 1));
+          const freq = PENTATONIC_FREQS[idx];
+
+          const now = this.ctx.currentTime;
+          const velScale = Math.max(0.35, Math.min(1.0, velocityMag / 7.5));
+          const peakGain = 0.14 * velScale;
+
+          // Fundamental sine oscillator
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+
+          // Subtle 2nd harmonic overtone (2x freq, ~15% gain)
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const harmonicGain = this.ctx.createGain();
+          harmonicGain.gain.setValueAtTime(0.15, now);
+
+          // Voice amplitude envelope (12ms linear attack, ~1.4s exponential decay)
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakGain, now + 0.012);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 1.42);
+
+          osc1.connect(env);
+          osc2.connect(harmonicGain);
+          harmonicGain.connect(env);
+
+          env.connect(this.dryGain);
+          env.connect(this.wetGain);
+
+          this.activeVoices++;
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 1.46);
+          osc2.stop(now + 1.46);
+
+          osc1.onended = () => {
+            this.activeVoices = Math.max(0, this.activeVoices - 1);
+            try {
+              osc1.disconnect();
+              osc2.disconnect();
+              harmonicGain.disconnect();
+              env.disconnect();
+            } catch (_) {}
+          };
+        }
+      }
+
+      const synth = new ChimeSynth();
+
+      /* ========================================================================
+         4. Canvas & State Initialization
+         ======================================================================== */
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const splashOverlay = document.getElementById('splash-overlay');
+      const brandBadge = document.getElementById('brand-badge');
+      const helpBtn = document.getElementById('btn-help');
+      const beginBtn = document.getElementById('btn-begin');
+      const clearPegsPill = document.getElementById('btn-clear-pegs');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        maxParticles = width < 768 ? 1400 : 2200;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#06070b';
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Application State
+      let currentMaterial = 'stardust';
+      let isPegMode = false;
+      let isSplashOpen = true;
+      let hasStartedOnce = false;
+
+      // Particle Pool (Ring Buffer for O(1) insertion and graceful oldest recycling)
+      const particles = [];
+      let nextParticleIndex = 0;
+
+      // Chime Pegs & Impact Ripples
+      const pegs = [];
+      const ripples = [];
+
+      // Multi-Touch Pointer Tracking Map (pointerId -> state)
+      const activePointers = new Map();
+      let lastTapTime = 0;
+      let lastTapPeg = null;
+
+      /* ========================================================================
+         5. Particle Creation & Physics
+         ======================================================================== */
+      function spawnParticle(x, y, inheritVx, inheritVy, material) {
+        let vx = 0;
+        let vy = 0;
+        let radius = 8;
+        let maxLife = 260;
+        let colorIdx = 0;
+
+        if (material === 'stardust') {
+          vx = (Math.random() - 0.5) * 1.8 + inheritVx * 0.24;
+          vy = (Math.random() - 0.5) * 1.2 + inheritVy * 0.24;
+          radius = 6 + Math.random() * 5.5;
+          maxLife = 240 + Math.random() * 140;
+          colorIdx = Math.floor(Math.random() * SPRITES.stardust.length);
+        } else if (material === 'embers') {
+          vx = (Math.random() - 0.5) * 1.6 + inheritVx * 0.2;
+          vy = -0.6 - Math.random() * 1.4 + inheritVy * 0.18;
+          radius = 7 + Math.random() * 6;
+          maxLife = 165 + Math.random() * 110;
+          colorIdx = 0;
+        } else {
+          // Liquid Light
+          vx = (Math.random() - 0.5) * 1.1 + inheritVx * 0.28;
+          vy = Math.random() * 0.9 + inheritVy * 0.28;
+          radius = 8 + Math.random() * 5;
+          maxLife = 260 + Math.random() * 150;
+          colorIdx = Math.floor(Math.random() * SPRITES.liquid.length);
+        }
+
+        const p = {
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 6,
+          vx,
+          vy,
+          material,
+          radius,
+          age: 0,
+          maxLife,
+          colorIdx,
+          phase: Math.random() * Math.PI * 2,
+          mist: false,
+          mistAlpha: 1
+        };
+
+        if (particles.length < maxParticles) {
+          particles.push(p);
+        } else {
+          if (nextParticleIndex >= maxParticles) nextParticleIndex = 0;
+          particles[nextParticleIndex] = p;
+          nextParticleIndex = (nextParticleIndex + 1) % maxParticles;
+        }
+      }
+
+      function emitStreamForPointer(ptr) {
+        const speed = Math.hypot(ptr.vx, ptr.vy);
+        const count = currentMaterial === 'liquid' ? 4 : 3;
+        const steps = Math.max(1, Math.min(4, Math.ceil(speed / 12)));
+
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          const ix = ptr.prevX + (ptr.x - ptr.prevX) * t;
+          const iy = ptr.prevY + (ptr.y - ptr.prevY) * t;
+          for (let i = 0; i < count; i++) {
+            spawnParticle(ix, iy, ptr.vx, ptr.vy, currentMaterial);
+          }
+        }
+      }
+
+      /* ========================================================================
+         6. Chime Peg Helpers
+         ======================================================================== */
+      function updateClearPegsVisibility() {
+        clearPegsPill.classList.toggle('visible', pegs.length > 0 && !isSplashOpen);
+      }
+
+      function findPegAt(x, y, isTouch = false) {
+        const hitRadius = isTouch ? 28 : (PEG_RADIUS + 10);
+        for (let i = pegs.length - 1; i >= 0; i--) {
+          const peg = pegs[i];
+          const dx = x - peg.x;
+          const dy = y - peg.y;
+          if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+            return peg;
+          }
+        }
+        return null;
+      }
+
+      function addPeg(x, y) {
+        const peg = {
+          x,
+          y,
+          radius: PEG_RADIUS,
+          bloom: 0.65,
+          lastHit: 0
+        };
+        pegs.push(peg);
+        ripples.push({ x, y, radius: PEG_RADIUS, maxRadius: 48, alpha: 0.55 });
+        synth.playChime(y / height, 5.5);
+        updateClearPegsVisibility();
+      }
+
+      function removePeg(peg) {
+        const idx = pegs.indexOf(peg);
+        if (idx !== -1) {
+          pegs.splice(idx, 1);
+          ripples.push({ x: peg.x, y: peg.y, radius: peg.radius, maxRadius: 36, alpha: 0.35 });
+          updateClearPegsVisibility();
+        }
+      }
+
+      /* ========================================================================
+         7. Dissolve to Mist Mechanic
+         ======================================================================== */
+      function dissolveToMist(clearPegs = false) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (!p.mist) {
+            p.mist = true;
+            p.mistAlpha = 0.85;
+            p.vx = p.vx * 0.25 + (Math.random() - 0.5) * 0.6;
+            p.vy = -0.35 - Math.random() * 0.65;
+          }
+        }
+
+        if (clearPegs) {
+          for (let i = 0; i < pegs.length; i++) {
+            const peg = pegs[i];
+            ripples.push({ x: peg.x, y: peg.y, radius: peg.radius, maxRadius: 44, alpha: 0.45 });
+          }
+          pegs.length = 0;
+          updateClearPegsVisibility();
+        }
+      }
+
+      /* ========================================================================
+         8. Splash Screen & Multi-Touch Pointer Interaction
+         ======================================================================== */
+      function openSplash() {
+        isSplashOpen = true;
+        activePointers.clear();
+        splashOverlay.classList.remove('hidden');
+        brandBadge.classList.add('hidden-behind-splash');
+        helpBtn.classList.add('hidden-behind-splash');
+        updateClearPegsVisibility();
+      }
+
+      function closeSplash() {
+        isSplashOpen = false;
+        splashOverlay.classList.add('hidden');
+        brandBadge.classList.remove('hidden-behind-splash');
+        helpBtn.classList.remove('hidden-behind-splash');
+        updateClearPegsVisibility();
+
+        // Unlock Web Audio API on user gesture (critical for iOS Safari & Android Chrome)
+        synth.init();
+        if (!hasStartedOnce) {
+          hasStartedOnce = true;
+          setTimeout(() => {
+            synth.playChime(0.42, 4.5);
+          }, 60);
+        }
+      }
+
+      beginBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeSplash();
+      });
+
+      helpBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSplash();
+      });
+
+      canvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (isSplashOpen) return;
+        synth.init();
+
+        const x = e.clientX;
+        const y = e.clientY;
+        const isTouch = e.pointerType === 'touch';
+
+        // Right-click removes peg immediately (in any mode)
+        if (e.button === 2) {
+          const hit = findPegAt(x, y, false);
+          if (hit) removePeg(hit);
+          return;
+        }
+
+        const ptrState = {
+          id: e.pointerId,
+          x,
+          y,
+          prevX: x,
+          prevY: y,
+          vx: 0,
+          vy: 0,
+          draggingPeg: null,
+          dragOffsetX: 0,
+          dragOffsetY: 0
+        };
+
+        if (isPegMode) {
+          const hit = findPegAt(x, y, isTouch);
+          const now = performance.now();
+
+          if (hit) {
+            // Double-tap / double-click within 320ms removes peg
+            if (lastTapPeg === hit && now - lastTapTime < 320) {
+              removePeg(hit);
+              lastTapPeg = null;
+              return;
+            }
+            lastTapPeg = hit;
+            lastTapTime = now;
+            ptrState.draggingPeg = hit;
+            ptrState.dragOffsetX = x - hit.x;
+            ptrState.dragOffsetY = y - hit.y;
+            activePointers.set(e.pointerId, ptrState);
+            canvas.classList.add('dragging-peg');
+          } else {
+            addPeg(x, y);
+            lastTapPeg = null;
+          }
+        } else {
+          // Multi-touch pouring mode
+          activePointers.set(e.pointerId, ptrState);
+          emitStreamForPointer(ptrState);
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        const ptr = activePointers.get(e.pointerId);
+        if (!ptr) return;
+
+        const x = e.clientX;
+        const y = e.clientY;
+
+        ptr.vx = x - ptr.x;
+        ptr.vy = y - ptr.y;
+        ptr.prevX = ptr.x;
+        ptr.prevY = ptr.y;
+        ptr.x = x;
+        ptr.y = y;
+
+        if (ptr.draggingPeg) {
+          ptr.draggingPeg.x = Math.max(PEG_RADIUS, Math.min(width - PEG_RADIUS, x - ptr.dragOffsetX));
+          ptr.draggingPeg.y = Math.max(PEG_RADIUS, Math.min(height - PEG_RADIUS, y - ptr.dragOffsetY));
+        }
+      });
+
+      function endPointer(e) {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.delete(e.pointerId);
+        }
+        if (activePointers.size === 0) {
+          canvas.classList.remove('dragging-peg');
+        }
+      }
+
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      /* ========================================================================
+         9. UI Dock Controls (Prevent Pointer Leakage to Canvas)
+         ======================================================================== */
+      const dockWrapper = document.getElementById('dock-wrapper');
+      dockWrapper.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+      const materialBtns = document.querySelectorAll('.dock-btn[data-material]');
+      const pegModeBtn = document.getElementById('btn-peg-mode');
+      const audioBtn = document.getElementById('btn-audio');
+      const iconAudioOn = document.getElementById('icon-audio-on');
+      const iconAudioOff = document.getElementById('icon-audio-off');
+      const labelAudio = document.getElementById('label-audio');
+      const clearBtn = document.getElementById('btn-clear');
+
+      materialBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          synth.init();
+          currentMaterial = btn.dataset.material;
+          isPegMode = false;
+          pegModeBtn.classList.remove('active');
+          canvas.classList.remove('peg-mode');
+
+          materialBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      pegModeBtn.addEventListener('click', () => {
+        synth.init();
+        isPegMode = !isPegMode;
+        pegModeBtn.classList.toggle('active', isPegMode);
+        canvas.classList.toggle('peg-mode', isPegMode);
+      });
+
+      audioBtn.addEventListener('click', () => {
+        synth.init();
+        const nextMuted = !synth.isMuted;
+        synth.setMuted(nextMuted);
+        audioBtn.classList.toggle('muted', nextMuted);
+        iconAudioOn.style.display = nextMuted ? 'none' : 'block';
+        iconAudioOff.style.display = nextMuted ? 'block' : 'none';
+        labelAudio.textContent = nextMuted ? 'Muted' : 'Sound';
+      });
+
+      clearBtn.addEventListener('click', (e) => {
+        synth.init();
+        dissolveToMist(e.shiftKey);
+      });
+
+      clearPegsPill.addEventListener('click', () => {
+        synth.init();
+        dissolveToMist(true);
+      });
+
+      /* ========================================================================
+         10. Main Simulation & Render Loop (60fps)
+         ======================================================================== */
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        // Gentle ambient stardust/ember drift while the splash screen is open
+        if (isSplashOpen && Math.random() < 0.28) {
+          const isEmber = Math.random() < 0.45;
+          const ax = Math.random() * width;
+          const ay = isEmber ? height + 10 : -10;
+          spawnParticle(ax, ay, (Math.random() - 0.5) * 1.2, 0, isEmber ? 'embers' : 'stardust');
+        }
+
+        // Emit continuous streams for all active multi-touch pointers in pour mode
+        if (!isSplashOpen && !isPegMode && activePointers.size > 0) {
+          activePointers.forEach((ptr) => {
+            if (!ptr.draggingPeg) {
+              emitStreamForPointer(ptr);
+              ptr.vx *= 0.6;
+              ptr.vy *= 0.6;
+              ptr.prevX = ptr.x;
+              ptr.prevY = ptr.y;
+            }
+          });
+        }
+
+        // 1. Silky Motion Trail Fade Wash (source-over)
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(6, 7, 11, 0.18)';
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Luminous Additive Blending for Particles & Glows
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+
+          // --- Mist Dissolution State ---
+          if (p.mist) {
+            p.x += p.vx + Math.sin(now * 0.002 + p.phase) * 0.25;
+            p.y += p.vy;
+            p.vy -= 0.008;
+            p.vx *= 0.99;
+            p.radius += 0.18;
+            p.mistAlpha -= 0.0072; // ~2 seconds at 60fps
+
+            if (p.mistAlpha <= 0.01) {
+              particles.splice(i, 1);
+              if (nextParticleIndex > i) nextParticleIndex--;
+              if (nextParticleIndex >= particles.length) nextParticleIndex = 0;
+              continue;
+            }
+
+            ctx.globalAlpha = p.mistAlpha * 0.55;
+            const d = p.radius * 2;
+            ctx.drawImage(SPRITES.mist, p.x - p.radius, p.y - p.radius, d, d);
+            continue;
+          }
+
+          // --- Standard Material Physics ---
+          p.age++;
+          const lifeRatio = p.age / p.maxLife;
+          if (lifeRatio >= 1) {
+            particles.splice(i, 1);
+            if (nextParticleIndex > i) nextParticleIndex--;
+            if (nextParticleIndex >= particles.length) nextParticleIndex = 0;
+            continue;
+          }
+
+          let bounce = 0.72;
+
+          if (p.material === 'stardust') {
+            p.vy += 0.16;
+            p.vx *= 0.992;
+            p.vy *= 0.992;
+            bounce = 0.72;
+          } else if (p.material === 'embers') {
+            p.vy -= 0.055; // Buoyant upward drift
+            // Organic sinusoidal curl turbulence
+            p.vx += Math.sin(now * 0.0032 + p.phase + p.y * 0.014) * 0.045;
+            p.vx *= 0.985;
+            p.vy *= 0.988;
+            bounce = 0.55;
+          } else {
+            // Liquid Light
+            p.vy += 0.24;
+            p.vx *= 0.975;
+            p.vy *= 0.975;
+            bounce = 0.38;
+          }
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Viewport Boundary Collisions
+          if (p.x < 4) {
+            p.x = 4;
+            p.vx = Math.abs(p.vx) * bounce;
+          } else if (p.x > width - 4) {
+            p.x = width - 4;
+            p.vx = -Math.abs(p.vx) * bounce;
+          }
+
+          if (p.y > height - 4) {
+            p.y = height - 4;
+            if (p.material === 'liquid') {
+              p.vy = -Math.abs(p.vy) * bounce;
+              // Viscous lateral spread on floor impact
+              p.vx += (Math.random() - 0.5) * 1.15;
+            } else {
+              p.vy = -Math.abs(p.vy) * bounce;
+              p.vx *= 0.94;
+            }
+          } else if (p.y < -30 && p.material === 'embers') {
+            // Let rising embers fade naturally off top
+            p.age = p.maxLife;
+          }
+
+          // Chime Peg Collisions
+          for (let j = 0; j < pegs.length; j++) {
+            const peg = pegs[j];
+            const dx = p.x - peg.x;
+            const dy = p.y - peg.y;
+            const minDist = peg.radius + 3;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < minDist * minDist && distSq > 0.0001) {
+              const dist = Math.sqrt(distSq);
+              const nx = dx / dist;
+              const ny = dy / dist;
+
+              // Push outside peg radius to prevent sticking
+              p.x = peg.x + nx * (minDist + 0.5);
+              p.y = peg.y + ny * (minDist + 0.5);
+
+              // Reflect velocity along collision normal
+              const dot = p.vx * nx + p.vy * ny;
+              if (dot < 0) {
+                p.vx = (p.vx - 2 * dot * nx) * bounce;
+                p.vy = (p.vy - 2 * dot * ny) * bounce;
+
+                if (p.material === 'liquid') {
+                  // Gentle lateral cascade around peg
+                  p.vx += nx * 0.55 + (Math.random() - 0.5) * 0.45;
+                }
+
+                // Trigger Peg Bloom, Ripple, and Pentatonic Chime (with cooldown)
+                const impactSpeed = Math.abs(dot);
+                if (impactSpeed > 0.65 && now - peg.lastHit > PEG_COOLDOWN_MS) {
+                  peg.lastHit = now;
+                  peg.bloom = 1.0;
+                  ripples.push({
+                    x: peg.x,
+                    y: peg.y,
+                    radius: peg.radius,
+                    maxRadius: 42 + Math.min(26, impactSpeed * 3.2),
+                    alpha: 0.55
+                  });
+                  synth.playChime(peg.y / height, impactSpeed);
+                }
+              }
+            }
+          }
+
+          // --- Render Particle with Pre-Rendered Offscreen Sprite ---
+          let alpha = 1;
+          let drawRadius = p.radius;
+          let sprite;
+
+          // Smooth fade-in and fade-out
+          const fadeOut = lifeRatio > 0.72 ? 1 - (lifeRatio - 0.72) / 0.28 : 1;
+
+          if (p.material === 'stardust') {
+            const twinkle = 0.72 + 0.28 * Math.sin(now * 0.012 + p.phase);
+            alpha = fadeOut * twinkle * 0.92;
+            drawRadius = p.radius * (0.85 + 0.22 * twinkle);
+            sprite = SPRITES.stardust[p.colorIdx];
+          } else if (p.material === 'embers') {
+            const flicker = 0.7 + 0.3 * Math.sin(now * 0.018 + p.phase * 2.1);
+            alpha = fadeOut * flicker * 0.9;
+            // Thermal color shift: white-gold -> amber -> deep crimson
+            const idx = lifeRatio < 0.22 ? 0 : (lifeRatio < 0.62 ? 1 : 2);
+            sprite = SPRITES.embers[idx];
+            drawRadius = p.radius * (1.05 - lifeRatio * 0.35);
+          } else {
+            // Liquid Light
+            alpha = fadeOut * 0.85;
+            sprite = SPRITES.liquid[p.colorIdx];
+          }
+
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          const diameter = drawRadius * 2;
+          ctx.drawImage(sprite, p.x - drawRadius, p.y - drawRadius, diameter, diameter);
+        }
+
+        // 3. Render Expanding Peg Impact Ripples
+        ctx.globalAlpha = 1;
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += (r.maxRadius - r.radius) * 0.11 + 0.45;
+          r.alpha *= 0.91;
+
+          if (r.alpha < 0.015) {
+            ripples.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(148, 224, 210, ${r.alpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // 4. Render Chime Pegs
+        for (let i = 0; i < pegs.length; i++) {
+          const peg = pegs[i];
+          peg.bloom *= 0.9;
+
+          // Soft outer bloom glow using pre-rendered sprite
+          const glowSize = (peg.radius * 3.2) + peg.bloom * 24;
+          ctx.globalAlpha = 0.28 + peg.bloom * 0.52;
+          ctx.drawImage(SPRITES.pegGlow, peg.x - glowSize / 2, peg.y - glowSize / 2, glowSize, glowSize);
+
+          // Luminous peg ring & translucent core
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, peg.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180, 232, 225, ${0.12 + peg.bloom * 0.35})`;
+          ctx.fill();
+
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = `rgba(195, 240, 235, ${0.62 + peg.bloom * 0.38})`;
+          ctx.stroke();
+
+          // Inner subtle dot
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.65 + peg.bloom * 0.35})`;
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      // Start Animation Loop on Window Load
+      window.onload = function () {
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
