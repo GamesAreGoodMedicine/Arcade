@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Auraflow — Bilateral Flow Runner</title>
     <!-- Load Cormorant Garamond for ethereal "aura" display typography, Space Grotesk for UI, and Inter for brand lockup -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +35,7 @@
         html, body {
             width: 100%;
             height: 100%;
+            height: 100dvh;
             overflow: hidden;
             background-color: var(--indigo-deep);
             font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -65,7 +66,11 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: clamp(14px, 3vw, 28px);
+            padding:
+                calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-top, 0px))
+                calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-right, 0px))
+                calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-bottom, 0px))
+                calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-left, 0px));
             transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -94,6 +99,7 @@
             padding: 8px 18px 8px 12px;
             box-shadow: 0 8px 32px rgba(5, 6, 18, 0.35);
             pointer-events: auto;
+            flex-shrink: 0;
             transition: transform 0.4s ease, border-color 0.4s ease;
         }
 
@@ -256,8 +262,10 @@
         /* Bottom subtle hint / breathing guide */
         .hud-bottom {
             display: flex;
-            align-items: flex-end;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
             width: 100%;
             position: relative;
         }
@@ -267,8 +275,8 @@
             font-style: italic;
             font-size: 1.05rem;
             letter-spacing: 0.16em;
-            color: rgba(190, 240, 255, 0.82);
-            text-shadow: 0 2px 14px rgba(11, 13, 33, 0.85);
+            color: rgba(190, 240, 255, 0.88);
+            text-shadow: 0 2px 14px rgba(11, 13, 33, 0.9);
             opacity: 0;
             transform: translateY(6px);
             transition: opacity 1.2s ease, transform 1.2s ease;
@@ -280,11 +288,35 @@
             transform: translateY(0);
         }
 
+        /* Subtle mobile thumb-zone indicator (fades once player starts gliding) */
+        .thumb-zone-hint {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: min(82vw, 320px);
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(14, 16, 44, 0.42);
+            border: 1px dashed rgba(140, 247, 255, 0.28);
+            color: rgba(210, 238, 255, 0.72);
+            font-size: 0.74rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease;
+        }
+
+        .thumb-zone-hint.visible {
+            opacity: 1;
+        }
+
         /* Restore Zen button (always subtly accessible in corner when HUD is hidden) */
         #zenRestoreBtn {
             position: fixed;
-            top: clamp(14px, 3vw, 28px);
-            right: clamp(14px, 3vw, 28px);
+            top: calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-top, 0px));
+            right: calc(clamp(14px, 3vw, 28px) + env(safe-area-inset-right, 0px));
             z-index: 15;
             opacity: 0;
             pointer-events: none;
@@ -292,7 +324,7 @@
         }
 
         #zenRestoreBtn.visible {
-            opacity: 0.35;
+            opacity: 0.45;
             pointer-events: auto;
         }
 
@@ -313,7 +345,12 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 24px;
+            overflow-y: auto;
+            padding:
+                calc(24px + env(safe-area-inset-top, 0px))
+                20px
+                calc(24px + env(safe-area-inset-bottom, 0px))
+                20px;
             background:
                 radial-gradient(circle at 22% 28%, rgba(114, 242, 255, 0.14), transparent 45%),
                 radial-gradient(circle at 78% 68%, rgba(255, 110, 199, 0.16), transparent 48%),
@@ -367,7 +404,7 @@
 
         .intro-title {
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(3.4rem, 11vw, 5.8rem);
+            font-size: clamp(3.2rem, 11vw, 5.8rem);
             font-weight: 600;
             letter-spacing: 0.16em;
             text-transform: uppercase;
@@ -381,7 +418,7 @@
 
         .intro-subtitle {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(0.95rem, 2.2vw, 1.08rem);
+            font-size: clamp(0.92rem, 2.2vw, 1.08rem);
             line-height: 1.65;
             font-weight: 400;
             color: rgba(226, 232, 255, 0.88);
@@ -423,7 +460,7 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             font-size: 0.78rem;
             color: rgba(196, 224, 255, 0.82);
             letter-spacing: 0.05em;
@@ -474,7 +511,7 @@
             position: relative;
             width: 100%;
             max-width: 480px;
-            height: clamp(180px, 28vh, 230px);
+            height: clamp(160px, 26vh, 230px);
             border-radius: 24px;
             overflow: hidden;
             background: radial-gradient(circle at 50% 45%, rgba(62, 24, 108, 0.65), rgba(11, 12, 36, 0.88));
@@ -563,33 +600,25 @@
             color: #ffffff;
         }
 
-        @media (max-width: 520px) {
-            .glider-cards {
-                gap: 8px;
-            }
-            .glider-card {
-                padding: 11px 6px;
-            }
-            .glider-card-vibe {
-                display: none;
-            }
-        }
-
         /* Toast notification (replaces any alert) */
         #toastMsg {
             position: fixed;
             bottom: 28px;
             left: 50%;
             transform: translateX(-50%) translateY(16px);
-            background: rgba(18, 20, 44, 0.78);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(245, 185, 113, 0.3);
+            background: rgba(14, 16, 42, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 185, 113, 0.38);
             color: var(--text-primary);
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             letter-spacing: 0.06em;
             padding: 9px 18px;
             border-radius: 999px;
+            white-space: nowrap;
+            max-width: 90vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
             opacity: 0;
             pointer-events: none;
             z-index: 40;
@@ -609,24 +638,27 @@
             bottom: clamp(68px, 11vh, 108px);
             left: 50%;
             transform: translateX(-50%) translateY(12px);
+            width: max-content;
             max-width: min(90vw, 480px);
             text-align: center;
-            padding: 11px 22px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, rgba(16, 16, 46, 0.72), rgba(44, 20, 78, 0.68));
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(114, 242, 255, 0.36);
-            box-shadow: 0 8px 30px rgba(6, 8, 24, 0.45), 0 0 22px rgba(255, 110, 199, 0.16);
-            color: rgba(242, 248, 255, 0.94);
+            padding: 12px 22px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(12, 14, 42, 0.86), rgba(40, 18, 72, 0.84));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(140, 247, 255, 0.44);
+            box-shadow: 0 10px 32px rgba(4, 6, 22, 0.62), 0 0 24px rgba(255, 110, 199, 0.2);
+            color: #f7fbff;
             font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(0.8rem, 2vw, 0.92rem);
-            letter-spacing: 0.04em;
-            line-height: 1.4;
+            font-size: clamp(0.84rem, 2.2vw, 0.94rem);
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            line-height: 1.45;
+            text-shadow: 0 1px 6px rgba(6, 8, 24, 0.75);
             opacity: 0;
             pointer-events: none;
             z-index: 22;
-            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .whisper-cue.visible {
@@ -660,11 +692,11 @@
         .vapor-card {
             width: 100%;
             max-width: 500px;
-            max-height: 90vh;
+            max-height: 88dvh;
             overflow-y: auto;
             padding: clamp(22px, 4vw, 32px);
             border-radius: 26px;
-            background: linear-gradient(160deg, rgba(18, 18, 52, 0.86), rgba(38, 18, 68, 0.82));
+            background: linear-gradient(160deg, rgba(18, 18, 52, 0.88), rgba(38, 18, 68, 0.86));
             border: 1px solid rgba(114, 242, 255, 0.34);
             box-shadow: 0 20px 60px rgba(4, 6, 20, 0.65), 0 0 36px rgba(255, 110, 199, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             text-align: center;
@@ -832,16 +864,103 @@
             margin-top: 4px;
         }
 
-        /* Mobile refinements */
+        /* ==========================================================================
+           MOBILE & TOUCH OPTIMIZATIONS
+           - Moves tutorial whisper cues & toasts to the upper sky (clear of thumbs)
+           - Elevates breath cue & adds subtle thumb-zone hint
+           - Compact, thumb-friendly top HUD bar
+           ========================================================================== */
+        @media (max-width: 768px), (pointer: coarse) {
+            /* Position tutorial bubbles cleanly below the top HUD bar, completely clear of fingers */
+            .whisper-cue {
+                top: calc(76px + env(safe-area-inset-top, 0px));
+                bottom: auto;
+                width: min(92vw, 420px);
+                padding: 12px 18px;
+                font-size: 0.88rem;
+                background: linear-gradient(135deg, rgba(10, 12, 36, 0.92), rgba(38, 16, 68, 0.90));
+                border-color: rgba(140, 247, 255, 0.58);
+                box-shadow: 0 10px 30px rgba(4, 6, 20, 0.72), 0 0 20px rgba(140, 247, 255, 0.22);
+                transform: translateX(-50%) translateY(-10px);
+            }
+
+            .whisper-cue.visible {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            /* Keep toasts high and readable on touch devices too */
+            #toastMsg {
+                top: calc(136px + env(safe-area-inset-top, 0px));
+                bottom: auto;
+                transform: translateX(-50%) translateY(-10px);
+            }
+
+            #toastMsg.show {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            /* Keep breathing cue comfortably above the bottom thumb glide zone */
+            .hud-bottom {
+                padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .breath-cue {
+                margin-bottom: 12vh;
+                background: rgba(11, 13, 36, 0.45);
+                padding: 6px 16px;
+                border-radius: 999px;
+                font-size: 0.95rem;
+            }
+
+            .thumb-zone-hint {
+                display: inline-flex;
+            }
+        }
+
         @media (max-width: 600px) {
+            .hud-top {
+                gap: 8px;
+            }
+            .resonance-card {
+                padding: 6px 12px;
+                gap: 8px;
+            }
+            .resonance-label {
+                font-size: 0.58rem;
+            }
+            .resonance-value {
+                font-size: 0.96rem;
+            }
+            .control-bar {
+                gap: 6px;
+            }
             .pill-btn .btn-text {
                 display: none;
             }
             .pill-btn {
-                padding: 9px 11px;
+                padding: 0;
+                width: 38px;
+                height: 38px;
+                min-height: 38px;
             }
             .harmonic-dots, .biome-badge {
                 display: none;
+            }
+            .glider-cards {
+                gap: 8px;
+            }
+            .glider-card {
+                padding: 11px 6px;
+            }
+            .glider-card-vibe {
+                display: none;
+            }
+            .intro-content {
+                gap: 14px;
+            }
+            .controls-legend {
+                gap: 8px;
+                font-size: 0.72rem;
             }
         }
     </style>
@@ -909,6 +1028,7 @@
 
         <div class="hud-bottom">
             <div class="breath-cue" id="breathCue">Inhale softly…</div>
+            <div class="thumb-zone-hint" id="thumbZoneHint">← Slide thumb here to glide →</div>
         </div>
     </div>
 
@@ -1089,17 +1209,17 @@
     <script>
     /**
      * ============================================================================
-     * ECHO GLIDE — BILATERAL FLOW RUNNER
+     * AURAFLOW — BILATERAL FLOW RUNNER (MOBILE & DESKTOP OPTIMIZED)
      * Architecture:
      * 1. BilateralAudioEngine : Pure Web Audio API synthesizer with generated
      *    stereo convolution reverb, evolving 4-layer harmonic drone, stereo-panned
      *    Lydian/Pentatonic ring chimes, and subtle bilateral spatial movement.
      * 2. TwilightWorld        : 2.5D perspective twilight canyon with dynamic
-     *    atmospheric color phases, starfield, aurora ribbons, 5-layer parallax
+     *    atmospheric color phases, starfield, aurora ribbons, 3-layer parallax
      *    mountain silhouettes, flanking geometric canyon walls, and water reflection.
-     * 3. MantaGlider          : Procedurally animated bioluminescent manta ray
-     *    with spring-damped bilateral gliding, banking roll, undulating wing
-     *    Bézier curves, Verlet-like ribbon tail, and dual wingtip vortex trails.
+     * 3. MantaGlider          : Procedurally animated bioluminescent glider
+     *    (Manta / Koi / Origami) with elevated mobile positioning above the
+     *    thumb glide zone so fingers never obscure the glider or upcoming rings.
      * 4. RingField & Particles: Rhythmic bilateral sine-wave ring spawner with
      *    zero fail-state (missed rings dissolve softly) and glowing ember trails.
      * ============================================================================
@@ -1218,7 +1338,6 @@
                     }
 
                     // Build base warm twilight drone + 4 unlockable harmonic layers
-                    // Frequencies: Db2 (base), Ab2 (layer 1), F3 (layer 2), C4 (layer 3), Eb4 (layer 4)
                     const layerSpecs = [
                         { freq: 69.30,  type: 'sine',     baseGain: 0.34, cutoff: 260, alwaysOn: true },  // Deep Db2 warmth
                         { freq: 138.59, type: 'triangle', baseGain: 0.14, cutoff: 340, alwaysOn: true },  // Db3 body
@@ -1283,14 +1402,13 @@
                     const data = impulse.getChannelData(ch);
                     for (let i = 0; i < length; i++) {
                         const env = Math.pow(1 - i / length, decay);
-                        // Soft filtered noise for velvety dusk tail
                         data[i] = (Math.random() * 2 - 1) * env * 0.65;
                     }
                 }
                 return impulse;
             }
 
-            /** Gently pan the ambient drone bilaterally with the manta ray (-1 to 1) */
+            /** Gently pan the ambient drone bilaterally with the glider (-1 to 1) */
             updateBilateralPan(normalizedX) {
                 if (!this.initialized || !this.dronePanner || this.muted) return;
                 const targetPan = clamp(normalizedX * 0.42, -0.45, 0.45);
@@ -1320,11 +1438,10 @@
                     const chord = bank[this.chordIndex % bank.length];
                     this.chordIndex++;
 
-                    // Slight octave shimmer on higher resonance streaks / Flow Surge
                     const shimmerBoost = streak >= 4 ? 1.0 : 0.0;
 
                     chord.forEach((freq, idx) => {
-                        const start = now + idx * 0.062; // Gentle ascending harp-like arpeggio
+                        const start = now + idx * 0.062;
                         const osc = this.ctx.createOscillator();
                         const overtone = this.ctx.createOscillator();
                         osc.type = 'sine';
@@ -1353,7 +1470,6 @@
 
                         if (this.ctx.createStereoPanner) {
                             const panner = this.ctx.createStereoPanner();
-                            // Bilateral stereo placement with gentle spread per note
                             const panVal = clamp(normalizedX * 0.65 + (idx - 1.5) * 0.08, -0.85, 0.85);
                             panner.pan.setValueAtTime(panVal, start);
                             env.connect(panner);
@@ -1369,9 +1485,7 @@
                         osc.stop(start + 2.8);
                         overtone.stop(start + 2.8);
                     });
-                } catch (err) {
-                    // Fail silently if audio context is busy
-                }
+                } catch (err) {}
             }
 
             /** Play a gentle shimmering chord when entering a new biome or Flow Surge */
@@ -1495,7 +1609,6 @@
             _startPulseLoop() {
                 this._stopPulseLoop();
                 this.beatCount = 0;
-                // 60 BPM = 1000ms per beat (half-beats at 500ms for gentle lo-fi feel)
                 this._triggerLoFiBeat();
                 this.pulseInterval = setInterval(() => this._triggerLoFiBeat(), 500);
             }
@@ -1514,7 +1627,6 @@
                     const step = this.beatCount % 4;
                     this.beatCount++;
 
-                    // Soft muted lo-fi sub-kick on beat 1 (step 0) and gentle heartbeat double on step 2
                     if (step === 0 || step === 2) {
                         const osc = this.ctx.createOscillator();
                         const gain = this.ctx.createGain();
@@ -1531,7 +1643,6 @@
                         osc.stop(now + 0.3);
                     }
 
-                    // Ultra-soft brushed shaker on off-beats (steps 1 and 3)
                     if (step === 1 || step === 3) {
                         const bufLen = Math.floor(this.ctx.sampleRate * 0.045);
                         const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
@@ -1659,7 +1770,6 @@
                 if (key === 'name') continue;
                 out[key] = lerpRGB(pA[key], pB[key], t);
             }
-            // Apply subtle mood aura shift from Choice Rings (-1 cool .. +1 warm)
             const absMood = Math.abs(moodTint);
             if (absMood > 0.01) {
                 const targetMood = moodTint > 0 ? MOOD_TINTS.warm : MOOD_TINTS.cool;
@@ -1690,6 +1800,8 @@
             width: window.innerWidth,
             height: window.innerHeight,
             dpr: Math.min(window.devicePixelRatio || 1, 2),
+            isMobileLayout: false,
+            hasTouched: false,
             time: 0,
             sessionTime: 0,
             distance: 0,
@@ -1697,12 +1809,12 @@
             // Dynamic Biomes & Choice Mood Agency
             biomeIdx: 0,
             biomeBlend: 0,
-            moodTint: 0,         // -1 (cool) to +1 (warm)
+            moodTint: 0,
             targetMoodTint: 0,
 
             // Pace, Glider Style & Modes
             paceIdx: 1,
-            gliderStyle: 0,      // 0: Manta, 1: Koi, 2: Origami
+            gliderStyle: 0,
             breathEnabled: false,
             zenMode: false,
 
@@ -1712,9 +1824,9 @@
             archwaysPassed: 0,
             harmonicStreak: 0,
             harmonicDecayTimer: 0,
-            flowSurge: 0,        // 0..1 smooth surge intensity when streak >= 4
+            flowSurge: 0,
             surgeAnnounced: false,
-            ambientBloom: 0,     // Soft screen-wide warm glow when hitting a ring
+            ambientBloom: 0,
 
             // Learn-by-Gliding Whisper Cue flags (shown once per session)
             seenCues: {
@@ -1736,12 +1848,12 @@
                 x: 0,
                 targetX: 0,
                 vx: 0,
-                bank: 0,         // Visual roll angle
+                bank: 0,
                 wingPhase: 0,
                 glowPulse: 0,
-                tail: [],        // Trailing ribbon segments
-                leftTrail: [],   // Left wingtip vortex points
-                rightTrail: []   // Right wingtip vortex points
+                tail: [],
+                leftTrail: [],
+                rightTrail: []
             },
 
             // Input state
@@ -1750,7 +1862,7 @@
                 pointerNormX: 0,
                 keysLeft: false,
                 keysRight: false,
-                touchTapDir: 0,  // Alternating thumb taps on mobile
+                touchTapDir: 0,
                 touchTapTimer: 0,
                 lastPointerMove: 0
             },
@@ -1776,30 +1888,42 @@
         const audio = new BilateralAudioEngine();
 
         // ========================================================================
-        // 4. PERSPECTIVE PROJECTION ENGINE (2.5D CANYON)
+        // 4. PERSPECTIVE PROJECTION ENGINE (2.5D CANYON — ADAPTIVE FOR MOBILE)
         // ========================================================================
-        const HORIZON_RATIO = 0.39;
-        const GLIDER_Y_RATIO = 0.81;
+        function getHorizonRatio() {
+            // Slightly higher horizon on mobile portrait to give generous canyon depth above the elevated glider
+            return state.isMobileLayout ? 0.35 : 0.39;
+        }
+
+        function getGliderYRatio() {
+            // Elevate glider on mobile/touch viewports so the bottom ~30% serves as an unobstructed thumb glide zone
+            return state.isMobileLayout ? 0.68 : 0.81;
+        }
+
+        function getHalfSpread() {
+            // Keep rings comfortably within narrow mobile portrait viewports
+            return state.isMobileLayout
+                ? Math.min(state.width * 0.42, 320)
+                : Math.min(state.width * 0.41, 460);
+        }
 
         /**
          * Project a 3D world point (worldX in [-1.5, 1.5], worldY, depth z in [0.02, 1.0])
          * z = 1.0 is at the distant horizon; z = 0.08 is right at the glider plane.
          */
         function projectPoint(worldX, worldY, z) {
-            const horizonY = state.height * HORIZON_RATIO;
-            const gliderY = state.height * GLIDER_Y_RATIO;
-            // Subtle camera pull-back during Flow Surge for an expansive gliding sensation
+            const horizonY = state.height * getHorizonRatio();
+            const gliderY = state.height * getGliderYRatio();
             const surgeFOV = 1 - state.flowSurge * 0.08;
             const invZ = 1 / (z * 3.8 + 0.22);
             const maxInvZ = 1 / (0.08 * 3.8 + 0.22);
             const scale = (invZ / maxInvZ) * surgeFOV;
 
-            // Subtle camera sway opposite to glider for cinematic parallax feel
             const camShiftX = -state.glider.x * 0.14 * (1 - scale * 0.65);
 
-            const halfSpread = Math.min(state.width * 0.41, 460);
+            const halfSpread = getHalfSpread();
             const screenX = state.width * 0.5 + (worldX + camShiftX) * halfSpread * scale;
-            const screenY = lerp(horizonY, gliderY, scale) - worldY * scale * 130;
+            const screenY = lerp(horizonY, gliderY, scale) - worldY * scale * (state.isMobileLayout ? 108 : 130);
 
             return { x: screenX, y: screenY, scale };
         }
@@ -1813,7 +1937,7 @@
             for (let i = 0; i < 110; i++) {
                 state.stars.push({
                     x: Math.random(),
-                    y: Math.random() * (HORIZON_RATIO - 0.03),
+                    y: Math.random() * 0.36,
                     size: 0.6 + Math.random() * 1.6,
                     phase: Math.random() * Math.PI * 2,
                     speed: 0.6 + Math.random() * 1.8,
@@ -1858,8 +1982,9 @@
 
             // Initialize manta tail segments
             state.glider.tail = [];
+            const initialGliderY = state.height * getGliderYRatio();
             for (let i = 0; i < 16; i++) {
-                state.glider.tail.push({ x: state.width * 0.5, y: state.height * GLIDER_Y_RATIO + i * 5 });
+                state.glider.tail.push({ x: state.width * 0.5, y: initialGliderY + i * 5 });
             }
 
             // Pre-seed glowing rings along the canyon so they are immediately visible on load
@@ -1887,6 +2012,8 @@
             state.width = window.innerWidth;
             state.height = window.innerHeight;
             state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            state.isMobileLayout = state.width <= 768 || (coarsePointer && state.height > state.width);
 
             canvas.width = Math.floor(state.width * state.dpr);
             canvas.height = Math.floor(state.height * state.dpr);
@@ -1901,7 +2028,7 @@
         // ========================================================================
         function setupInputs() {
             const updatePointerX = (clientX) => {
-                const halfSpread = Math.min(state.width * 0.41, 460);
+                const halfSpread = getHalfSpread();
                 const norm = (clientX - state.width * 0.5) / halfSpread;
                 state.input.pointerNormX = clamp(norm, -0.94, 0.94);
                 state.input.pointerActive = true;
@@ -1920,30 +2047,31 @@
                 updatePointerX(e.clientX);
             });
 
-            // Touch drag & alternating bilateral left/right thumb taps
+            // Mobile Touch Drag (smooth direct tracking) & Bilateral Tap Support
             let touchStartX = 0;
+            let touchStartTime = 0;
             let touchMoved = false;
 
             canvas.addEventListener('touchstart', (e) => {
-                if (!state.started) return;
+                if (!state.started || state.pausedForSummary) return;
                 audio.init();
+                if (!state.hasTouched) {
+                    state.hasTouched = true;
+                    thumbZoneHint.classList.remove('visible');
+                }
                 if (e.touches.length > 0) {
                     const tx = e.touches[0].clientX;
                     touchStartX = tx;
+                    touchStartTime = performance.now();
                     touchMoved = false;
-
-                    // Gentle bilateral nudge toward tapped side
-                    const tapSide = tx < state.width * 0.5 ? -1 : 1;
-                    state.input.pointerActive = false;
-                    state.glider.targetX = clamp(state.glider.targetX + tapSide * 0.34, -0.92, 0.92);
                 }
             }, { passive: true });
 
             canvas.addEventListener('touchmove', (e) => {
-                if (!state.started) return;
+                if (!state.started || state.pausedForSummary) return;
                 if (e.touches.length > 0) {
                     const tx = e.touches[0].clientX;
-                    if (Math.abs(tx - touchStartX) > 10) {
+                    if (Math.abs(tx - touchStartX) > 6) {
                         touchMoved = true;
                     }
                     if (touchMoved) {
@@ -1953,7 +2081,14 @@
             }, { passive: true });
 
             canvas.addEventListener('touchend', () => {
-                if (touchMoved) {
+                if (!state.started || state.pausedForSummary) return;
+                const tapDuration = performance.now() - touchStartTime;
+                if (!touchMoved && tapDuration < 260) {
+                    // Quick left/right thumb tap performs a smooth bilateral glide nudge
+                    const tapSide = touchStartX < state.width * 0.5 ? -1 : 1;
+                    state.input.pointerActive = false;
+                    state.glider.targetX = clamp(state.glider.targetX + tapSide * 0.36, -0.92, 0.92);
+                } else {
                     state.input.pointerActive = false;
                 }
             }, { passive: true });
@@ -2000,6 +2135,7 @@
         const paceLabel = document.getElementById('paceLabel');
         const breathBtn = document.getElementById('breathBtn');
         const breathCue = document.getElementById('breathCue');
+        const thumbZoneHint = document.getElementById('thumbZoneHint');
         const soundBtn = document.getElementById('soundBtn');
         const soundIconOn = document.getElementById('soundIconOn');
         const soundIconOff = document.getElementById('soundIconOff');
@@ -2045,7 +2181,7 @@
         const whisperQueue = [];
         let whisperActive = false;
 
-        function showWhisperCue(key, message, duration = 4000) {
+        function showWhisperCue(key, message, duration = 4200) {
             if (!state.started || state.seenCues[key]) return;
             state.seenCues[key] = true;
             whisperQueue.push({ message, duration });
@@ -2130,7 +2266,7 @@
             hudLayer.classList.toggle('zen-hidden', state.zenMode);
             zenRestoreBtn.classList.toggle('visible', state.zenMode);
             if (state.zenMode) {
-                showToast('Zen Mode — Press H to restore HUD');
+                showToast('Zen Mode — Tap eye icon or H to restore');
             }
         }
 
@@ -2153,6 +2289,7 @@
             stopPreviewAnimation();
             state.started = true;
             state.pausedForSummary = false;
+            state.hasTouched = false;
             state.sessionTime = 0;
             state.resonance = 0;
             state.stardustCollected = 0;
@@ -2166,6 +2303,12 @@
             updateHarmonicUI();
             gliderSelectOverlay.classList.add('hidden');
             document.body.classList.remove('show-cursor');
+
+            // Show subtle bottom thumb-zone hint on mobile until the user touches the screen
+            if (state.isMobileLayout) {
+                thumbZoneHint.classList.add('visible');
+                setTimeout(() => thumbZoneHint.classList.remove('visible'), 5500);
+            }
 
             // First Learn-by-Gliding whisper cue
             setTimeout(() => {
@@ -2357,7 +2500,6 @@
             const bodyLen = wingSpan * 0.65;
             const flap = Math.sin(t * 3.4) * 10;
 
-            // Update wingtip trails
             const cosB = Math.cos(bank);
             const sinB = Math.sin(bank);
             previewState.trailsL.unshift({ x: cx - wingSpan * cosB, y: cy + flap * 0.6 - wingSpan * sinB * 0.5 });
@@ -2370,7 +2512,6 @@
                 previewState.trailsR[i].y += 95 * dt;
             }
 
-            // Draw wingtip trails
             const drawPTrail = (pts, col) => {
                 if (pts.length < 3) return;
                 pctx.save();
@@ -2390,7 +2531,6 @@
             drawPTrail(previewState.trailsL, a => `rgba(114, 242, 255, ${a})`);
             drawPTrail(previewState.trailsR, a => `rgba(255, 110, 199, ${a})`);
 
-            // Draw selected glider silhouette with vaporwave glow
             pctx.save();
             pctx.translate(cx, cy);
             pctx.rotate(bank);
@@ -2415,7 +2555,6 @@
             pctx.shadowBlur = 18;
 
             if (state.gliderStyle === 0) {
-                // Manta Ray
                 pctx.beginPath();
                 pctx.moveTo(0, -bodyLen * 0.82);
                 pctx.bezierCurveTo(wingSpan * 0.28, -bodyLen * 0.65, wingSpan * 0.72, -bodyLen * 0.18 + flap * 0.4, wingSpan, flap);
@@ -2433,7 +2572,6 @@
                 pctx.lineTo(0, bodyLen * 0.58);
                 pctx.stroke();
 
-                // Animated flowing tail
                 pctx.strokeStyle = 'rgba(155, 247, 255, 0.75)';
                 pctx.lineWidth = 2.4;
                 pctx.lineCap = 'round';
@@ -2442,7 +2580,6 @@
                 pctx.quadraticCurveTo(Math.sin(t * 5) * 10, bodyLen * 1.25, Math.sin(t * 5 - 1.2) * 14, bodyLen * 1.7);
                 pctx.stroke();
             } else if (state.gliderStyle === 1) {
-                // Glowing Koi
                 const sway = Math.sin(t * 4.2) * 8;
                 pctx.fillStyle = 'rgba(155, 247, 255, 0.62)';
                 pctx.beginPath();
@@ -2473,7 +2610,6 @@
                 pctx.ellipse(0, -bodyLen * 0.22, wingSpan * 0.12, bodyLen * 0.24, 0, 0, Math.PI * 2);
                 pctx.fill();
             } else {
-                // Origami Paper Plane
                 pctx.fillStyle = '#ffffff';
                 pctx.beginPath();
                 pctx.moveTo(0, -bodyLen * 1.05);
@@ -2568,9 +2704,9 @@
             const newRing = {
                 worldX,
                 worldY,
-                z: initialZ,         // Starts near horizon (or pre-seeded depth)
-                radius: 70,          // Generous luminous ring radius
-                state: 'active',     // 'active' | 'collected' | 'fading'
+                z: initialZ,
+                radius: 70,
+                state: 'active',
                 opacity: smoothstep(1.0, 0.78, initialZ),
                 expandScale: 1,
                 rotation: Math.random() * Math.PI * 2,
@@ -2597,6 +2733,7 @@
 
             state.lastNormalRing = newRing;
         }
+
         /** Spawn a graceful S-curved Stardust Stream that leads directly from prevRing into nextRing */
         function spawnStardustStreamBetween(prevRing, nextRing) {
             const count = 7;
@@ -2607,9 +2744,7 @@
 
             for (let i = 0; i < count; i++) {
                 const t = (i + 0.5) / count;
-                // Smooth ease-in-out interpolation from prevRing.worldX to nextRing.worldX
                 const eased = t * t * (3 - 2 * t);
-                // Subtle S-flourish that stays tightly aligned with the path and converges directly onto nextRing
                 const gentleS = Math.sin(t * Math.PI * 2) * 0.08 * curveDir;
                 const worldX = clamp(lerp(prevRing.worldX, nextRing.worldX, eased) + gentleS, -0.84, 0.84);
                 const worldY = lerp(prevRing.worldY, nextRing.worldY, eased) + Math.sin(t * Math.PI) * 0.025;
@@ -2637,7 +2772,6 @@
         }
 
         function spawnRingParticles(screenX, screenY, palette, count = 28, softFade = false, customColors = null) {
-            // Keep particle count capped for silky 120fps performance
             if (state.particles.length > 220) {
                 state.particles.splice(0, count);
             }
@@ -2661,10 +2795,11 @@
 
         /** Spawn a gentle burst of shooting stars (triggered on Prismatic Archway pass-through) */
         function triggerShootingStarShower(count = 5) {
+            const horizonRatio = getHorizonRatio();
             for (let i = 0; i < count; i++) {
                 state.shootingStars.push({
                     x: Math.random() * state.width * 0.8 + state.width * 0.1,
-                    y: Math.random() * state.height * (HORIZON_RATIO * 0.55),
+                    y: Math.random() * state.height * (horizonRatio * 0.65),
                     vx: (Math.random() > 0.5 ? 1 : -1) * (260 + Math.random() * 240),
                     vy: 80 + Math.random() * 110,
                     life: 1.0
@@ -2701,7 +2836,6 @@
             // --- Update Glider Movement (Silky floaty horizontal physics) ---
             const g = state.glider;
             if (!state.started || state.pausedForSummary) {
-                // Autonomous gentle preview / pause drift
                 const nextRing = state.rings.find(r => r.state === 'active' && r.z > 0.07);
                 g.targetX = nextRing ? nextRing.worldX : Math.sin(state.time * 0.65) * 0.58;
             } else if (state.input.pointerActive) {
@@ -2713,7 +2847,7 @@
                 }
             }
 
-            // Spring-damper interpolation for weightless underwater/air gliding feel
+            // Spring-damper interpolation for weightless gliding feel
             const stiffness = 6.2;
             const damping = 0.84;
             const force = (g.targetX - g.x) * stiffness;
@@ -2726,15 +2860,14 @@
             g.wingPhase += dt * (2.6 + Math.abs(g.vx) * 1.2);
             g.glowPulse = Math.max(0, g.glowPulse - dt * 1.1);
 
-            // Bilateral stereo audio pan follows manta position
+            // Bilateral stereo audio pan follows glider position
             audio.updateBilateralPan(g.x);
 
-            // Update manta screen coordinates & ribbon trails
+            // Update glider screen coordinates & ribbon trails
             const gliderProj = projectPoint(g.x, 0, 0.08);
             const gx = gliderProj.x;
             const gy = gliderProj.y + Math.sin(state.time * 2.1) * 5;
 
-            // Update flowing tail segments
             if (g.tail.length > 0) {
                 g.tail[0].x = gx;
                 g.tail[0].y = gy + 14;
@@ -2746,8 +2879,7 @@
                 }
             }
 
-            // Wingtip vortex trails
-            const wingSpan = clamp(state.width * 0.052, 34, 54);
+            const wingSpan = clamp(state.width * (state.isMobileLayout ? 0.082 : 0.052), 30, 54);
             const wingLift = Math.sin(g.wingPhase) * 9;
             const cosB = Math.cos(g.bank);
             const sinB = Math.sin(g.bank);
@@ -2768,7 +2900,6 @@
             if (g.leftTrail.length > 26) g.leftTrail.pop();
             if (g.rightTrail.length > 26) g.rightTrail.pop();
 
-            // Drift trails downward to reinforce forward velocity
             const trailDriftY = 145 * effectiveSpeed * dt;
             for (let i = 0; i < g.leftTrail.length; i++) {
                 g.leftTrail[i].y += trailDriftY;
@@ -2777,7 +2908,7 @@
                 g.rightTrail[i].alpha *= Math.pow(0.92, dt * 60);
             }
 
-            // Update Wingtip Companions (fade in and mirror bilateral sway during Flow Surge)
+            // Update Wingtip Companions
             for (let i = 0; i < state.companions.length; i++) {
                 const c = state.companions[i];
                 c.phase += dt * 3.4;
@@ -2789,7 +2920,7 @@
                 c.y = c.y === 0 ? targetCY : lerp(c.y, targetCY, Math.min(1, dt * 5.2));
             }
 
-            // Update drifting blossom petals (Blossom Valley biome)
+            // Update drifting blossom petals
             for (let i = 0; i < state.blossoms.length; i++) {
                 const b = state.blossoms[i];
                 b.x += (b.vx - g.vx * 18) * dt;
@@ -2802,7 +2933,7 @@
                 }
             }
 
-            // --- Spawn & Update Rings of Light (Active both in preview & live glide) ---
+            // --- Spawn & Update Rings of Light ---
             const zSpeed = 0.24 * effectiveSpeed;
             const palette = getBlendedPalette(state.biomeBlend, state.moodTint);
 
@@ -2829,12 +2960,10 @@
                     orb.z -= zSpeed * dt;
                     if (orb.z > 0.02 && !orb.collected) anyAlive = true;
 
-                    // Trigger Stardust whisper cue when first ribbon approaches
                     if (!state.seenCues.stardust && orb.z < 0.72 && orb.z > 0.2) {
                         showWhisperCue('stardust', 'Sweep through stardust ribbons for gentle wind-chime cascades.');
                     }
 
-                    // Generous collection window near glider plane
                     if (!orb.collected && orb.z <= 0.13 && orb.z >= 0.04) {
                         if (Math.abs(orb.worldX - g.x) < 0.24) {
                             orb.collected = true;
@@ -2902,9 +3031,10 @@
             state.shootingStarTimer -= dt;
             if (state.shootingStarTimer <= 0) {
                 state.shootingStarTimer = 4 + Math.random() * 6;
+                const horizonRatio = getHorizonRatio();
                 state.shootingStars.push({
                     x: Math.random() * state.width * 0.8 + state.width * 0.1,
-                    y: Math.random() * state.height * (HORIZON_RATIO * 0.6),
+                    y: Math.random() * state.height * (horizonRatio * 0.6),
                     vx: (Math.random() > 0.5 ? 1 : -1) * (280 + Math.random() * 220),
                     vy: 90 + Math.random() * 110,
                     life: 1.0
@@ -2923,25 +3053,20 @@
                 r.z -= zSpeed * dt;
                 r.rotation += r.rotSpeed * dt;
 
-                // Fade in quickly from horizon mist so rings are clearly visible early
                 if (r.state === 'active') {
                     r.opacity = smoothstep(1.0, 0.80, r.z);
 
-                    // Whisper cue on first Choice Ring pair appearance
                     if (r.choiceType && !state.seenCues.choice && r.z < 0.75 && r.z > 0.25) {
                         showWhisperCue('choice', 'Pick your aura — Warmth shifts to golden chords, Calm shifts to cool synth.');
                     }
 
-                    // Check generous, forgiving pass-through window at glider plane (z ≈ 0.08)
                     if (r.z <= 0.13 && r.z >= 0.035) {
                         const dx = Math.abs(r.worldX - g.x);
                         if (dx < 0.25) {
-                            // Ring woven!
                             r.state = 'collected';
                             state.ambientBloom = 1.0;
                             g.glowPulse = 1.0;
 
-                            // If this was a Choice Ring, dissolve its unchosen twin softly & shift mood
                             if (r.choiceType) {
                                 state.targetMoodTint = r.choiceType === 'warm' ? 1.0 : -1.0;
                                 showToast(r.choiceType === 'warm' ? 'Aura shifted: Warmth' : 'Aura shifted: Calm');
@@ -2957,7 +3082,6 @@
                                 state.harmonicStreak = Math.min(8, state.harmonicStreak + 1);
                                 state.harmonicDecayTimer = 0;
 
-                                // Announce Flow Surge once per streak
                                 if (state.harmonicStreak >= 4 && !state.surgeAnnounced) {
                                     state.surgeAnnounced = true;
                                     if (!state.seenCues.surge) {
@@ -2968,7 +3092,6 @@
                                     audio.playMilestoneFlourish();
                                 }
 
-                                // Transition to a new Biome every 10 rings woven
                                 if (state.resonance > 0 && state.resonance % 10 === 0) {
                                     state.biomeIdx = (state.biomeIdx + 1) % BIOMES.length;
                                     const nextName = BIOMES[state.biomeIdx].name;
@@ -2977,13 +3100,11 @@
                                     audio.playMilestoneFlourish();
                                 }
 
-                                // Update HUD cleanly
                                 resonanceCountEl.textContent = state.resonance;
                                 resonanceCard.classList.add('pulse');
                                 setTimeout(() => resonanceCard.classList.remove('pulse'), 320);
                                 updateHarmonicUI();
 
-                                // Trigger bilateral ascending synth chord (respecting choice mood)
                                 audio.playRingChord(r.worldX, state.harmonicStreak, r.choiceType);
                             }
 
@@ -2992,7 +3113,6 @@
                             spawnRingParticles(proj.x, proj.y, palette, 32, false, customCols);
                         }
                     } else if (r.z < 0.035) {
-                        // Zero fail-state: missed ring simply dissolves into soft twilight embers
                         r.state = 'fading';
                         if (state.started && !r.choiceType) {
                             state.harmonicStreak = Math.max(0, state.harmonicStreak - 1);
@@ -3040,9 +3160,8 @@
         function render() {
             const w = state.width;
             const h = state.height;
-            const horizonY = h * HORIZON_RATIO;
+            const horizonY = h * getHorizonRatio();
             const pal = getBlendedPalette(state.biomeBlend, state.moodTint);
-            // Subtle 60 BPM visual pulse when Lo-Fi Pulse is enabled
             const beatPulse = audio.pulseEnabled ? Math.pow(0.5 + 0.5 * Math.cos(state.time * Math.PI * 2), 4) : 0;
 
             // --------------------------------------------------------------------
@@ -3055,7 +3174,6 @@
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, w, horizonY + 2);
 
-            // Soft setting twilight sun / horizon glow
             const sunX = w * 0.5 - state.glider.x * w * 0.04;
             const sunRadius = Math.min(w, h) * (0.32 + beatPulse * 0.025 + state.ambientBloom * 0.04);
             const sunGrad = ctx.createRadialGradient(sunX, horizonY, 4, sunX, horizonY, sunRadius);
@@ -3119,7 +3237,6 @@
             ctx.fillStyle = waterGrad;
             ctx.fillRect(0, horizonY, w, h - horizonY);
 
-            // Shimmering horizon reflection path down the center of the river
             const reflGrad = ctx.createRadialGradient(sunX, horizonY, 6, sunX, horizonY + (h - horizonY) * 0.35, w * 0.42);
             reflGrad.addColorStop(0, rgbStr(pal.sunGlow, 0.34 + beatPulse * 0.08));
             reflGrad.addColorStop(0.45, rgbStr(pal.skyHoriz, 0.14));
@@ -3127,7 +3244,6 @@
             ctx.fillStyle = reflGrad;
             ctx.fillRect(0, horizonY, w, h - horizonY);
 
-            // Subtle scrolling synthwave horizon grid (strongest in Vaporwave Dusk biome)
             const wrappedBiome = ((state.biomeBlend % BIOMES.length) + BIOMES.length) % BIOMES.length;
             const vaporWeight = Math.max(0.14, 1 - Math.abs(wrappedBiome - 2));
             ctx.save();
@@ -3178,7 +3294,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Soft rim highlight facing the glowing canyon center
                 ctx.strokeStyle = rgbStr(pal.skyHoriz, alpha * 0.22);
                 ctx.lineWidth = Math.max(0.8, 1.8 * baseInner.scale);
                 ctx.beginPath();
@@ -3322,7 +3437,6 @@
                 const h1 = Math.sin(nx * freq + seed) * amp * 0.58;
                 const h2 = Math.sin(nx * freq * 2.3 + seed * 1.7) * amp * 0.28;
                 const h3 = Math.cos(nx * freq * 0.65 - seed) * amp * 0.24;
-                // Dip gently in the center to frame the canyon passage
                 const centerDip = 0.35 + 0.65 * Math.min(1, Math.abs((x / w) - 0.5) * 2.2);
                 const y = horizonY - Math.max(4, (h1 + h2 + h3 + amp * 0.75) * centerDip);
                 ctx.lineTo(x, y);
@@ -3336,7 +3450,8 @@
         function drawLightRing(ring, pal) {
             if (ring.opacity <= 0.01 || ring.z <= 0.005) return;
             const proj = projectPoint(ring.worldX, ring.worldY, ring.z);
-            const radius = Math.max(4, ring.radius * proj.scale * ring.expandScale);
+            const mobileRingScale = state.isMobileLayout ? 0.84 : 1.0;
+            const radius = Math.max(4, ring.radius * mobileRingScale * proj.scale * ring.expandScale);
 
             const ringCore = ring.choiceType ? MOOD_TINTS[ring.choiceType].ringCore : pal.ringCore;
             const ringGlow = ring.choiceType ? MOOD_TINTS[ring.choiceType].ringGlow : pal.ringGlow;
@@ -3344,7 +3459,6 @@
             ctx.save();
             ctx.translate(proj.x, proj.y);
 
-            // Soft reflection on the twilight river below
             const reflY = radius * 1.35 + 16 * proj.scale;
             const reflGrad = ctx.createRadialGradient(0, reflY, 1, 0, reflY, radius * 1.25);
             reflGrad.addColorStop(0, rgbStr(ringGlow, ring.opacity * 0.22));
@@ -3356,7 +3470,6 @@
 
             ctx.globalCompositeOperation = 'lighter';
 
-            // Outer ambient halo
             const halo = ctx.createRadialGradient(0, 0, radius * 0.55, 0, 0, radius * 1.55);
             halo.addColorStop(0, rgbStr(ringGlow, 0));
             halo.addColorStop(0.55, rgbStr(ringGlow, ring.opacity * 0.38));
@@ -3366,7 +3479,6 @@
             ctx.arc(0, 0, radius * 1.55, 0, Math.PI * 2);
             ctx.fill();
 
-            // Main luminous torus ring
             ctx.strokeStyle = rgbStr(ringGlow, ring.opacity * 0.85);
             ctx.lineWidth = Math.max(2, 6.5 * proj.scale);
             ctx.shadowColor = rgbStr(ringGlow, 0.9);
@@ -3375,7 +3487,6 @@
             ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Bright inner white-gold / cyan filament
             ctx.shadowBlur = 0;
             ctx.strokeStyle = rgbStr(ringCore, ring.opacity * 0.95);
             ctx.lineWidth = Math.max(1, 2.4 * proj.scale);
@@ -3383,7 +3494,6 @@
             ctx.arc(0, 0, radius, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Orbiting light spark along the ring perimeter
             const sparkX = Math.cos(ring.rotation) * radius;
             const sparkY = Math.sin(ring.rotation) * radius;
             ctx.fillStyle = `rgba(255, 255, 255, ${ring.opacity * 0.95})`;
@@ -3391,7 +3501,6 @@
             ctx.arc(sparkX, sparkY, Math.max(1.5, 3.8 * proj.scale), 0, Math.PI * 2);
             ctx.fill();
 
-            // Floating Warmth / Calm label above Choice Rings
             if (ring.choiceLabel && ring.state === 'active' && proj.scale > 0.24) {
                 ctx.globalCompositeOperation = 'source-over';
                 ctx.font = `600 ${Math.round(clamp(13 * proj.scale, 10, 15))}px 'Space Grotesk', sans-serif`;
@@ -3409,7 +3518,6 @@
             const alpha = smoothstep(1.0, 0.80, arch.z) * smoothstep(0.01, 0.07, arch.z);
             if (alpha <= 0.01) return;
 
-            // Outer rock buttresses anchored directly into the flanking canyon walls
             const lOutBase  = projectPoint(-2.05, -0.12, arch.z);
             const rOutBase  = projectPoint( 2.05, -0.12, arch.z);
             const lOutCliff = projectPoint(-1.72,  1.45, arch.z);
@@ -3418,7 +3526,6 @@
             const rCrown    = projectPoint( 0.78,  2.12, arch.z);
             const topApex   = projectPoint( 0.00,  2.28, arch.z);
 
-            // Inner sculpted stone arch opening (graceful faceted canyon span)
             const lInBase   = projectPoint(-1.14, -0.12, arch.z);
             const rInBase   = projectPoint( 1.14, -0.12, arch.z);
             const lInWall   = projectPoint(-1.02,  0.88, arch.z);
@@ -3429,7 +3536,7 @@
 
             ctx.save();
 
-            // 1. Soft luminous aura waterfall / mist curtain beneath the canyon arch
+            // 1. Soft luminous aura mist curtain beneath the canyon arch
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             const veilGrad = ctx.createLinearGradient(0, inApex.y, 0, lInBase.y);
@@ -3448,7 +3555,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Luminous reflection shimmer across the river directly below the arch
             const reflY = lInBase.y + 8 * lInBase.scale;
             const reflGrad = ctx.createLinearGradient(lInBase.x, reflY, rInBase.x, reflY);
             reflGrad.addColorStop(0, rgbStr(pal.ringGlow, 0));
@@ -3460,7 +3566,7 @@
             ctx.fillRect(lInBase.x, reflY - 12 * lInBase.scale, rInBase.x - lInBase.x, 26 * lInBase.scale);
             ctx.restore();
 
-            // 2. Sculpted Canyon Rock Arch Silhouette (matches flanking canyonPillars seamlessly)
+            // 2. Sculpted Canyon Rock Arch Silhouette
             const rockGrad = ctx.createLinearGradient(0, topApex.y, 0, lOutBase.y);
             rockGrad.addColorStop(0, rgbStr(pal.mtnNear, alpha * 0.94));
             rockGrad.addColorStop(0.5, rgbStr(pal.canyon, alpha * 0.96));
@@ -3468,7 +3574,6 @@
 
             ctx.fillStyle = rockGrad;
             ctx.beginPath();
-            // Outer rock contour (left to right)
             ctx.moveTo(lOutBase.x, lOutBase.y + 50);
             ctx.lineTo(lOutBase.x, lOutBase.y);
             ctx.lineTo(lOutCliff.x, lOutCliff.y);
@@ -3478,7 +3583,6 @@
             ctx.lineTo(rOutCliff.x, rOutCliff.y);
             ctx.lineTo(rOutBase.x, rOutBase.y);
             ctx.lineTo(rOutBase.x, rOutBase.y + 50);
-            // Cut back along the inner arch span (right to left)
             ctx.lineTo(rInBase.x, rInBase.y + 50);
             ctx.lineTo(rInBase.x, rInBase.y);
             ctx.lineTo(rInWall.x, rInWall.y);
@@ -3491,7 +3595,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Subtle upper horizon rim highlight on the top crest of the rock bridge
             ctx.strokeStyle = rgbStr(pal.skyHoriz, alpha * 0.34);
             ctx.lineWidth = Math.max(1, 2.0 * lInBase.scale);
             ctx.beginPath();
@@ -3502,7 +3605,7 @@
             ctx.lineTo(rOutCliff.x, rOutCliff.y);
             ctx.stroke();
 
-            // 3. Bright Bioluminescent Crystal Rim & Aura Veins lining the inner canyon arch
+            // 3. Bright Bioluminescent Crystal Rim & Aura Veins
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
 
@@ -3511,7 +3614,6 @@
             rimGrad.addColorStop(0.5, rgbStr(pal.ringCore, alpha * 0.98));
             rimGrad.addColorStop(1, rgbStr(pal.ringGlow, alpha * 0.92));
 
-            // Glowing inner canyon edge
             ctx.strokeStyle = rimGrad;
             ctx.lineWidth = Math.max(2.2, 5.8 * lInBase.scale);
             ctx.lineJoin = 'round';
@@ -3527,13 +3629,11 @@
             ctx.lineTo(rInBase.x, rInBase.y);
             ctx.stroke();
 
-            // Crisp bright white-aura inner filament
             ctx.shadowBlur = 0;
             ctx.strokeStyle = `rgba(255, 252, 245, ${alpha * 0.85})`;
             ctx.lineWidth = Math.max(1, 1.8 * lInBase.scale);
             ctx.stroke();
 
-            // Delicate glowing mineral veins etched into the rock facets
             ctx.strokeStyle = rgbStr(pal.ringCore, alpha * 0.42);
             ctx.lineWidth = Math.max(0.8, 1.4 * lInBase.scale);
             ctx.beginPath();
@@ -3545,7 +3645,6 @@
             ctx.lineTo(topApex.x, lerp(inApex.y, topApex.y, 0.62));
             ctx.stroke();
 
-            // Shimmering crystal node at the apex of the arch
             const pulse = 0.8 + 0.25 * Math.sin(state.time * 3.8 + arch.seed);
             const nodeR = Math.max(2.5, 9 * lInBase.scale * pulse);
             const nodeGlow = ctx.createRadialGradient(inApex.x, inApex.y, 1, inApex.x, inApex.y, nodeR * 2.4);
@@ -3580,7 +3679,6 @@
                     visiblePts.push({ proj, alpha, pulse: o.pulsePhase });
                 }
 
-                // Soft luminous silk thread connecting the orbs in the stream
                 if (visiblePts.length > 1) {
                     ctx.strokeStyle = `rgba(140, 247, 255, 0.28)`;
                     ctx.lineWidth = 1.6;
@@ -3593,7 +3691,6 @@
                     ctx.stroke();
                 }
 
-                // Individual glowing firefly orbs
                 for (let i = 0; i < visiblePts.length; i++) {
                     const { proj, alpha, pulse } = visiblePts[i];
                     const shimmer = 0.8 + 0.25 * Math.sin(state.time * 5 + pulse);
@@ -3624,7 +3721,6 @@
                 ctx.translate(c.x, c.y);
                 ctx.rotate(state.glider.bank * 0.8);
 
-                // Soft glowing aura
                 const aura = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
                 aura.addColorStop(0, rgbStr(pal.ringCore, c.alpha * 0.75));
                 aura.addColorStop(1, rgbStr(pal.ringGlow, 0));
@@ -3633,7 +3729,6 @@
                 ctx.arc(0, 0, 18, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Tiny mini-manta / luminous wisp silhouette
                 const flap = Math.sin(c.phase * 1.6) * 3.5;
                 ctx.fillStyle = `rgba(255, 252, 245, ${c.alpha * 0.92})`;
                 ctx.beginPath();
@@ -3654,11 +3749,10 @@
             const proj = projectPoint(g.x, 0, 0.08);
             const x = proj.x;
             const y = proj.y + Math.sin(state.time * 2.1) * 5;
-            const wingSpan = clamp(state.width * 0.052, 34, 54);
+            const wingSpan = clamp(state.width * (state.isMobileLayout ? 0.082 : 0.052), 30, 54);
             const bodyLen = wingSpan * 0.62;
             const flap = Math.sin(g.wingPhase) * 9;
 
-            // Iridescent shimmer shift for wingtip trails during Flow Surge
             const surgeTrailColor = state.flowSurge > 0.1
                 ? [
                     Math.round(180 + 75 * Math.sin(state.time * 2.4)),
@@ -3669,11 +3763,9 @@
 
             ctx.save();
 
-            // 1. Wingtip Vortex Ribbon Trails
             drawRibbonTrail(g.leftTrail, pal.ringCore, surgeTrailColor);
             drawRibbonTrail(g.rightTrail, pal.ringCore, surgeTrailColor);
 
-            // 2. Flowing Bioluminescent Tail (Manta & Koi)
             if (state.gliderStyle !== 2 && g.tail.length > 2) {
                 ctx.beginPath();
                 ctx.moveTo(g.tail[0].x, g.tail[0].y);
@@ -3689,7 +3781,6 @@
                 ctx.stroke();
             }
 
-            // 3. Soft Shadow / Reflection beneath Glider
             const shadowGrad = ctx.createRadialGradient(x, y + 32, 2, x, y + 32, wingSpan * 0.95);
             shadowGrad.addColorStop(0, rgbStr(pal.ringGlow, 0.16 + g.glowPulse * 0.18));
             shadowGrad.addColorStop(1, rgbStr(pal.ringGlow, 0));
@@ -3698,11 +3789,9 @@
             ctx.ellipse(x, y + 32, wingSpan * 0.85, 13, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 4. Glider Body with Banking Rotation
             ctx.translate(x, y);
             ctx.rotate(g.bank);
 
-            // Radiant aura around glider (blooms when passing through rings or in Flow Surge)
             const auraRad = wingSpan * (1.25 + g.glowPulse * 0.55 + state.flowSurge * 0.25);
             const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, auraRad);
             aura.addColorStop(0, rgbStr(pal.ringCore, 0.36 + g.glowPulse * 0.34));
@@ -3723,7 +3812,6 @@
             ctx.shadowBlur = 16 + g.glowPulse * 14;
 
             if (state.gliderStyle === 0) {
-                // --- STYLE 0: BIOLUMINESCENT MANTA RAY ---
                 ctx.beginPath();
                 ctx.moveTo(0, -bodyLen * 0.82);
                 ctx.bezierCurveTo(wingSpan * 0.28, -bodyLen * 0.65, wingSpan * 0.72, -bodyLen * 0.18 + flap * 0.4, wingSpan, flap);
@@ -3748,16 +3836,13 @@
                 ctx.quadraticCurveTo(0, -bodyLen * 0.22, wingSpan * 0.45, flap * 0.35);
                 ctx.stroke();
             } else if (state.gliderStyle === 1) {
-                // --- STYLE 1: GLOWING KOI ---
                 const sway = Math.sin(g.wingPhase * 1.15) * 6;
-                // Translucent Pectoral Fins
                 ctx.fillStyle = rgbStr(pal.ringCore, 0.55);
                 ctx.beginPath();
                 ctx.ellipse(-wingSpan * 0.42, -bodyLen * 0.08 + sway * 0.3, wingSpan * 0.36, bodyLen * 0.18, -0.45, 0, Math.PI * 2);
                 ctx.ellipse(wingSpan * 0.42, -bodyLen * 0.08 - sway * 0.3, wingSpan * 0.36, bodyLen * 0.18, 0.45, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Graceful Koi Torso
                 ctx.fillStyle = bodyGrad;
                 ctx.beginPath();
                 ctx.moveTo(0, -bodyLen * 0.95);
@@ -3766,7 +3851,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Flowing Caudal Tail Fin
                 ctx.fillStyle = rgbStr(pal.ringCore, 0.72);
                 ctx.beginPath();
                 ctx.moveTo(sway * 0.45, bodyLen * 0.78);
@@ -3776,15 +3860,12 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Soft Koi Dorsal Markings
                 ctx.shadowBlur = 0;
                 ctx.fillStyle = rgbStr(pal.ringGlow, 0.65);
                 ctx.beginPath();
                 ctx.ellipse(0, -bodyLen * 0.22, wingSpan * 0.12, bodyLen * 0.22, 0, 0, Math.PI * 2);
                 ctx.fill();
             } else {
-                // --- STYLE 2: ORIGAMI PAPER PLANE ---
-                // Left Outer Wing
                 ctx.fillStyle = '#fffaf2';
                 ctx.beginPath();
                 ctx.moveTo(0, -bodyLen * 1.05);
@@ -3793,7 +3874,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Right Outer Wing
                 ctx.fillStyle = rgbStr(pal.ringCore, 0.92);
                 ctx.beginPath();
                 ctx.moveTo(0, -bodyLen * 1.05);
@@ -3802,7 +3882,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Center Folded Keel (shaded for crisp 3D paper depth)
                 ctx.shadowBlur = 0;
                 ctx.fillStyle = rgbStr(pal.ringGlow, 0.85);
                 ctx.beginPath();
@@ -3813,7 +3892,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Crisp fold highlight crease
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
                 ctx.lineWidth = 1.2;
                 ctx.beginPath();
@@ -3852,7 +3930,6 @@
 
         function animate(timestamp) {
             if (!lastTime) lastTime = timestamp;
-            // Clamp deltaTime to avoid huge jumps on tab switch
             const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
             lastTime = timestamp;
 
