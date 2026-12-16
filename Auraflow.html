@@ -1244,12 +1244,12 @@
                     <span class="glider-card-vibe">Cosmic &amp; Playful</span>
                 </button>
                 <button class="glider-card" data-style="4">
-                    <span class="glider-card-name">Luna Moth</span>
-                    <span class="glider-card-vibe">Ethereal &amp; Dreamy</span>
+                    <span class="glider-card-name">Butterfly</span>
+                    <span class="glider-card-vibe">Graceful &amp; Uplifting</span>
                 </button>
                 <button class="glider-card" data-style="5">
-                    <span class="glider-card-name">Nova</span>
-                    <span class="glider-card-vibe">Sleek &amp; Celestial</span>
+                    <span class="glider-card-name">Jellyfish</span>
+                    <span class="glider-card-vibe">Dreamy &amp; Weightless</span>
                 </button>
             </div>
 
@@ -2007,7 +2007,7 @@
             { name: 'Astral Flowstate', speedMult: 1.32, waveFreqMult: 1.36, spawnMult: 0.78, lateralAmp: 0.84, ringRadius: 63, hitWindow: 0.23, doubleChance: 0.36 }
         ];
 
-        const GLIDER_STYLES = ['Manta', 'Koi', 'Origami', 'Saucer', 'Luna Moth', 'Nova'];
+        const GLIDER_STYLES = ['Manta', 'Koi', 'Origami', 'Saucer', 'Butterfly', 'Jellyfish'];
 
         const state = {
             started: false,
@@ -3135,76 +3135,216 @@
                     pctx.fill();
                 }
             } else if (state.gliderStyle === 4) {
-                // Luna Moth (Swallowtail Bioluminescent Wings)
-                const flutter = Math.sin(t * 4.8) * 9;
-                pctx.fillStyle = bodyGrad;
-                // Upper sweeping wings
-                pctx.beginPath();
-                pctx.moveTo(0, -bodyLen * 0.42);
-                pctx.bezierCurveTo(wingSpan * 0.42, -bodyLen * 0.95, wingSpan * 0.95, -bodyLen * 0.48 + flutter * 0.5, wingSpan * 0.92, flutter * 0.7);
-                pctx.bezierCurveTo(wingSpan * 0.65, bodyLen * 0.26, wingSpan * 0.24, bodyLen * 0.24, 0, bodyLen * 0.22);
-                pctx.bezierCurveTo(-wingSpan * 0.24, bodyLen * 0.24, -wingSpan * 0.65, bodyLen * 0.26, -wingSpan * 0.92, flutter * 0.7);
-                pctx.bezierCurveTo(-wingSpan * 0.95, -bodyLen * 0.48 + flutter * 0.5, -wingSpan * 0.42, -bodyLen * 0.95, 0, -bodyLen * 0.42);
-                pctx.closePath();
-                pctx.fill();
-
-                // Lower swallowtail hindwings
-                pctx.fillStyle = 'rgba(218, 178, 255, 0.88)';
-                pctx.beginPath();
-                pctx.moveTo(0, bodyLen * 0.12);
-                pctx.quadraticCurveTo(wingSpan * 0.52, bodyLen * 0.42, wingSpan * 0.34, bodyLen * 1.15);
-                pctx.quadraticCurveTo(wingSpan * 0.14, bodyLen * 0.72, 0, bodyLen * 0.52);
-                pctx.quadraticCurveTo(-wingSpan * 0.14, bodyLen * 0.72, -wingSpan * 0.34, bodyLen * 1.15);
-                pctx.quadraticCurveTo(-wingSpan * 0.52, bodyLen * 0.42, 0, bodyLen * 0.12);
-                pctx.closePath();
-                pctx.fill();
-
-                // Glowing crescent eye-spots & thorax
-                pctx.shadowBlur = 0;
-                pctx.fillStyle = '#ffffff';
-                pctx.beginPath();
-                pctx.ellipse(0, -bodyLen * 0.05, wingSpan * 0.09, bodyLen * 0.48, 0, 0, Math.PI * 2);
-                pctx.fill();
-                pctx.fillStyle = 'rgba(114, 242, 255, 0.85)';
-                pctx.beginPath();
-                pctx.arc(-wingSpan * 0.46, -bodyLen * 0.18 + flutter * 0.3, 4.2, 0, Math.PI * 2);
-                pctx.arc(wingSpan * 0.46, -bodyLen * 0.18 + flutter * 0.3, 4.2, 0, Math.PI * 2);
-                pctx.fill();
+                // Butterfly (Based on Modesto Mental Health Logo Silhouette)
+                drawLogoButterfly(
+                    pctx,
+                    wingSpan * 0.94,
+                    t * 4.2,
+                    '#9bf7ff',
+                    '#ff77cc',
+                    'rgba(140, 247, 255, 0.92)'
+                );
             } else {
-                // Nova (Sleek Crystalline Starlight Prism)
-                // Orbiting celestial ring
-                pctx.shadowBlur = 0;
-                pctx.strokeStyle = 'rgba(140, 247, 255, 0.65)';
-                pctx.lineWidth = 1.6;
-                pctx.beginPath();
-                pctx.ellipse(0, 0, wingSpan * 0.66, bodyLen * 0.36, t * 1.4, 0, Math.PI * 2);
-                pctx.stroke();
-
-                // 4-point astral diamond hull
-                pctx.shadowColor = 'rgba(255, 110, 199, 0.9)';
-                pctx.shadowBlur = 18;
-                pctx.fillStyle = bodyGrad;
-                pctx.beginPath();
-                pctx.moveTo(0, -bodyLen * 1.08);
-                pctx.lineTo(wingSpan * 0.24, -bodyLen * 0.16);
-                pctx.lineTo(wingSpan * 0.86, bodyLen * 0.26);
-                pctx.lineTo(wingSpan * 0.22, bodyLen * 0.32);
-                pctx.lineTo(0, bodyLen * 0.94);
-                pctx.lineTo(-wingSpan * 0.22, bodyLen * 0.32);
-                pctx.lineTo(-wingSpan * 0.86, bodyLen * 0.26);
-                pctx.lineTo(-wingSpan * 0.24, -bodyLen * 0.16);
-                pctx.closePath();
-                pctx.fill();
-
-                // Bright astral core gem
-                pctx.shadowBlur = 0;
-                pctx.fillStyle = '#ffffff';
-                pctx.beginPath();
-                pctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-                pctx.fill();
+                // Bioluminescent Jellyfish
+                drawJellyfish(
+                    pctx,
+                    wingSpan * 0.85,
+                    t * 3.6,
+                    '#ffffff',
+                    '#9bf7ff',
+                    '#ff77cc',
+                    'rgba(140, 247, 255, 0.9)'
+                );
             }
 
             pctx.restore();
+        }
+
+        /**
+         * Draw a luminous bioluminescent Butterfly matching the aesthetic of the other gliders
+         * Features rich gradient-filled wings, delicate glowing veins, shimmer spots, and curved antennae.
+         */
+        function drawLogoButterfly(targetCtx, size, flutterPhase, coreColor, glowColor, shadowCol) {
+            const flapX = 0.74 + 0.26 * Math.cos(flutterPhase);
+            const tipLift = Math.sin(flutterPhase) * size * 0.08;
+
+            // Rich bioluminescent wing gradients matching Manta, Koi, and Jellyfish
+            const foreGrad = targetCtx.createRadialGradient(size * 0.14, -size * 0.1, size * 0.06, size * 0.45, -size * 0.22, size * 0.95);
+            foreGrad.addColorStop(0, '#fffaf4');
+            foreGrad.addColorStop(0.42, coreColor);
+            foreGrad.addColorStop(1, glowColor);
+
+            const hindGrad = targetCtx.createLinearGradient(0, 0, size * 0.65, size * 0.78);
+            hindGrad.addColorStop(0, coreColor);
+            hindGrad.addColorStop(1, glowColor);
+
+            for (const side of [-1, 1]) {
+                targetCtx.save();
+                targetCtx.scale(side * flapX, 1);
+
+                // 1. Lower Hindwing (softly layered beneath forewing)
+                targetCtx.fillStyle = hindGrad;
+                targetCtx.shadowColor = shadowCol;
+                targetCtx.shadowBlur = 14;
+                targetCtx.beginPath();
+                targetCtx.moveTo(size * 0.06, size * 0.04);
+                targetCtx.bezierCurveTo(size * 0.46, size * 0.02, size * 0.80, size * 0.28, size * 0.68, size * 0.64);
+                targetCtx.bezierCurveTo(size * 0.56, size * 0.88, size * 0.22, size * 0.78, size * 0.08, size * 0.44);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 2. Sweeping Upper Forewing
+                targetCtx.fillStyle = foreGrad;
+                targetCtx.shadowBlur = 18;
+                targetCtx.beginPath();
+                targetCtx.moveTo(size * 0.06, -size * 0.18);
+                targetCtx.bezierCurveTo(size * 0.34, -size * 0.66 - tipLift, size * 0.88, -size * 0.86 - tipLift, size * 1.02, -size * 0.48 - tipLift);
+                targetCtx.bezierCurveTo(size * 1.08, -size * 0.12 - tipLift * 0.5, size * 0.76, size * 0.18, size * 0.08, size * 0.14);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 3. Delicate Luminous Wing Veins & Inner Highlights
+                targetCtx.shadowBlur = 0;
+                targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+                targetCtx.lineWidth = Math.max(1, size * 0.026);
+                targetCtx.lineCap = 'round';
+                targetCtx.beginPath();
+                // Forewing veins
+                targetCtx.moveTo(size * 0.10, -size * 0.08);
+                targetCtx.quadraticCurveTo(size * 0.48, -size * 0.44 - tipLift * 0.7, size * 0.86, -size * 0.48 - tipLift * 0.85);
+                targetCtx.moveTo(size * 0.12, -size * 0.02);
+                targetCtx.quadraticCurveTo(size * 0.50, -size * 0.20 - tipLift * 0.4, size * 0.84, -size * 0.18 - tipLift * 0.4);
+                // Hindwing vein
+                targetCtx.moveTo(size * 0.12, size * 0.14);
+                targetCtx.quadraticCurveTo(size * 0.38, size * 0.34, size * 0.52, size * 0.58);
+                targetCtx.stroke();
+
+                // Shimmering bioluminescent accent spots near outer wingtips
+                targetCtx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+                targetCtx.beginPath();
+                targetCtx.ellipse(size * 0.78, -size * 0.42 - tipLift * 0.75, size * 0.075, size * 0.042, -0.45, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                targetCtx.fillStyle = 'rgba(255, 250, 244, 0.65)';
+                targetCtx.beginPath();
+                targetCtx.arc(size * 0.48, size * 0.52, size * 0.045, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                targetCtx.restore();
+            }
+
+            // 4. Sleek Glowing Central Body (Thorax & Tapered Abdomen)
+            targetCtx.save();
+            targetCtx.shadowColor = shadowCol;
+            targetCtx.shadowBlur = 10;
+            const bodyGrad = targetCtx.createLinearGradient(0, -size * 0.42, 0, size * 0.54);
+            bodyGrad.addColorStop(0, '#ffffff');
+            bodyGrad.addColorStop(0.5, coreColor);
+            bodyGrad.addColorStop(1, glowColor);
+            targetCtx.fillStyle = bodyGrad;
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, -size * 0.12, size * 0.075, size * 0.22, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, size * 0.22, size * 0.055, size * 0.26, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            // 5. Delicate Curved Antennae with Glowing Tips
+            targetCtx.shadowBlur = 0;
+            targetCtx.strokeStyle = 'rgba(255, 252, 245, 0.78)';
+            targetCtx.lineWidth = Math.max(1, size * 0.024);
+            targetCtx.lineCap = 'round';
+            for (const side of [-1, 1]) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(side * size * 0.03, -size * 0.30);
+                targetCtx.quadraticCurveTo(side * size * 0.12, -size * 0.54, side * size * 0.22, -size * 0.58);
+                targetCtx.stroke();
+
+                targetCtx.fillStyle = '#ffffff';
+                targetCtx.beginPath();
+                targetCtx.arc(side * size * 0.22, -size * 0.58, Math.max(1.4, size * 0.032), 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+            targetCtx.restore();
+        }
+
+        /**
+         * Draw a pulsing bioluminescent Jellyfish glider with a scalloped translucent bell
+         * and undulating glowing tentacles.
+         */
+        function drawJellyfish(targetCtx, size, pulsePhase, topColor, coreColor, glowColor, shadowCol) {
+            const squeeze = Math.sin(pulsePhase);
+            const bellW = size * (0.68 + squeeze * 0.09);
+            const bellH = size * (0.52 - squeeze * 0.05);
+            const rimY = size * 0.06;
+
+            // 1. Flowing Bioluminescent Tentacles & Oral Arms (drawn behind the bell)
+            targetCtx.save();
+            targetCtx.shadowBlur = 0;
+            targetCtx.lineCap = 'round';
+            const tentacleCount = 6;
+            for (let i = 0; i < tentacleCount; i++) {
+                const frac = (i / (tentacleCount - 1)) * 2 - 1; // -1 .. +1
+                const startX = frac * bellW * 0.68;
+                const isInner = Math.abs(frac) < 0.45;
+                const len = size * (isInner ? 1.08 : 0.86);
+                const sway1 = Math.sin(pulsePhase * 1.15 - i * 0.7) * size * 0.16;
+                const sway2 = Math.cos(pulsePhase * 1.15 - i * 0.9) * size * 0.22;
+
+                const tGrad = targetCtx.createLinearGradient(startX, rimY, startX, rimY + len);
+                tGrad.addColorStop(0, isInner ? coreColor : glowColor);
+                tGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+                targetCtx.strokeStyle = tGrad;
+                targetCtx.lineWidth = isInner ? Math.max(1.8, size * 0.062) : Math.max(1.1, size * 0.036);
+                targetCtx.beginPath();
+                targetCtx.moveTo(startX, rimY - size * 0.02);
+                targetCtx.bezierCurveTo(
+                    startX + sway1, rimY + len * 0.36,
+                    startX - sway2, rimY + len * 0.72,
+                    startX + sway1 * 0.7, rimY + len
+                );
+                targetCtx.stroke();
+            }
+            targetCtx.restore();
+
+            // 2. Pulsing Translucent Bell Dome
+            targetCtx.save();
+            const bellGrad = targetCtx.createRadialGradient(0, -bellH * 0.55, size * 0.05, 0, -bellH * 0.1, bellW * 1.18);
+            bellGrad.addColorStop(0, topColor);
+            bellGrad.addColorStop(0.5, coreColor);
+            bellGrad.addColorStop(1, glowColor);
+
+            targetCtx.fillStyle = bellGrad;
+            targetCtx.shadowColor = shadowCol;
+            targetCtx.shadowBlur = 16;
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(-bellW, rimY);
+            targetCtx.bezierCurveTo(-bellW * 0.95, -bellH * 1.18, bellW * 0.95, -bellH * 1.18, bellW, rimY);
+            // Gentle scalloped lower rim
+            targetCtx.quadraticCurveTo(bellW * 0.62, rimY + size * 0.12, bellW * 0.3, rimY + size * 0.03);
+            targetCtx.quadraticCurveTo(0, rimY + size * 0.14, -bellW * 0.3, rimY + size * 0.03);
+            targetCtx.quadraticCurveTo(-bellW * 0.62, rimY + size * 0.12, -bellW, rimY);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            // 3. Inner Bioluminescent Crown & Radial Ribs
+            targetCtx.shadowBlur = 0;
+            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, -bellH * 0.46, bellW * 0.42, bellH * 0.24, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+            targetCtx.lineWidth = Math.max(1, size * 0.025);
+            for (const dir of [-0.45, 0, 0.45]) {
+                targetCtx.beginPath();
+                targetCtx.moveTo(dir * bellW * 0.25, -bellH * 0.62);
+                targetCtx.quadraticCurveTo(dir * bellW * 0.72, -bellH * 0.25, dir * bellW * 0.85, rimY);
+                targetCtx.stroke();
+            }
+            targetCtx.restore();
         }
 
         // ========================================================================
@@ -4714,68 +4854,26 @@
                     ctx.fill();
                 }
             } else if (state.gliderStyle === 4) {
-                // --- STYLE 4: LUNA MOTH ---
-                const flutter = Math.sin(g.wingPhase * 1.35) * 8;
-                ctx.fillStyle = bodyGrad;
-                ctx.beginPath();
-                ctx.moveTo(0, -bodyLen * 0.42);
-                ctx.bezierCurveTo(wingSpan * 0.42, -bodyLen * 0.95, wingSpan * 0.95, -bodyLen * 0.48 + flutter * 0.5, wingSpan * 0.92, flutter * 0.7);
-                ctx.bezierCurveTo(wingSpan * 0.65, bodyLen * 0.26, wingSpan * 0.24, bodyLen * 0.24, 0, bodyLen * 0.22);
-                ctx.bezierCurveTo(-wingSpan * 0.24, bodyLen * 0.24, -wingSpan * 0.65, bodyLen * 0.26, -wingSpan * 0.92, flutter * 0.7);
-                ctx.bezierCurveTo(-wingSpan * 0.95, -bodyLen * 0.48 + flutter * 0.5, -wingSpan * 0.42, -bodyLen * 0.95, 0, -bodyLen * 0.42);
-                ctx.closePath();
-                ctx.fill();
-
-                // Swallowtail hindwings
-                ctx.fillStyle = rgbStr(pal.ringCore, 0.85);
-                ctx.beginPath();
-                ctx.moveTo(0, bodyLen * 0.12);
-                ctx.quadraticCurveTo(wingSpan * 0.52, bodyLen * 0.42, wingSpan * 0.34, bodyLen * 1.15);
-                ctx.quadraticCurveTo(wingSpan * 0.14, bodyLen * 0.72, 0, bodyLen * 0.52);
-                ctx.quadraticCurveTo(-wingSpan * 0.14, bodyLen * 0.72, -wingSpan * 0.34, bodyLen * 1.15);
-                ctx.quadraticCurveTo(-wingSpan * 0.52, bodyLen * 0.42, 0, bodyLen * 0.12);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = '#fffaf2';
-                ctx.beginPath();
-                ctx.ellipse(0, -bodyLen * 0.05, wingSpan * 0.085, bodyLen * 0.46, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = 'rgba(140, 247, 255, 0.85)';
-                ctx.beginPath();
-                ctx.arc(-wingSpan * 0.45, -bodyLen * 0.18 + flutter * 0.3, 3.6, 0, Math.PI * 2);
-                ctx.arc(wingSpan * 0.45, -bodyLen * 0.18 + flutter * 0.3, 3.6, 0, Math.PI * 2);
-                ctx.fill();
+                // --- STYLE 4: BUTTERFLY (PROGRAM LOGO SILHOUETTE) ---
+                drawLogoButterfly(
+                    ctx,
+                    wingSpan * 0.94,
+                    g.wingPhase * 1.25,
+                    rgbStr(pal.ringCore, 0.96),
+                    rgbStr(pal.ringGlow, 0.92),
+                    rgbStr(pal.ringCore, 0.9)
+                );
             } else {
-                // --- STYLE 5: NOVA (CRYSTALLINE STARLIGHT PRISM) ---
-                ctx.shadowBlur = 0;
-                ctx.strokeStyle = rgbStr(pal.ringCore, 0.65);
-                ctx.lineWidth = 1.4;
-                ctx.beginPath();
-                ctx.ellipse(0, 0, wingSpan * 0.66, bodyLen * 0.35, state.time * 1.4, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.shadowColor = rgbStr(pal.ringGlow, 0.9);
-                ctx.shadowBlur = 16 + g.glowPulse * 12;
-                ctx.fillStyle = bodyGrad;
-                ctx.beginPath();
-                ctx.moveTo(0, -bodyLen * 1.06);
-                ctx.lineTo(wingSpan * 0.24, -bodyLen * 0.16);
-                ctx.lineTo(wingSpan * 0.86, bodyLen * 0.26);
-                ctx.lineTo(wingSpan * 0.22, bodyLen * 0.32);
-                ctx.lineTo(0, bodyLen * 0.92);
-                ctx.lineTo(-wingSpan * 0.22, bodyLen * 0.32);
-                ctx.lineTo(-wingSpan * 0.86, bodyLen * 0.26);
-                ctx.lineTo(-wingSpan * 0.24, -bodyLen * 0.16);
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(0, 0, 4.8, 0, Math.PI * 2);
-                ctx.fill();
+                // --- STYLE 5: BIOLUMINESCENT JELLYFISH ---
+                drawJellyfish(
+                    ctx,
+                    wingSpan * 0.86,
+                    g.wingPhase * 1.05,
+                    '#fffaf2',
+                    rgbStr(pal.ringCore, 0.94),
+                    rgbStr(pal.ringGlow, 0.88),
+                    rgbStr(pal.ringCore, 0.88)
+                );
             }
 
             ctx.restore();
