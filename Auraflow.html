@@ -866,21 +866,62 @@
 
         /* ==========================================================================
            MOBILE & TOUCH OPTIMIZATIONS
-           - Moves tutorial whisper cues & toasts to the upper sky (clear of thumbs)
-           - Elevates breath cue & adds subtle thumb-zone hint
-           - Compact, thumb-friendly top HUD bar
+           - Works across portrait, landscape, phones, tablets, and hybrid touchscreens
+           - Forces tutorial whisper cues & toasts to the upper sky (never under thumbs)
+           - Dynamically clears wrapped top HUD controls
            ========================================================================== */
-        @media (max-width: 768px), (pointer: coarse) {
-            /* Position tutorial bubbles cleanly below the top HUD bar, completely clear of fingers */
+        body.touch-device .whisper-cue {
+            top: var(--cue-top, calc(96px + env(safe-area-inset-top, 0px)));
+            bottom: auto !important;
+            width: min(92vw, 420px);
+            padding: 12px 18px;
+            font-size: 0.88rem;
+            background: linear-gradient(135deg, rgba(10, 12, 36, 0.94), rgba(38, 16, 68, 0.92));
+            border-color: rgba(140, 247, 255, 0.62);
+            box-shadow: 0 10px 30px rgba(4, 6, 20, 0.75), 0 0 20px rgba(140, 247, 255, 0.24);
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        body.touch-device .whisper-cue.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        body.touch-device #toastMsg {
+            top: var(--toast-top, calc(156px + env(safe-area-inset-top, 0px)));
+            bottom: auto !important;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        body.touch-device #toastMsg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        body.touch-device .hud-bottom {
+            padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        }
+
+        body.touch-device .breath-cue {
+            margin-bottom: 11vh;
+            background: rgba(11, 13, 36, 0.5);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+        }
+
+        body.touch-device .thumb-zone-hint {
+            display: inline-flex;
+        }
+
+        @media (max-width: 900px), (hover: none), (pointer: coarse), (any-pointer: coarse) {
             .whisper-cue {
-                top: calc(76px + env(safe-area-inset-top, 0px));
-                bottom: auto;
+                top: var(--cue-top, calc(96px + env(safe-area-inset-top, 0px)));
+                bottom: auto !important;
                 width: min(92vw, 420px);
                 padding: 12px 18px;
                 font-size: 0.88rem;
-                background: linear-gradient(135deg, rgba(10, 12, 36, 0.92), rgba(38, 16, 68, 0.90));
-                border-color: rgba(140, 247, 255, 0.58);
-                box-shadow: 0 10px 30px rgba(4, 6, 20, 0.72), 0 0 20px rgba(140, 247, 255, 0.22);
+                background: linear-gradient(135deg, rgba(10, 12, 36, 0.94), rgba(38, 16, 68, 0.92));
+                border-color: rgba(140, 247, 255, 0.62);
+                box-shadow: 0 10px 30px rgba(4, 6, 20, 0.75), 0 0 20px rgba(140, 247, 255, 0.24);
                 transform: translateX(-50%) translateY(-10px);
             }
 
@@ -888,10 +929,9 @@
                 transform: translateX(-50%) translateY(0);
             }
 
-            /* Keep toasts high and readable on touch devices too */
             #toastMsg {
-                top: calc(136px + env(safe-area-inset-top, 0px));
-                bottom: auto;
+                top: var(--toast-top, calc(156px + env(safe-area-inset-top, 0px)));
+                bottom: auto !important;
                 transform: translateX(-50%) translateY(-10px);
             }
 
@@ -899,14 +939,13 @@
                 transform: translateX(-50%) translateY(0);
             }
 
-            /* Keep breathing cue comfortably above the bottom thumb glide zone */
             .hud-bottom {
                 padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
             }
 
             .breath-cue {
-                margin-bottom: 12vh;
-                background: rgba(11, 13, 36, 0.45);
+                margin-bottom: 11vh;
+                background: rgba(11, 13, 36, 0.5);
                 padding: 6px 16px;
                 border-radius: 999px;
                 font-size: 0.95rem;
@@ -932,16 +971,16 @@
                 font-size: 0.96rem;
             }
             .control-bar {
-                gap: 6px;
+                gap: 5px;
             }
             .pill-btn .btn-text {
                 display: none;
             }
             .pill-btn {
                 padding: 0;
-                width: 38px;
-                height: 38px;
-                min-height: 38px;
+                width: 35px;
+                height: 35px;
+                min-height: 35px;
             }
             .harmonic-dots, .biome-badge {
                 display: none;
@@ -972,7 +1011,7 @@
 
     <!-- Minimalist HUD -->
     <div class="hud-layer" id="hudLayer">
-        <div class="hud-top">
+        <div class="hud-top" id="hudTop">
             <!-- Left: Resonance, Harmonic Depth & Current Biome -->
             <div class="resonance-card" id="resonanceCard" title="Rings woven & active harmonic layers">
                 <div class="resonance-orb" id="resonanceOrb"></div>
@@ -1891,13 +1930,13 @@
         // 4. PERSPECTIVE PROJECTION ENGINE (2.5D CANYON — ADAPTIVE FOR MOBILE)
         // ========================================================================
         function getHorizonRatio() {
-            // Slightly higher horizon on mobile portrait to give generous canyon depth above the elevated glider
-            return state.isMobileLayout ? 0.35 : 0.39;
+            // Slightly higher horizon on mobile/touch to give generous canyon depth above the elevated glider
+            return state.isMobileLayout ? 0.34 : 0.39;
         }
 
         function getGliderYRatio() {
-            // Elevate glider on mobile/touch viewports so the bottom ~30% serves as an unobstructed thumb glide zone
-            return state.isMobileLayout ? 0.68 : 0.81;
+            // Elevate glider on mobile/touch viewports so the bottom ~34% serves as an unobstructed thumb glide zone
+            return state.isMobileLayout ? 0.66 : 0.81;
         }
 
         function getHalfSpread() {
@@ -1923,7 +1962,7 @@
 
             const halfSpread = getHalfSpread();
             const screenX = state.width * 0.5 + (worldX + camShiftX) * halfSpread * scale;
-            const screenY = lerp(horizonY, gliderY, scale) - worldY * scale * (state.isMobileLayout ? 108 : 130);
+            const screenY = lerp(horizonY, gliderY, scale) - worldY * scale * (state.isMobileLayout ? 105 : 130);
 
             return { x: screenX, y: screenY, scale };
         }
@@ -2006,14 +2045,38 @@
         }
 
         // ========================================================================
-        // 6. RESPONSIVE CANVAS SIZING
+        // 6. RESPONSIVE CANVAS SIZING & TOUCH LAYOUT DETECTION
         // ========================================================================
+        const hudTop = document.getElementById('hudTop');
+
+        function updateCueOffsets() {
+            if (!hudTop) return;
+            const rect = hudTop.getBoundingClientRect();
+            const safeBottom = Math.max(72, Math.ceil(rect.bottom + 12));
+            document.documentElement.style.setProperty('--cue-top', `${safeBottom}px`);
+            document.documentElement.style.setProperty('--toast-top', `${safeBottom + 64}px`);
+        }
+
+        function enableTouchLayout() {
+            state.isMobileLayout = true;
+            document.body.classList.add('touch-device');
+            updateCueOffsets();
+        }
+
         function resizeCanvas() {
             state.width = window.innerWidth;
             state.height = window.innerHeight;
             state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-            state.isMobileLayout = state.width <= 768 || (coarsePointer && state.height > state.width);
+
+            const hasTouchCap = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            const coarsePointer = window.matchMedia && (
+                window.matchMedia('(pointer: coarse)').matches ||
+                window.matchMedia('(any-pointer: coarse)').matches ||
+                window.matchMedia('(hover: none)').matches
+            );
+
+            state.isMobileLayout = state.hasTouched || state.width <= 900 || hasTouchCap || coarsePointer;
+            document.body.classList.toggle('touch-device', state.isMobileLayout);
 
             canvas.width = Math.floor(state.width * state.dpr);
             canvas.height = Math.floor(state.height * state.dpr);
@@ -2021,6 +2084,7 @@
             canvas.style.height = `${state.height}px`;
 
             ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+            requestAnimationFrame(updateCueOffsets);
         }
 
         // ========================================================================
@@ -2047,6 +2111,14 @@
                 updatePointerX(e.clientX);
             });
 
+            // Immediately activate mobile/touch layout on any touch anywhere in the document
+            window.addEventListener('touchstart', () => {
+                if (!state.hasTouched) {
+                    state.hasTouched = true;
+                    enableTouchLayout();
+                }
+            }, { passive: true });
+
             // Mobile Touch Drag (smooth direct tracking) & Bilateral Tap Support
             let touchStartX = 0;
             let touchStartTime = 0;
@@ -2055,10 +2127,8 @@
             canvas.addEventListener('touchstart', (e) => {
                 if (!state.started || state.pausedForSummary) return;
                 audio.init();
-                if (!state.hasTouched) {
-                    state.hasTouched = true;
-                    thumbZoneHint.classList.remove('visible');
-                }
+                enableTouchLayout();
+                thumbZoneHint.classList.remove('visible');
                 if (e.touches.length > 0) {
                     const tx = e.touches[0].clientX;
                     touchStartX = tx;
@@ -2168,6 +2238,7 @@
         let toastTimeout = null;
         function showToast(message) {
             if (!toastMsg) return;
+            updateCueOffsets();
             toastMsg.textContent = message;
             toastMsg.classList.add('show');
             if (toastTimeout) clearTimeout(toastTimeout);
@@ -2194,6 +2265,7 @@
                 return;
             }
             whisperActive = true;
+            updateCueOffsets();
             const next = whisperQueue.shift();
             whisperCue.textContent = next.message;
             whisperCue.classList.add('visible');
@@ -2289,7 +2361,6 @@
             stopPreviewAnimation();
             state.started = true;
             state.pausedForSummary = false;
-            state.hasTouched = false;
             state.sessionTime = 0;
             state.resonance = 0;
             state.stardustCollected = 0;
@@ -2303,8 +2374,9 @@
             updateHarmonicUI();
             gliderSelectOverlay.classList.add('hidden');
             document.body.classList.remove('show-cursor');
+            updateCueOffsets();
 
-            // Show subtle bottom thumb-zone hint on mobile until the user touches the screen
+            // Show subtle bottom thumb-zone hint on mobile/touch until the user touches the canvas
             if (state.isMobileLayout) {
                 thumbZoneHint.classList.add('visible');
                 setTimeout(() => thumbZoneHint.classList.remove('visible'), 5500);
