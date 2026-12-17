@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kaia's Stork Delivery • Baby Shower Game</title>
+
+  <!-- Google Fonts: Fredoka (bubbly display) & Quicksand (clean rounded UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================
+       CUSTOM PASTEL PINK THEME & MOBILE LOCKS
+       ========================================= */
+    :root {
+      --pink-50: #fff5f8;
+      --pink-100: #ffe4ee;
+      --pink-200: #ffc6dc;
+      --pink-300: #ff9ec2;
+      --pink-400: #ff6fa5;
+      --pink-500: #f04888;
+      --rose-text: #7d294a;
+      --gold: #f5b841;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffe2ed 0%, #fff4f8 100%);
+      font-family: 'Quicksand', sans-serif;
+      color: var(--rose-text);
+      touch-action: manipulation;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Fullscreen Game Container */
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Bubbly 3D Pastel Buttons */
+    .btn-pink {
+      background: linear-gradient(180deg, #ff85b3 0%, #f45b93 100%);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow:
+        0 6px 0 #d43d76,
+        0 10px 20px rgba(244, 91, 147, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-pink:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #d43d76,
+        0 4px 10px rgba(244, 91, 147, 0.3);
+    }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #ffffff 0%, #fff0f5 100%);
+      color: #c93b72;
+      border: 2px solid #ffb8d2;
+      box-shadow: 0 4px 0 #f3a6c3;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn-cream:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #f3a6c3;
+    }
+
+    /* Official Score Card Decorative Frame */
+    .score-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff5f9 100%);
+      border: 4px solid #ffb3cf;
+      box-shadow:
+        0 0 0 4px #ffffff,
+        0 16px 40px rgba(196, 67, 118, 0.25);
+      position: relative;
+    }
+
+    .score-card-inner {
+      border: 2px dashed #ffc4da;
+    }
+
+    /* Gentle Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseTap {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .animate-pulse-tap {
+      animation: pulseTap 1.3s ease-in-out infinite;
+    }
+
+    /* Soft text shadow for HUD score */
+    .hud-score {
+      text-shadow:
+        0 3px 0 #e56b99,
+        0 6px 14px rgba(212, 61, 118, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- Main Interactive Game Canvas -->
+    <canvas id="gameCanvas" aria-label="Kaia's Stork Delivery Game Canvas"></canvas>
+
+    <!-- Top-Right Mute/Unmute Button -->
+    <button
+      id="muteBtn"
+      type="button"
+      aria-label="Toggle Sound"
+      class="fixed top-4 right-4 z-30 w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm border-2 border-pink-200 shadow-md flex items-center justify-center text-pink-500 active:scale-95 transition"
+    >
+      <!-- Sound On Icon -->
+      <svg id="iconSoundOn" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <!-- Sound Off Icon -->
+      <svg id="iconSoundOff" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+
+    <!-- Live Gameplay HUD -->
+    <div id="hudOverlay" class="hidden pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-col items-center pt-5">
+      <div id="liveScore" class="font-display text-6xl sm:text-7xl font-bold text-white hud-score tracking-wide">
+        0
+      </div>
+      <div id="readyPrompt" class="hidden mt-6 px-5 py-2.5 rounded-full bg-white/90 border-2 border-pink-200 shadow-lg text-pink-600 font-display text-lg sm:text-xl animate-pulse-tap">
+        👆 Tap anywhere to flap!
+      </div>
+    </div>
+
+    <!-- =========================================
+         START SCREEN OVERLAY
+         ========================================= -->
+    <div id="startOverlay" class="fixed inset-0 z-20 flex items-center justify-center p-4 bg-pink-200/35 backdrop-blur-[2px]">
+      <div class="score-card w-full max-w-sm rounded-[2rem] p-3 animate-pop">
+        <div class="score-card-inner rounded-[1.5rem] px-5 py-6 text-center flex flex-col items-center">
+          <!-- Cute Ribbon Subtitle -->
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-bold tracking-wider uppercase mb-2">
+            <span>🎀</span> Kaia's Baby Shower Game <span>🎀</span>
+          </span>
+
+          <!-- Main Title -->
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-pink-500 leading-tight drop-shadow-sm">
+            Kaia's Stork<br />Delivery
+          </h1>
+
+          <!-- Cute Animated Floating Stork SVG Preview -->
+          <div class="my-3 animate-float" aria-hidden="true">
+            <svg width="112" height="86" viewBox="0 0 120 92" fill="none">
+              <!-- Wing back -->
+              <path d="M46 42 C32 18, 12 22, 22 44 C30 50, 42 48, 46 42 Z" fill="#ffe6f0" stroke="#f3a6c3" stroke-width="2.5"/>
+              <!-- Body -->
+              <ellipse cx="52" cy="48" rx="22" ry="15" fill="#ffffff" stroke="#f3a6c3" stroke-width="2.5"/>
+              <!-- Neck & Head -->
+              <path d="M68 42 C74 34, 75 24, 78 22" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+              <path d="M68 42 C74 34, 75 24, 78 22" stroke="#f3a6c3" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <circle cx="80" cy="22" r="11" fill="#ffffff" stroke="#f3a6c3" stroke-width="2.5"/>
+              <!-- Rosy cheek & cute eye -->
+              <circle cx="83" cy="20" r="2.2" fill="#5e233b"/>
+              <circle cx="83.7" cy="19.3" r="0.7" fill="#ffffff"/>
+              <ellipse cx="81" cy="25" rx="3.2" ry="2" fill="#ff9ec2" opacity="0.8"/>
+              <!-- Beak -->
+              <path d="M90 21 L108 26 L90 28 Z" fill="#ff9d6c" stroke="#e07443" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Front Wing -->
+              <path d="M54 46 C42 26, 20 34, 30 52 C38 58, 52 54, 54 46 Z" fill="#ffffff" stroke="#f3a6c3" stroke-width="2.5"/>
+              <!-- Legs -->
+              <path d="M32 54 L16 61 M34 57 L19 66" stroke="#ff9d6c" stroke-width="2.8" stroke-linecap="round"/>
+              <!-- Pink Swaddled Baby Bundle -->
+              <path d="M104 26 L104 42" stroke="#ff85b3" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M92 50 C92 40, 116 40, 116 50 C116 63, 108 68, 104 68 C100 68, 92 63, 92 50 Z" fill="#ffb8d2" stroke="#f06292" stroke-width="2.2"/>
+              <!-- Baby Face peeking out -->
+              <circle cx="104" cy="48" r="5.5" fill="#ffe0cc"/>
+              <circle cx="102.2" cy="47.5" r="0.9" fill="#5e233b"/>
+              <circle cx="105.8" cy="47.5" r="0.9" fill="#5e233b"/>
+              <path d="M102.5 50 Q104 51.5 105.5 50" stroke="#e07443" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+              <!-- Tiny Heart -->
+              <path d="M104 58 C104 56.5, 101.5 55.5, 101 57.5 C100.5 59.5, 104 61.5, 104 61.5 C104 61.5, 107.5 59.5, 107 57.5 C106.5 55.5, 104 56.5, 104 58 Z" fill="#ffffff"/>
+            </svg>
+          </div>
+
+          <!-- 1-Line Instructions -->
+          <p class="text-sm font-bold text-pink-800/80 mb-4 px-2">
+            Tap to flap! Dodge the bottles &amp; grab hearts!
+          </p>
+
+          <!-- Player Name Input -->
+          <div class="w-full mb-4 text-left">
+            <label for="playerNameInput" class="block text-xs font-bold text-pink-600 uppercase tracking-wide mb-1.5 ml-1">
+              Your Name (for the prize!)
+            </label>
+            <input
+              id="playerNameInput"
+              type="text"
+              maxlength="22"
+              placeholder="e.g. Aunt Sarah"
+              autocomplete="name"
+              class="w-full px-4 py-3 rounded-2xl bg-pink-50/80 border-2 border-pink-200 focus:border-pink-400 focus:bg-white focus:outline-none text-pink-900 font-bold text-base placeholder-pink-300 transition"
+            />
+            <p id="nameError" class="hidden text-xs font-bold text-rose-500 mt-1.5 ml-1">
+              Please enter your name so we know who won! 💕
+            </p>
+          </div>
+
+          <!-- Big Play Button -->
+          <button
+            id="startBtn"
+            type="button"
+            class="btn-pink w-full py-3.5 rounded-2xl font-display text-2xl font-bold tracking-wide cursor-pointer"
+          >
+            Play! 🍼
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================
+         SCREENSHOT-READY GAME OVER SCORE CARD
+         ========================================= -->
+    <div id="gameOverOverlay" class="hidden fixed inset-0 z-20 flex items-center justify-center p-4 bg-pink-300/40 backdrop-blur-[3px]">
+      <div class="score-card w-full max-w-sm rounded-[2rem] p-3 animate-pop">
+        <div class="score-card-inner rounded-[1.5rem] px-5 py-5 text-center flex flex-col items-center relative overflow-hidden">
+          <!-- Decorative Corner Sparkles -->
+          <span class="absolute top-3 left-4 text-pink-300 text-lg pointer-events-none">✨</span>
+          <span class="absolute top-3 right-4 text-pink-300 text-lg pointer-events-none">✨</span>
+
+          <!-- Official Header -->
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-[11px] font-bold tracking-wider uppercase mb-2">
+            <span>🎀</span> Kaia's Baby Shower • Official Score <span>🎀</span>
+          </div>
+
+          <!-- Player Name -->
+          <h2 id="cardPlayerName" class="font-display text-2xl sm:text-3xl font-bold text-pink-600 truncate max-w-full px-2">
+            Guest
+          </h2>
+
+          <!-- Rank Badge -->
+          <div id="cardRankBadge" class="mt-1.5 inline-flex items-center gap-1 px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-100 to-pink-100 border border-amber-200 text-pink-700 font-bold text-xs shadow-sm">
+            Sweet Carrier 🍼
+          </div>
+
+          <!-- Score Display Box -->
+          <div class="w-full mt-3.5 mb-3 py-3 px-4 rounded-2xl bg-gradient-to-b from-pink-50 to-white border-2 border-pink-200 shadow-inner relative">
+            <div id="newBestBadge" class="hidden absolute -top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-400 text-white font-display text-xs font-bold shadow">
+              ★ NEW BEST!
+            </div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-pink-400">
+              Final Score
+            </div>
+            <div id="cardFinalScore" class="font-display text-6xl font-bold text-pink-500 leading-none my-1">
+              0
+            </div>
+            <div class="flex items-center justify-center gap-4 mt-2 pt-2 border-t border-pink-100 text-xs font-bold text-pink-700/80">
+              <span>🏆 Best: <strong id="cardBestScore" class="text-pink-600">0</strong></span>
+              <span class="text-pink-300">•</span>
+              <span>🕒 <span id="cardTimestamp">2:14 PM</span></span>
+            </div>
+          </div>
+
+          <!-- Screenshot Callout -->
+          <div class="w-full py-2 px-3 rounded-xl bg-pink-100/80 border border-pink-200 text-pink-700 text-xs font-bold mb-4">
+            📸 Screenshot this score to win the prize!
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="w-full flex flex-col gap-2.5">
+            <button
+              id="playAgainBtn"
+              type="button"
+              class="btn-pink w-full py-3 rounded-2xl font-display text-xl font-bold tracking-wide cursor-pointer"
+            >
+              Play Again 💕
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KAIA'S STORK DELIVERY - BABY SHOWER MINI-GAME
+     * Self-contained HTML5 Canvas + Web Audio API + Mobile-Friendly Controls
+     * =========================================================================
+     */
+
+    (() => {
+      // -----------------------------------------------------------------------
+      // 1. DOM ELEMENTS & STORAGE KEYS
+      // -----------------------------------------------------------------------
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const hudOverlay = document.getElementById('hudOverlay');
+      const liveScoreEl = document.getElementById('liveScore');
+      const readyPromptEl = document.getElementById('readyPrompt');
+
+      const playerNameInput = document.getElementById('playerNameInput');
+      const nameErrorEl = document.getElementById('nameError');
+      const startBtn = document.getElementById('startBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+
+      const cardPlayerNameEl = document.getElementById('cardPlayerName');
+      const cardRankBadgeEl = document.getElementById('cardRankBadge');
+      const cardFinalScoreEl = document.getElementById('cardFinalScore');
+      const cardBestScoreEl = document.getElementById('cardBestScore');
+      const cardTimestampEl = document.getElementById('cardTimestamp');
+      const newBestBadgeEl = document.getElementById('newBestBadge');
+
+      const muteBtn = document.getElementById('muteBtn');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+
+      const STORAGE_NAME_KEY = 'kaia_stork_player_name';
+      const STORAGE_BEST_KEY = 'kaia_stork_best_score';
+      const STORAGE_MUTE_KEY = 'kaia_stork_muted';
+
+      // -----------------------------------------------------------------------
+      // 2. WEB AUDIO API - CUTE SYNTHESIZED SOUND EFFECTS
+      // -----------------------------------------------------------------------
+      let audioCtx = null;
+      let isMuted = false;
+
+      try {
+        isMuted = localStorage.getItem(STORAGE_MUTE_KEY) === 'true';
+      } catch (e) {
+        isMuted = false;
+      }
+
+      function updateMuteUI() {
+        iconSoundOn.classList.toggle('hidden', isMuted);
+        iconSoundOff.classList.toggle('hidden', !isMuted);
+      }
+      updateMuteUI();
+
+      function ensureAudioContext() {
+        if (isMuted) return null;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // Soft wing flap sound
+      function playFlapSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      // Cheerful chime when passing a bottle
+      function playScoreSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const notes = [587.33, 880]; // D5 -> A5
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          const start = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.13, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.23);
+        });
+      }
+
+      // Sparkle chime for bonus heart / pacifier (+2)
+      function playBonusSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const notes = [659.25, 880, 1174.66, 1318.51]; // E5, A5, D6, E6
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          const start = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.12, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        });
+      }
+
+      // Gentle descending lullaby on Game Over
+      function playGameOverSound() {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const notes = [523.25, 440, 392, 329.63]; // C5 -> A4 -> G4 -> E4
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          const start = now + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.13, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      }
+
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isMuted = !isMuted;
+        try {
+          localStorage.setItem(STORAGE_MUTE_KEY, String(isMuted));
+        } catch (err) {}
+        updateMuteUI();
+        if (!isMuted) playFlapSound();
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. GAME STATE & VIRTUAL COORDINATE SYSTEM
+      // -----------------------------------------------------------------------
+      // We use a consistent virtual height of 640px so physics feel identical
+      // across all phone screens and desktops, while virtualWidth adapts to aspect ratio.
+      const VIRTUAL_HEIGHT = 640;
+      let virtualWidth = 380;
+      let scaleFactor = 1;
+      const GROUND_HEIGHT = 68;
+
+      // Game states: 'MENU' | 'READY' | 'PLAYING' | 'GAMEOVER'
+      let gameState = 'MENU';
+      let playerName = '';
+      let score = 0;
+      let bestScore = 0;
+      let lastTime = 0;
+      let elapsedTime = 0;
+      let shakeTimer = 0;
+
+      // Load saved name & best score
+      try {
+        const savedName = localStorage.getItem(STORAGE_NAME_KEY);
+        if (savedName) {
+          playerName = savedName;
+          playerNameInput.value = savedName;
+        }
+        const savedBest = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10);
+        if (!isNaN(savedBest)) bestScore = savedBest;
+      } catch (e) {}
+
+      // Balanced, crisp physics constants (5-10% snappier than the easy version)
+      const GRAVITY = 945;          // Crisp, responsive gravity (px/s^2)
+      const FLAP_VELOCITY = -362;   // Snappy upward flap (px/s)
+      const MAX_FALL_SPEED = 425;
+      const BASE_SPEED = 133;       // Balanced starting pace (~7% faster)
+      const MAX_SPEED = 198;        // Engaging cap for high scores
+
+      // Player (Stork) state
+      const stork = {
+        x: 110,
+        y: 280,
+        vy: 0,
+        radius: 14,       // Extra-forgiving circular hitbox smaller than outer wings
+        wingPhase: 0,
+        flapBoost: 0,
+        bundleSwing: 0,
+        rotation: 0
+      };
+
+      // World Entities
+      let bottles = [];
+      let bonuses = [];
+      let particles = [];
+      let floatingTexts = [];
+      let clouds = [];
+      let stars = [];
+      let bgHearts = [];
+      let groundScroll = 0;
+      let bottleSpawnTimer = 0;
+
+      // -----------------------------------------------------------------------
+      // 4. RESPONSIVE CANVAS RESIZING
+      // -----------------------------------------------------------------------
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+
+        scaleFactor = h / VIRTUAL_HEIGHT;
+        virtualWidth = w / scaleFactor;
+
+        // Position stork nicely on the left third
+        stork.x = Math.min(Math.max(virtualWidth * 0.27, 88), 165);
+      }
+
+      // Initialize ambient background elements
+      function initScenery() {
+        clouds = [];
+        for (let i = 0; i < 7; i++) {
+          clouds.push({
+            x: Math.random() * (virtualWidth + 160) - 80,
+            y: 45 + Math.random() * 230,
+            scale: 0.55 + Math.random() * 0.75,
+            speed: 10 + Math.random() * 14,
+            opacity: 0.55 + Math.random() * 0.35
+          });
+        }
+
+        stars = [];
+        for (let i = 0; i < 24; i++) {
+          stars.push({
+            x: Math.random() * virtualWidth,
+            y: 20 + Math.random() * 260,
+            size: 1.5 + Math.random() * 2.5,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.5 + Math.random() * 2.5
+          });
+        }
+
+        bgHearts = [];
+        for (let i = 0; i < 10; i++) {
+          bgHearts.push({
+            x: Math.random() * virtualWidth,
+            y: Math.random() * (VIRTUAL_HEIGHT - GROUND_HEIGHT),
+            size: 6 + Math.random() * 7,
+            speedY: 10 + Math.random() * 14,
+            swayPhase: Math.random() * Math.PI * 2,
+            opacity: 0.16 + Math.random() * 0.18
+          });
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. GAME FLOW & OBSTACLE SPAWNING
+      // -----------------------------------------------------------------------
+      function getCurrentSpeed() {
+        return Math.min(BASE_SPEED + score * 1.6, MAX_SPEED);
+      }
+
+      function getCurrentGap() {
+        // Balanced gap (190px), narrowing steadily to 154px as score climbs
+        return Math.max(190 - score * 0.75, 154);
+      }
+
+      function resetGame() {
+        score = 0;
+        liveScoreEl.textContent = '0';
+        bottles = [];
+        bonuses = [];
+        particles = [];
+        floatingTexts = [];
+        bottleSpawnTimer = 0.6;
+        shakeTimer = 0;
+
+        stork.y = (VIRTUAL_HEIGHT - GROUND_HEIGHT) * 0.45;
+        stork.vy = 0;
+        stork.rotation = 0;
+        stork.bundleSwing = 0;
+        stork.flapBoost = 0;
+
+        gameState = 'READY';
+        startOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        hudOverlay.classList.remove('hidden');
+        readyPromptEl.classList.remove('hidden');
+      }
+
+      function spawnBottlePair() {
+        const gap = getCurrentGap();
+        const playableHeight = VIRTUAL_HEIGHT - GROUND_HEIGHT;
+        const minTop = 85;
+        const maxTop = playableHeight - gap - 85;
+        const gapTop = minTop + Math.random() * Math.max(20, maxTop - minTop);
+
+        const bottleWidth = 64;
+        const x = virtualWidth + bottleWidth;
+
+        bottles.push({
+          x,
+          width: bottleWidth,
+          gapTop,
+          gapBottom: gapTop + gap,
+          passed: false
+        });
+
+        // 48% chance to spawn a cute bonus collectible inside the gap
+        if (Math.random() < 0.48) {
+          const isPacifier = Math.random() < 0.45;
+          bonuses.push({
+            x: x + bottleWidth / 2,
+            y: gapTop + gap / 2 + (Math.random() * 34 - 17),
+            baseY: gapTop + gap / 2,
+            type: isPacifier ? 'pacifier' : 'heart',
+            radius: 16,
+            collected: false,
+            bobPhase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function flap() {
+        if (gameState === 'READY') {
+          gameState = 'PLAYING';
+          readyPromptEl.classList.add('hidden');
+        }
+        if (gameState !== 'PLAYING') return;
+
+        stork.vy = FLAP_VELOCITY;
+        stork.flapBoost = 1;
+        stork.bundleSwing = -0.35;
+        playFlapSound();
+
+        // Spawn a few soft white/pink feathers & sparkles
+        for (let i = 0; i < 5; i++) {
+          particles.push({
+            x: stork.x - 10 + (Math.random() * 10 - 5),
+            y: stork.y + 4 + (Math.random() * 10 - 5),
+            vx: -40 - Math.random() * 55,
+            vy: 20 + Math.random() * 55,
+            size: 3 + Math.random() * 3.5,
+            color: i % 2 === 0 ? '#ffffff' : '#ffb8d2',
+            alpha: 0.9,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            shape: 'circle'
+          });
+        }
+      }
+
+      function spawnSparkleBurst(x, y, color) {
+        const colors = [color, '#fff5b8', '#ffffff', '#ff85b3'];
+        for (let i = 0; i < 16; i++) {
+          const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+          const speed = 60 + Math.random() * 110;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 3.5 + Math.random() * 4,
+            color: colors[i % colors.length],
+            alpha: 1,
+            life: 0.55 + Math.random() * 0.25,
+            maxLife: 0.8,
+            shape: i % 3 === 0 ? 'heart' : 'star'
+          });
+        }
+      }
+
+      function getRankForScore(s) {
+        if (s >= 35) return "Kaia's VIP Delivery! 👑";
+        if (s >= 22) return 'Master Stork ✨';
+        if (s >= 12) return 'Pink Cloud Pro ☁️';
+        if (s >= 5) return 'Sweet Carrier 🍼';
+        return 'Sleepy Stork 💤';
+      }
+
+      function getFormattedTime() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+
+      function triggerGameOver() {
+        if (gameState === 'GAMEOVER') return;
+        gameState = 'GAMEOVER';
+        shakeTimer = 0.28;
+        playGameOverSound();
+        spawnSparkleBurst(stork.x, stork.y, '#ff9ec2');
+
+        let isNewBest = false;
+        if (score > bestScore) {
+          bestScore = score;
+          isNewBest = true;
+          try {
+            localStorage.setItem(STORAGE_BEST_KEY, String(bestScore));
+          } catch (e) {}
+        }
+
+        // Populate Official Screenshot Score Card
+        cardPlayerNameEl.textContent = playerName || 'Sweet Guest';
+        cardFinalScoreEl.textContent = String(score);
+        cardBestScoreEl.textContent = String(bestScore);
+        cardRankBadgeEl.textContent = getRankForScore(score);
+        cardTimestampEl.textContent = getFormattedTime();
+        newBestBadgeEl.classList.toggle('hidden', !isNewBest || score === 0);
+
+        // Brief delay so player sees the bump before card pops in
+        setTimeout(() => {
+          hudOverlay.classList.add('hidden');
+          gameOverOverlay.classList.remove('hidden');
+        }, 360);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. COLLISION DETECTION (FAIR CIRCLE VS ROUNDED RECT)
+      // -----------------------------------------------------------------------
+      function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+        const closestX = Math.max(rx, Math.min(cx, rx + rw));
+        const closestY = Math.max(ry, Math.min(cy, ry + rh));
+        const dx = cx - closestX;
+        const dy = cy - closestY;
+        return dx * dx + dy * dy < cr * cr;
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. UPDATE LOOP
+      // -----------------------------------------------------------------------
+      function update(dt) {
+        elapsedTime += dt;
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+
+        // Ambient clouds
+        for (const c of clouds) {
+          c.x -= c.speed * dt;
+          if (c.x < -120) {
+            c.x = virtualWidth + 100;
+            c.y = 45 + Math.random() * 220;
+          }
+        }
+
+        // Ambient floating hearts
+        for (const h of bgHearts) {
+          h.y -= h.speedY * dt;
+          if (h.y < -20) {
+            h.y = VIRTUAL_HEIGHT - GROUND_HEIGHT + 15;
+            h.x = Math.random() * virtualWidth;
+          }
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          p.alpha = Math.max(0, p.life / p.maxLife);
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Floating "+2!" score popups
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 48 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        const speed = gameState === 'PLAYING' ? getCurrentSpeed() : BASE_SPEED * 0.45;
+        if (gameState !== 'GAMEOVER') {
+          groundScroll = (groundScroll + speed * dt) % 48;
+        }
+
+        // Stork idle bobbing in MENU or READY
+        if (gameState === 'MENU' || gameState === 'READY') {
+          stork.y = (VIRTUAL_HEIGHT - GROUND_HEIGHT) * 0.44 + Math.sin(elapsedTime * 3.4) * 10;
+          stork.wingPhase += dt * 7.5;
+          stork.rotation = Math.sin(elapsedTime * 3.4) * 0.06;
+          stork.bundleSwing = Math.sin(elapsedTime * 3.4 - 0.6) * 0.12;
+          return;
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        // Stork physics
+        stork.vy = Math.min(stork.vy + GRAVITY * dt, MAX_FALL_SPEED);
+        stork.y += stork.vy * dt;
+
+        // Wing animation speeds up right after flapping
+        stork.flapBoost = Math.max(0, stork.flapBoost - dt * 2.5);
+        stork.wingPhase += dt * (8 + stork.flapBoost * 16);
+
+        // Smooth tilt based on vertical velocity
+        const targetRot = Math.max(-0.42, Math.min(stork.vy / 520, 0.72));
+        stork.rotation += (targetRot - stork.rotation) * Math.min(1, dt * 10);
+        stork.bundleSwing += (0 - stork.bundleSwing) * Math.min(1, dt * 5);
+
+        // Ceiling soft clamp (forgiving!)
+        if (stork.y < stork.radius + 6) {
+          stork.y = stork.radius + 6;
+          if (stork.vy < 0) stork.vy = 0;
+        }
+
+        // Ground collision
+        if (stork.y + stork.radius >= VIRTUAL_HEIGHT - GROUND_HEIGHT) {
+          stork.y = VIRTUAL_HEIGHT - GROUND_HEIGHT - stork.radius;
+          triggerGameOver();
+          return;
+        }
+
+        // Spawn bottles at balanced horizontal spacing
+        bottleSpawnTimer -= dt;
+        if (bottleSpawnTimer <= 0) {
+          spawnBottlePair();
+          // Balanced horizontal distance between bottles (~252px)
+          bottleSpawnTimer = 252 / speed;
+        }
+
+        // Update bottles & check collisions
+        for (let i = bottles.length - 1; i >= 0; i--) {
+          const b = bottles[i];
+          b.x -= speed * dt;
+
+          // Score point when stork clears bottle center
+          if (!b.passed && b.x + b.width / 2 < stork.x) {
+            b.passed = true;
+            score += 1;
+            liveScoreEl.textContent = String(score);
+            playScoreSound();
+          }
+
+          // Collision check (inset by 4px for extra fairness)
+          const inset = 4;
+          const hitTop = circleRectCollide(
+            stork.x, stork.y, stork.radius,
+            b.x + inset, -40, b.width - inset * 2, b.gapTop + 40
+          );
+          const hitBottom = circleRectCollide(
+            stork.x, stork.y, stork.radius,
+            b.x + inset, b.gapBottom, b.width - inset * 2, VIRTUAL_HEIGHT - b.gapBottom
+          );
+
+          if (hitTop || hitBottom) {
+            triggerGameOver();
+            return;
+          }
+
+          if (b.x + b.width < -40) {
+            bottles.splice(i, 1);
+          }
+        }
+
+        // Update bonus collectibles
+        for (let i = bonuses.length - 1; i >= 0; i--) {
+          const item = bonuses[i];
+          item.x -= speed * dt;
+          item.bobPhase += dt * 4.2;
+          item.y = item.baseY + Math.sin(item.bobPhase) * 8;
+
+          if (!item.collected) {
+            const dx = stork.x - item.x;
+            const dy = stork.y - item.y;
+            const hitDist = stork.radius + item.radius + 4;
+            if (dx * dx + dy * dy < hitDist * hitDist) {
+              item.collected = true;
+              score += 2;
+              liveScoreEl.textContent = String(score);
+              playBonusSound();
+              spawnSparkleBurst(item.x, item.y, item.type === 'pacifier' ? '#f5b841' : '#ff6fa5');
+              floatingTexts.push({
+                x: item.x,
+                y: item.y - 10,
+                text: '+2! ✨',
+                life: 0.9,
+                maxLife: 0.9
+              });
+            }
+          }
+
+          if (item.collected || item.x < -40) {
+            bonuses.splice(i, 1);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. CANVAS DRAWING HELPERS
+      // -----------------------------------------------------------------------
+      function drawHeartPath(c, x, y, size) {
+        c.beginPath();
+        c.moveTo(x, y + size * 0.3);
+        c.bezierCurveTo(x, y - size * 0.25, x - size * 0.65, y - size * 0.25, x - size * 0.65, y + size * 0.2);
+        c.bezierCurveTo(x - size * 0.65, y + size * 0.65, x, y + size * 0.95, x, y + size * 1.15);
+        c.bezierCurveTo(x, y + size * 0.95, x + size * 0.65, y + size * 0.65, x + size * 0.65, y + size * 0.2);
+        c.bezierCurveTo(x + size * 0.65, y - size * 0.25, x, y - size * 0.25, x, y + size * 0.3);
+        c.closePath();
+      }
+
+      function drawBackground() {
+        // Dreamy pastel pink sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, VIRTUAL_HEIGHT);
+        skyGrad.addColorStop(0, '#ffd4e5');
+        skyGrad.addColorStop(0.45, '#ffe8f1');
+        skyGrad.addColorStop(1, '#fff7fa');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, virtualWidth, VIRTUAL_HEIGHT);
+
+        // Twinkling stars
+        for (const s of stars) {
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsedTime * s.speed + s.phase));
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Floating subtle pastel hearts
+        for (const h of bgHearts) {
+          const swayX = h.x + Math.sin(elapsedTime * 1.5 + h.swayPhase) * 8;
+          ctx.fillStyle = `rgba(255, 133, 179, ${h.opacity})`;
+          drawHeartPath(ctx, swayX, h.y, h.size);
+          ctx.fill();
+        }
+
+        // Fluffy layered clouds
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.fillStyle = `rgba(255, 255, 255, ${c.opacity})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.arc(24, -8, 30, 0, Math.PI * 2);
+          ctx.arc(52, 0, 24, 0, Math.PI * 2);
+          ctx.arc(26, 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Soft pastel horizon hills behind the ground
+        const hillY = VIRTUAL_HEIGHT - GROUND_HEIGHT;
+        ctx.fillStyle = '#ffd9e8';
+        ctx.beginPath();
+        ctx.moveTo(0, hillY);
+        for (let x = 0; x <= virtualWidth + 80; x += 80) {
+          ctx.quadraticCurveTo(x + 40, hillY - 34, x + 80, hillY);
+        }
+        ctx.lineTo(virtualWidth, hillY + 10);
+        ctx.lineTo(0, hillY + 10);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Draw a cute giant pastel baby bottle (upright or upside down)
+      function drawBabyBottle(x, width, edgeY, isTop) {
+        ctx.save();
+        const nippleH = 22;
+        const collarH = 16;
+        const bodyStart = isTop ? edgeY - nippleH - collarH : edgeY + nippleH + collarH;
+        const bodyH = isTop ? bodyStart + 60 : VIRTUAL_HEIGHT - bodyStart + 20;
+
+        // Flip vertically if top bottle
+        if (isTop) {
+          ctx.translate(x + width / 2, edgeY);
+          ctx.scale(1, -1);
+          ctx.translate(-(x + width / 2), -edgeY);
+        }
+
+        const topY = edgeY;
+        const cx = x + width / 2;
+
+        // 1. Soft Silicone Nipple
+        ctx.fillStyle = '#fff0db';
+        ctx.strokeStyle = '#e5b88a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, topY + nippleH);
+        ctx.quadraticCurveTo(cx - 10, topY + 3, cx, topY + 2);
+        ctx.quadraticCurveTo(cx + 10, topY + 3, cx + 10, topY + nippleH);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 2. Rose-Pink Screw Collar
+        const collarX = x + 3;
+        const collarW = width - 6;
+        const collarY = topY + nippleH - 2;
+        ctx.fillStyle = '#ff85b3';
+        ctx.strokeStyle = '#e0568b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(collarX, collarY, collarW, collarH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Collar highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath();
+        ctx.roundRect(collarX + 6, collarY + 3, 12, collarH - 6, 4);
+        ctx.fill();
+
+        // 3. Bottle Body (Creamy Milk inside translucent pastel shell)
+        const bY = collarY + collarH - 2;
+        const bH = Math.max(80, isTop ? edgeY + 60 : VIRTUAL_HEIGHT - bY + 20);
+
+        ctx.fillStyle = '#fffcf7';
+        ctx.strokeStyle = '#f3a6c3';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.roundRect(x, bY, width, bH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Soft pink milk tint gradient on right side
+        const milkGrad = ctx.createLinearGradient(x, 0, x + width, 0);
+        milkGrad.addColorStop(0, 'rgba(255, 255, 255, 0.7)');
+        milkGrad.addColorStop(0.25, 'rgba(255, 245, 248, 0.2)');
+        milkGrad.addColorStop(1, 'rgba(255, 198, 220, 0.45)');
+        ctx.fillStyle = milkGrad;
+        ctx.beginPath();
+        ctx.roundRect(x + 2, bY + 2, width - 4, bH - 4, 12);
+        ctx.fill();
+
+        // Glossy glass highlight stripe
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.beginPath();
+        ctx.roundRect(x + 7, bY + 12, 7, Math.min(bH - 24, 160), 4);
+        ctx.fill();
+
+        // Cute pink measurement tick marks
+        ctx.strokeStyle = '#ff9ec2';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let ty = bY + 24; ty < bY + Math.min(bH - 20, 260); ty += 22) {
+          const isMajor = ((ty - (bY + 24)) / 22) % 2 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x + width - (isMajor ? 18 : 12), ty);
+          ctx.lineTo(x + width - 6, ty);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // Draw bonus collectible (glowing pink heart or golden pacifier)
+      function drawBonus(item) {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+
+        // Soft glow halo
+        const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 24);
+        if (item.type === 'pacifier') {
+          glow.addColorStop(0, 'rgba(255, 214, 102, 0.55)');
+          glow.addColorStop(1, 'rgba(255, 214, 102, 0)');
+        } else {
+          glow.addColorStop(0, 'rgba(255, 111, 165, 0.5)');
+          glow.addColorStop(1, 'rgba(255, 111, 165, 0)');
+        }
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (item.type === 'heart') {
+          ctx.fillStyle = '#ff6fa5';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          drawHeartPath(ctx, 0, -10, 18);
+          ctx.fill();
+          ctx.stroke();
+          // Tiny shine
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath();
+          ctx.arc(-5, -3, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Cute Golden Pacifier
+          // Ring
+          ctx.strokeStyle = '#f5b841';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.arc(0, 5, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          // Shield
+          ctx.fillStyle = '#ffd666';
+          ctx.strokeStyle = '#e09b1d';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(0, -3, 12, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Center button
+          ctx.fillStyle = '#ff85b3';
+          ctx.beginPath();
+          ctx.arc(0, -3, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // Draw the adorable illustrated white stork carrying the pink baby bundle
+      function drawStork() {
+        ctx.save();
+        ctx.translate(stork.x, stork.y);
+        ctx.rotate(stork.rotation);
+
+        const wingAngle = Math.sin(stork.wingPhase) * 0.55;
+
+        // Legs trailing behind
+        ctx.strokeStyle = '#ff9d6c';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 7);
+        ctx.lineTo(-28, 12);
+        ctx.moveTo(-12, 10);
+        ctx.lineTo(-25, 16);
+        ctx.stroke();
+
+        // Back Wing
+        ctx.save();
+        ctx.translate(-3, -4);
+        ctx.rotate(-wingAngle * 0.85 - 0.15);
+        ctx.fillStyle = '#ffe6f0';
+        ctx.strokeStyle = '#f0a3c0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-6, -8, 15, 7.5, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // White Stork Body
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f0a3c0';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-2, 2, 17, 11.5, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Graceful Neck
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(10, -2);
+        ctx.quadraticCurveTo(15, -9, 17, -14);
+        ctx.stroke();
+
+        // Head
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f0a3c0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(18, -15, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rosy Cheek
+        ctx.fillStyle = 'rgba(255, 133, 179, 0.7)';
+        ctx.beginPath();
+        ctx.ellipse(19, -12.5, 2.8, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute Smiling Eye
+        ctx.fillStyle = '#5e233b';
+        ctx.beginPath();
+        ctx.arc(20.5, -16.5, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(21.1, -17.1, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm Coral-Orange Beak
+        ctx.fillStyle = '#ff9d6c';
+        ctx.strokeStyle = '#e07443';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(26, -16.5);
+        ctx.lineTo(40, -12);
+        ctx.lineTo(26, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cozy Pink-Swaddled Baby Bundle hanging from beak
+        ctx.save();
+        ctx.translate(37, -12);
+        ctx.rotate(stork.bundleSwing - stork.rotation * 0.65);
+
+        // Ribbon string
+        ctx.strokeStyle = '#ff85b3';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 11);
+        ctx.stroke();
+
+        // Pink Swaddle Pouch
+        ctx.fillStyle = '#ffb8d2';
+        ctx.strokeStyle = '#e86898';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-9, 15);
+        ctx.quadraticCurveTo(-9, 8, 0, 9);
+        ctx.quadraticCurveTo(9, 8, 9, 15);
+        ctx.quadraticCurveTo(9, 27, 0, 27);
+        ctx.quadraticCurveTo(-9, 27, -9, 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Baby Face peeking out
+        ctx.fillStyle = '#ffe0cc';
+        ctx.beginPath();
+        ctx.arc(0, 14.5, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny sleeping/smiling eyes
+        ctx.fillStyle = '#5e233b';
+        ctx.beginPath();
+        ctx.arc(-1.5, 14, 0.75, 0, Math.PI * 2);
+        ctx.arc(1.5, 14, 0.75, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiny white heart on swaddle
+        ctx.fillStyle = '#ffffff';
+        drawHeartPath(ctx, 0, 19.5, 4.2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Front Flapping Wing
+        ctx.save();
+        ctx.translate(-1, 0);
+        ctx.rotate(wingAngle);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f0a3c0';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-6, -4, 15, 8, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawGround() {
+        const y = VIRTUAL_HEIGHT - GROUND_HEIGHT;
+
+        // Soft pink scalloped cloud-like ground trim
+        ctx.fillStyle = '#ffbad4';
+        ctx.fillRect(0, y, virtualWidth, GROUND_HEIGHT);
+
+        // Cream top stripe
+        ctx.fillStyle = '#fff0f6';
+        ctx.fillRect(0, y, virtualWidth, 12);
+
+        // Scrolling cute pastel scallops along the top edge
+        ctx.fillStyle = '#ffffff';
+        for (let x = -48; x < virtualWidth + 48; x += 48) {
+          ctx.beginPath();
+          ctx.arc(x - groundScroll, y + 6, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle diagonal candy stripes on the ground
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        for (let x = -48; x < virtualWidth + 64; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x - groundScroll, y + 18);
+          ctx.lineTo(x - groundScroll + 20, y + 18);
+          ctx.lineTo(x - groundScroll + 6, VIRTUAL_HEIGHT);
+          ctx.lineTo(x - groundScroll - 14, VIRTUAL_HEIGHT);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function drawParticlesAndPopups() {
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          if (p.shape === 'heart') {
+            drawHeartPath(ctx, p.x, p.y - p.size / 2, p.size * 1.4);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (const ft of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = '700 22px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = '#f04888';
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. MAIN RENDER LOOP
+      // -----------------------------------------------------------------------
+      function render() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ctx.save();
+        ctx.scale(scaleFactor * dpr, scaleFactor * dpr);
+
+        // Gentle screen shake on bump
+        if (shakeTimer > 0) {
+          const mag = (shakeTimer / 0.28) * 6;
+          ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        }
+
+        drawBackground();
+
+        // Draw baby bottle obstacles
+        for (const b of bottles) {
+          drawBabyBottle(b.x, b.width, b.gapTop, true);
+          drawBabyBottle(b.x, b.width, b.gapBottom, false);
+        }
+
+        // Draw bonus hearts & pacifiers
+        for (const item of bonuses) {
+          if (!item.collected) drawBonus(item);
+        }
+
+        drawGround();
+        drawStork();
+        drawParticlesAndPopups();
+
+        ctx.restore();
+      }
+
+      function gameLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min((timestamp - lastTime) / 1000, 0.05); // Cap dt for stability
+        lastTime = timestamp;
+
+        update(dt);
+        render();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. INPUT HANDLERS (MOBILE TOUCH + DESKTOP CLICK/KEYBOARD)
+      // -----------------------------------------------------------------------
+      function handleStartGame() {
+        const trimmed = playerNameInput.value.trim();
+        if (!trimmed) {
+          nameErrorEl.classList.remove('hidden');
+          playerNameInput.focus();
+          return;
+        }
+        nameErrorEl.classList.add('hidden');
+        playerName = trimmed;
+        try {
+          localStorage.setItem(STORAGE_NAME_KEY, playerName);
+        } catch (e) {}
+
+        ensureAudioContext();
+        resetGame();
+      }
+
+      startBtn.addEventListener('click', handleStartGame);
+      playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleStartGame();
+      });
+      playerNameInput.addEventListener('input', () => {
+        if (playerNameInput.value.trim()) {
+          nameErrorEl.classList.add('hidden');
+        }
+      });
+
+      playAgainBtn.addEventListener('click', () => {
+        ensureAudioContext();
+        resetGame();
+      });
+
+      // Canvas tap / click to flap (prevent double-firing on mobile)
+      canvas.addEventListener('pointerdown', (e) => {
+        if (gameState === 'READY' || gameState === 'PLAYING') {
+          e.preventDefault();
+          flap();
+        }
+      }, { passive: false });
+
+      // Desktop keyboard support (Space or ArrowUp)
+      window.addEventListener('keydown', (e) => {
+        if ((e.code === 'Space' || e.code === 'ArrowUp') && (gameState === 'READY' || gameState === 'PLAYING')) {
+          e.preventDefault();
+          flap();
+        }
+      });
+
+      // Prevent accidental pinch-zoom or double-tap zoom on iOS Safari
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+      });
+
+      // -----------------------------------------------------------------------
+      // 11. BOOTSTRAP ON WINDOW LOAD
+      // -----------------------------------------------------------------------
+      window.onload = function () {
+        resizeCanvas();
+        initScenery();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
